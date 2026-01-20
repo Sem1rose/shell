@@ -8,7 +8,7 @@ import QtQuick
 Singleton {
     id: root
 
-    property var workspaces: ListModel {}
+    property var workspaces: []
     property var windows: []
     property var focusedWindow: null
     property bool overviewActive: false
@@ -68,9 +68,9 @@ Singleton {
             return a.idx - b.idx;
         });
 
-        workspaces.clear();
+        workspaces = [];
         for (var i = 0; i < workspacesList.length; i++) {
-            workspaces.append(workspacesList[i]);
+            workspaces.push(workspacesList[i]);
         }
 
         workspaceChanged();
@@ -300,9 +300,38 @@ Singleton {
         }
     }
 
-    function switchToWorkspace(workspace) {
+    function switchToWorkspace(idx: int) {
         try {
-            Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", workspace.idx.toString()]);
+            Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", idx.toString()]);
+        } catch (e) {
+            Logger.e("NiriService", "Failed to switch workspace:", e);
+        }
+    }
+    function nextWorkspace() {
+        try {
+            Quickshell.execDetached(["niri", "msg", "action", "focus-workspace-down"]);
+        } catch (e) {
+            Logger.e("NiriService", "Failed to switch workspace:", e);
+        }
+    }
+    function previousWorkspace() {
+        try {
+            Quickshell.execDetached(["niri", "msg", "action", "focus-workspace-up"]);
+        } catch (e) {
+            Logger.e("NiriService", "Failed to switch workspace:", e);
+        }
+    }
+
+    function switchToKeyboardLayout(name: string) {
+        try {
+            Quickshell.execDetached(["niri", "msg", "action", "switch-layout", name]);
+        } catch (e) {
+            Logger.e("NiriService", "Failed to switch workspace:", e);
+        }
+    }
+    function nextKeyboardLayout() {
+        try {
+            Quickshell.execDetached(["niri", "msg", "action", "switch-layout", "next"]);
         } catch (e) {
             Logger.e("NiriService", "Failed to switch workspace:", e);
         }
@@ -315,7 +344,6 @@ Singleton {
             Logger.e("NiriService", "Failed to switch window:", e);
         }
     }
-
     function closeWindow(window) {
         try {
             Quickshell.execDetached(["niri", "msg", "action", "close-window", "--id", window.id.toString()]);

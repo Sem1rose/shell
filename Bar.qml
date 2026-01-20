@@ -3,6 +3,7 @@ import Quickshell.Widgets
 import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 
 PanelWindow {
     id: bar
@@ -43,45 +44,67 @@ PanelWindow {
             padding: bar.barPadding
 
             children: [
-                RoundedImage {
-                    source: "/home/semirose/.config/wallpaper/.current-wallpaper"
-                    radius: bar.barItemRadius
-                    height: bar.widgetHeight
-                    width: bar.widgetHeight * 16 / 9
-                },
                 Rectangle {
                     color: "red"
                     radius: bar.barItemRadius
 
                     height: bar.widgetHeight
-                    width: workspaces.implicitWidth
+                    width: workspaces.buttonsWidth + workspaces.margin * 2
 
-                    MarginWrapperManager {
-                        margin: 10
-                    }
                     Workspaces {
                         id: workspaces
                     }
+                },
+                WrapperMouseArea {
+                    width: 20
+                    height: bar.widgetHeight
+
+                    topMargin: (height - width) / 2
+                    bottomMargin: (height - width) / 2
+
+                    onClicked: {
+                        Niri.nextKeyboardLayout();
+                    }
+                    cursorShape: Qt.PointingHandCursor
+
+                    Rectangle {
+                        id: ass
+                        color: "white"
+                        radius: parent.width / 3
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: Niri.activeKeyboardLayout
+
+                            font.family: "Lexend"
+                            font.pixelSize: 11
+                            font.weight: 700
+                            color: "green"
+                        }
+                    }
+                },
+                RoundedImage {
+                    id: x
+                    source: "/home/semirose/.config/wallpaper/.current-wallpaper"
+                    radius: bar.barItemRadius
+                    height: bar.widgetHeight
+                    width: bar.widgetHeight * 16 / 9
                 }
-
-                // Rectangle {
-                //     width: 100
-                //     height: bar.widgetHeight
-                //     radius: bar.barItemRadius
-                //     color: "green"
-                // },
-                // Rectangle {
-                //     width: 100
-                //     height: bar.widgetHeight
-                //     radius: bar.barItemRadius
-                //     color: "blue"
-                // }
-
-
             ]
         }
 
-        // RIGHT HALF
+        /*
+        layer.enabled: true
+        layer.samplerName: "iSource"
+        layer.effect: ShaderEffect {
+            readonly property real phase: Time.monotonic / 5.0
+            readonly property real frequency: 10
+            readonly property real amplitude: 0.05
+
+            fragmentShader: "wiggly.frag.qsb"
+        }
+ */
+
         BarSection {
             id: rightSection
 
@@ -91,8 +114,7 @@ PanelWindow {
             barRadius: bar.barRadius
             padding: bar.barPadding
 
-            // children: [
-            // ]
+            children: []
         }
     }
 }

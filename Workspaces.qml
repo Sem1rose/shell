@@ -5,62 +5,215 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Wayland
 
-RowLayout {
-    id: root
+WrapperMouseArea {
+    id: wrapper
+
     anchors.fill: parent
-    spacing: 0
+    anchors.leftMargin: wrapper.margin
+    anchors.rightMargin: wrapper.margin
 
-    Repeater {
-        model: Niri.workspaces
+    readonly property double margin: 10
+    property double buttonsWidth
+    Behavior on buttonsWidth {
+        SpringAnimation {
+            spring: 18
+            damping: 0.6
+            mass: 3
+        }
+    }
 
-        Rectangle {
-            id: rect
-            required property var modelData
+    onWheel: wheel => {
+        if (wheel.angleDelta.y < 0) {
+            Niri.nextWorkspace();
+        } else {
+            Niri.previousWorkspace();
+        }
 
-            Layout.alignment: Qt.AlignCenter
-            implicitWidth: 12
-            implicitHeight: 12
-            radius: 6
+        wheel.accepted = true;
+    }
 
-            Layout.leftMargin: 2
-            Layout.rightMargin: 2
+    RowLayout {
+        id: root
+        spacing: 4
 
-            Behavior on implicitWidth {
-                NumberAnimation {
-                    duration: 200
-                    easing.type: Easing.InOutQuad
+        property var workspaceButtons: ({})
+
+        readonly property int numPersistantButtons: 6
+        readonly property double normalWidth: 11
+        readonly property double selectedWidth: 32
+
+        Component {
+            id: delegate
+
+            WrapperMouseArea {
+                id: wrapper
+
+                required property var modelData
+                property real h: root.normalWidth
+
+                implicitHeight: parent.height
+                implicitWidth: root.normalWidth
+
+                topMargin: (implicitHeight - h) / 2
+                bottomMargin: (implicitHeight - h) / 2
+
+                Behavior on implicitWidth {
+                    SpringAnimation {
+                        spring: 19
+                        damping: 0.7
+                        mass: 3
+                    }
                 }
-            }
+                Behavior on topMargin {
+                    SpringAnimation {
+                        spring: 25
+                        damping: 0.5
+                        mass: 3
+                    }
+                }
+                Behavior on bottomMargin {
+                    SpringAnimation {
+                        spring: 25
+                        damping: 0.5
+                        mass: 3
+                    }
+                }
 
-            color: "green"
+                onClicked: {
+                    Niri.switchToWorkspace(wrapper.modelData.idx);
+                }
+                cursorShape: Qt.PointingHandCursor
 
-            states: [
-                State {
-                    name: "selected"
-                    when: rect.modelData.isFocused
-                    PropertyChanges {
-                        rect {
-                            color: "blue"
-                            implicitWidth: 30
+                HoverHandler {
+                    id: hoverHandler
+                }
+
+                states: [
+                    State {
+                        name: "hovered-selected"
+                        when: modelData.isFocused && hoverHandler.hovered
+                        PropertyChanges {
+                            wrapper.topMargin: (implicitHeight - h) / 2 - 1
+                            wrapper.bottomMargin: (implicitHeight - h) / 2 - 1
+                            wrapper.implicitWidth: root.selectedWidth
+
+                            rect.color: modelData.idx > root.numPersistantButtons ? "teal" : "blue"
+                        }
+                    },
+                    State {
+                        name: "hovered"
+                        when: hoverHandler.hovered
+                        PropertyChanges {
+                            wrapper.topMargin: (implicitHeight - h) / 2 - 4
+                            wrapper.bottomMargin: (implicitHeight - h) / 2 + 4
+                        }
+                    },
+                    State {
+                        name: "selected"
+                        when: modelData.isFocused
+                        PropertyChanges {
+                            rect.color: modelData.idx > root.numPersistantButtons ? "teal" : "blue"
+                            wrapper.implicitWidth: root.selectedWidth
+                        }
+                    },
+                    State {
+                        name: "urgent-hovered"
+                        when: modelData.isUrgent && hoverHandler.hovered
+                        PropertyChanges {
+                            wrapper.h: wrapper.h + 5
+                            rect.color: "red"
+                        }
+                    },
+                    State {
+                        name: "urgent"
+                        when: modelData.isUrgent
+                        PropertyChanges {
+                            rect.color: "red"
+                        }
+                    },
+                    State {
+                        name: "empty"
+                        when: !modelData.isOccupied
+                        PropertyChanges {
+                            rect.color: "grey"
+                        }
+                    }
+                ]
+
+                Rectangle {
+                    id: rect
+
+                    radius: wrapper.modelData.idx > root.numPersistantButtons ? height / 4 : height / 2
+                    color: wrapper.modelData.idx > root.numPersistantButtons ? "green" : "white"
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 200
                         }
                     }
                 }
-            ]
+            }
+        }
 
-            transitions: Transition {
-                to: "*"
-                reversible: true
-                ParallelAnimation {
-                    SpringAnimation {
-                        spring: 14
-                        damping: 0.5
-                        mass: 2
-                    }
-                    ColorAnimation {
-                        duration: 100
+        Component.onCompleted: {
+            updateWorkspaces();
+        }
+        Connections {
+            target: Niri
+            function onWorkspaceChanged() {
+                root.updateWorkspaces();
+            }
+        }
+
+        function updateWorkspaces() {
+            for (var i = 1; i <= numPersistantButtons; i++) {
+                if (!workspaceButtons[i]) {
+                    var button = delegate.createObject(root, {
+                        modelData: ({
+                                "id": 0,
+                                "idx": i,
+                                "name": "",
+                                "isFocused": false,
+                                "isUrgent": false,
+                                "isOccupied": false
+                            })
+                    });
+                    workspaceButtons[i] = button;
+                }
+            }
+
+            for (var i = 0; i < Niri.workspaces.length; i++) {
+                const workspace = Niri.workspaces[i];
+
+                if (workspaceButtons[workspace.idx]) {
+                    workspaceButtons[workspace.idx].modelData = workspace;
+                } else {
+                    var button = delegate.createObject(root, {
+                        modelData: workspace
+                    });
+                    workspaceButtons[workspace.idx] = button;
+                }
+            }
+
+            for (var [idx, but] of Object.entries(workspaceButtons)) {
+                if (!Niri.workspaces.some(x => x.idx == idx)) {
+                    if (idx > numPersistantButtons) {
+                        but.destroy();
+                        delete workspaceButtons[idx];
+                    } else {
+                        workspaceButtons[idx].modelData = ({
+                                "id": 0,
+                                "idx": i + 1,
+                                "name": "",
+                                "isFocused": false,
+                                "isUrgent": false,
+                                "isOccupied": false
+                            });
                     }
                 }
             }
+
+            wrapper.buttonsWidth = selectedWidth + (Object.entries(workspaceButtons).length - 1) * (normalWidth + spacing) + spacing;
         }
     }
 }

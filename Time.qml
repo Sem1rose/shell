@@ -4,6 +4,7 @@ import Quickshell
 import QtQuick
 
 Singleton {
+    id: root
     readonly property string date: {
         Qt.formatDateTime(clock.date, "MMM d");
     }
@@ -12,6 +13,13 @@ Singleton {
     }
     readonly property string time: {
         Qt.formatDateTime(clock.date, "h:mm");
+    }
+    property double monotonic: 0
+    FrameAnimation {
+        running: true
+        onTriggered: {
+            root.monotonic += 1;
+        }
     }
 
     SystemClock {
