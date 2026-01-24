@@ -218,7 +218,7 @@ Singleton {
             const windowIndex = windows.findIndex(w => w.id === windowId);
 
             if (windowIndex >= 0) {
-                if (windowId === focusedWindow.id) {
+                if (windowId === focusedWindow?.id) {
                     focusedWindow = null;
                     activeWindowChanged();
                 }

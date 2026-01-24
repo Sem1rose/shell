@@ -19,8 +19,8 @@ void main() {
     vec2 p = qt_TexCoord0 - vec2(0.5, 0.5);
     float angle = atan(p.y, p.x);
 
-    vec2 variation = normalize(p) * sin(angle * frequency + phase) * amplitude;
+    vec2 offset = normalize(p) * sin(angle * frequency + phase) * amplitude / 300;
 
-    fragColor = texture(iSource, qt_TexCoord0 + variation);
+    fragColor = texture(iSource, qt_TexCoord0 + offset);
     fragColor = fragColor * qt_Opacity;
 }

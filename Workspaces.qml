@@ -59,23 +59,23 @@ WrapperMouseArea {
 
                 Behavior on implicitWidth {
                     SpringAnimation {
-                        spring: 19
-                        damping: 0.7
-                        mass: 3
+                        spring: 8
+                        damping: 0.4
+                        mass: 2
                     }
                 }
                 Behavior on topMargin {
                     SpringAnimation {
-                        spring: 25
-                        damping: 0.5
-                        mass: 3
+                        spring: 7
+                        damping: 0.2
+                        mass: 1
                     }
                 }
                 Behavior on bottomMargin {
                     SpringAnimation {
-                        spring: 25
-                        damping: 0.5
-                        mass: 3
+                        spring: 7
+                        damping: 0.2
+                        mass: 1
                     }
                 }
 

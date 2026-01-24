@@ -72,9 +72,24 @@ PanelWindow {
                     clockContainer.fontSize: 12
                 }
             },
+            // State {
+            //     name: "clicked"
+            //     when: persist.payload_visible
+            //     PropertyChanges {
+            //         pill_container.margins: 14
+            //         pill_container.pill_item_height: 26
+            //         pill_container.pill_item_width: 70
+            //     }
+            //     PropertyChanges {
+            //         clockContainer.fontSize: 14
+            //     }
+            //     PropertyChanges {
+            //         payload.Layout.bottomMargin: 0
+            //     }
+            // },
             State {
                 name: "hovered"
-                when: persist.payload_visible || hoverArea.containsMouse
+                when: hoverArea.containsMouse || persist.payload_visible
                 PropertyChanges {
                     pill_container.margins: 14
                     pill_container.pill_item_height: 26
@@ -249,23 +264,25 @@ PanelWindow {
                     }
                 }
             }
+
+            CircularProgress {
+                id: payload
+
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                implicitHeight: 100
+                implicitWidth: 300 + pill_container.margins * 2
+
+                Layout.topMargin: pill_container.margins
+                Layout.bottomMargin: persist.payload_visible ? 0 : 0
+                Behavior on Layout.bottomMargin {
+                    SpringAnimation {
+                        spring: 6
+                        damping: 0.5
+                        mass: 2
+                    }
+                }
+            }
         }
-
-        // Rectangle {
-        //     id: payload
-        //     color: "#FF0000"
-
-        //     Layout.fillWidth: true
-        //     Layout.fillHeight: true
-        //     implicitHeight: 200
-        //     implicitWidth: 800
-
-        //     Layout.topMargin: pill_container.margins + 5
-        //     Layout.bottomMargin: -200 - pill_container.margins * 2
-        //     Layout.leftMargin: -800 / 2 - pill_container.margins
-        //     Layout.rightMargin: -800 / 2 - pill_container.margins
-
-        //     radius: (pill_container.pill_height - 2 * pill_container.margins) / 2
-        // }
     }
 }
