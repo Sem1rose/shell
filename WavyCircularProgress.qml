@@ -4,24 +4,10 @@ import QtQuick
 
 Item {
     id: root
+    implicitWidth: size
+    implicitHeight: size
 
-    // NumberAnimation {
-    //     id: anim
-    //     target: root
-    //     property: "progress"
-    //     duration: 5000
-    //     easing.type: Easing.Linear
-    //     // from: 0
-    //     to: 1
-    //     // running: true
-    //     loops: 1
-    //     // onFinished: {
-    //     //     root.progress = 0;
-    //     //     anim.running = true;
-    //     //     anim.start();
-    //     // }
-    // }
-
+    required property real size
     property real progress: 0.5
     property string orientation: "bottom"
     property bool centered: true
@@ -29,7 +15,7 @@ Item {
     property real handleLength: 15
     property real handleWidth: 9
     property real handleMargins: 5
-    property real emptySpace: 0
+    property real emptySpace: 0.1
     property bool wavy: true
     property real wavesAmplitude: 3
     property int wavesFrequency: 10
@@ -101,7 +87,7 @@ Item {
         const x = mouse.x, y = mouse.y;
         const angle = Math.atan2(-y + canvas.center.y, -x + canvas.center.x) + Math.PI;
 
-        var progress = angle - canvas.startAngle;
+        var progress = angle - canvas.startAngle - canvas.handleWidthAngle / 2 - canvas.handleMarginAngle;
         if (progress < 0) {
             progress += 2 * Math.PI;
         }
@@ -126,35 +112,35 @@ Item {
                 validPress = false;
 
             if (validPress)
-                handleMouse(mouse);
+                root.handleMouse(mouse);
         }
-        onPositionChanged: mouse => {if (pressed) {
-            if (validPress)
-                handleMouse(mouse);
-        }}
+        onPositionChanged: mouse => {
+            if (pressed) {
+                if (validPress)
+                    root.handleMouse(mouse);
+            }
+        }
     }
-
 
     Canvas {
         id: canvas
-        // anchors.fill: parent
-        width: 100
-        height: 100
+        width: parent.width
+        height: parent.width
 
         readonly property var origin: {
-            "x": root.troughWidth / 2 + Math.max(root.handleLength + root.handleWidth - root.troughWidth,root.troughWidth) / 2,
-            "y": root.troughWidth / 2 + Math.max(root.handleLength + root.handleWidth - root.troughWidth,root.troughWidth) / 2
-        };
-        readonly property var radius: (width - root.troughWidth) / 2 - Math.max(root.handleLength + root.handleWidth - root.troughWidth, root.troughWidth) / 2;
+            "x": root.troughWidth / 2 + Math.max(root.handleLength + root.handleWidth - root.troughWidth, root.troughWidth) / 2,
+            "y": root.troughWidth / 2 + Math.max(root.handleLength + root.handleWidth - root.troughWidth, root.troughWidth) / 2
+        }
+        readonly property var radius: (width - root.troughWidth) / 2 - Math.max(root.handleLength + root.handleWidth - root.troughWidth, root.troughWidth) / 2
         readonly property var center: {
             "x": origin.x + radius,
             "y": origin.y + radius
-        };
-        readonly property var troughWidthAngle: root.troughWidth / radius;
-        readonly property var handleWidthAngle: root.handleWidth / radius;
-        readonly property var handleMarginAngle: root.handleMargins / radius;
-        readonly property var emptyAngle: troughWidthAngle + handleMarginAngle + root.emptySpace * 2 * Math.PI;
-        readonly property var sliderLength: 2 * Math.PI - emptyAngle;
+        }
+        readonly property var troughWidthAngle: root.troughWidth / radius
+        readonly property var handleWidthAngle: root.handleWidth / radius
+        readonly property var handleMarginAngle: root.handleMargins / radius
+        readonly property var emptyAngle: troughWidthAngle + handleMarginAngle + root.emptySpace * 2 * Math.PI
+        readonly property var sliderLength: 2 * Math.PI - emptyAngle - handleWidthAngle - 2 * handleMarginAngle
         property var handleAngle
         property var startAngle
         property var endAngle
@@ -185,7 +171,6 @@ Item {
             if (root.centered) {
                 startAngle += emptyAngle / 2;
             }
-            endAngle = startAngle + sliderLength * Math.min(1, root.progress) - troughWidthAngle / 2 - handleWidthAngle / 2 - handleMarginAngle;
 
             var rotate = (point, angle) => {
                 var cos = Math.cos(-angle);
@@ -205,7 +190,7 @@ Item {
             ctx.lineCap = "round";
             ctx.lineJoin = "round";
 
-            handleAngle = startAngle + sliderLength * Math.min(1, root.progress);
+            handleAngle = startAngle + sliderLength * Math.min(1, root.progress) + handleWidthAngle / 2 + handleMarginAngle;
             var lineStart = rotate({
                 x: origin.x + 2 * radius - root.handleLength / 2,
                 y: origin.y + radius// - root.handleMargins - root.troughWidth / 2
@@ -226,30 +211,37 @@ Item {
             ctx.lineWidth = root.troughWidth;
             ctx.strokeStyle = "gray";
             const troughStartAngle = handleAngle + troughWidthAngle / 2 + handleWidthAngle / 2 + handleMarginAngle;
-            const troughEndAngle = startAngle + sliderLength;
+            const troughEndAngle = startAngle + sliderLength + handleWidthAngle + 2 * handleMarginAngle;
             if (troughEndAngle > troughStartAngle) {
-                ctx.arc(center.x, center.y, radius, handleAngle + troughWidthAngle / 2 + handleWidthAngle / 2 + handleMarginAngle, startAngle + sliderLength);
+                ctx.arc(center.x, center.y, radius, troughStartAngle, troughEndAngle);
                 ctx.stroke();
-            } else if (handleAngle + handleWidthAngle / 2 + handleMarginAngle < startAngle + sliderLength) {
-                const r = (startAngle + sliderLength - handleAngle - handleWidthAngle / 2 - handleMarginAngle) * radius;
+            } else if (handleAngle + handleWidthAngle / 2 + handleMarginAngle < troughEndAngle) {
+                const r = (troughEndAngle - handleAngle - handleWidthAngle / 2 - handleMarginAngle) * radius;
 
-                const c = rotate({x: center.x + radius, y: center.y}, startAngle + sliderLength);
-                ctx.arc(c.x, c.y, r, 0, Math.PI*2);
+                const c = rotate({
+                    x: center.x + radius,
+                    y: center.y
+                }, troughEndAngle);
+                ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
                 ctx.fillStyle = "gray";
                 ctx.fill();
             }
 
+            const highlightEndAngle = handleAngle - troughWidthAngle / 2 - handleWidthAngle / 2 - handleMarginAngle;
             ctx.beginPath();
             ctx.strokeStyle = "red";
             if (!root.wavy) {
-                if (endAngle > startAngle) {
-                    ctx.arc(center.x, center.y, radius, startAngle, endAngle);
+                if (highlightEndAngle > startAngle) {
+                    ctx.arc(center.x, center.y, radius, startAngle, highlightEndAngle);
                     ctx.stroke();
                 } else if (handleAngle - handleWidthAngle / 2 - handleMarginAngle > startAngle) {
                     const r = (handleAngle - handleWidthAngle / 2 - handleMarginAngle - startAngle) * radius;
 
-                    const c = rotate({x: center.x + radius, y: center.y}, startAngle);
-                    ctx.arc(c.x, c.y, r, 0, Math.PI*2);
+                    const c = rotate({
+                        x: center.x + radius,
+                        y: center.y
+                    }, startAngle);
+                    ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
                     ctx.fillStyle = "red";
                     ctx.fill();
                 }
@@ -257,15 +249,16 @@ Item {
                 return;
             }
 
-            if (endAngle > startAngle) {
-                const resolution = 200 / root.progress;
-                const delta = (endAngle - startAngle) / resolution;
+            const phase = (true ? root.wavesPhase : root.progress * 10 * sliderLength);
+            if (highlightEndAngle > startAngle) {
+                const resolution = 200;
+                const delta = (highlightEndAngle - startAngle) / resolution;
                 for (let i = 0; i < resolution; i++) {
                     const theta = startAngle + i * delta;
-                    const r = radius + Math.sin(theta * root.wavesFrequency - (true? root.wavesPhase : root.progress * 10 * sliderLength)) * root.wavesAmplitude;
-                    if (i == 1) {
+                    const r = radius + Math.sin(theta * root.wavesFrequency - phase) * root.wavesAmplitude;
+                    if (i == 0) {
                         ctx.moveTo(center.x + r * Math.cos(theta), center.y + r * Math.sin(theta));
-                    }else {
+                    } else {
                         ctx.lineTo(center.x + r * Math.cos(theta), center.y + r * Math.sin(theta));
                     }
                 }
@@ -273,8 +266,11 @@ Item {
             } else if (handleAngle - handleWidthAngle / 2 - handleMarginAngle > startAngle) {
                 const r = (handleAngle - handleWidthAngle / 2 - handleMarginAngle - startAngle) * radius;
 
-                const c = rotate({x: center.x + radius + Math.sin(startAngle * root.wavesFrequency + root.wavesPhase) * root.wavesAmplitude, y: center.y}, startAngle);
-                ctx.arc(c.x, c.y, r, 0, Math.PI*2);
+                const c = rotate({
+                    x: center.x + radius + Math.sin(startAngle * root.wavesFrequency - phase) * root.wavesAmplitude,
+                    y: center.y
+                }, startAngle);
+                ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
                 ctx.fillStyle = "red";
                 ctx.fill();
             }

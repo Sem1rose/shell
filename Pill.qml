@@ -12,8 +12,8 @@ PanelWindow {
     anchors {
         top: true
     }
-    implicitWidth: column_lay.implicitWidth
-    implicitHeight: column_lay.implicitHeight + pill_container.margins * 2 + 5
+    implicitWidth: container.implicitWidth
+    implicitHeight: container.implicitHeight + pill_container.anchors.topMargin
 
     WlrLayershell.layer: WlrLayer.Overlay
 
@@ -25,7 +25,7 @@ PanelWindow {
         property int margins: 10
         property int pill_item_height: 20
         property int pill_item_width: 60
-        property int pill_height: pill_item_height + pill_container.margins * 2
+        property int pill_height: pill_item_height + margins * 2
         PersistentProperties {
             id: persist
             reloadableId: "persistedStates"
@@ -104,182 +104,197 @@ PanelWindow {
         color: "#000000"
         radius: pill_container.pill_height / 2
 
-        ColumnLayout {
-            id: column_lay
+        WrapperItem {
+            id: container
 
-            anchors.fill: parent
-            anchors.margins: pill_container.margins
-            spacing: 0
+            margin: pill_container.margins
 
-            Item {
-                id: clockContainer
+            ColumnLayout {
+                spacing: 0
 
-                property int fontSize: 12
+                Item {
+                    id: clockContainer
 
-                Layout.preferredWidth: pill_container.pill_item_width * 3 + pill_container.margins * 5
-                Layout.preferredHeight: pill_container.pill_item_height + pill_container.margins * 2
-                Layout.fillHeight: true
-                Layout.fillWidth: true
+                    property int fontSize: 12
 
-                Layout.margins: -pill_container.margins
+                    Layout.preferredWidth: pill_container.pill_item_width * 3 + pill_container.margins * 5
+                    Layout.preferredHeight: pill_container.pill_item_height + pill_container.margins * 2
+                    Layout.fillHeight: true
+                    Layout.fillWidth: true
 
-                MouseArea {
-                    id: hoverArea
+                    Layout.margins: -pill_container.margins
 
-                    anchors.fill: parent
-                    hoverEnabled: true
+                    MouseArea {
+                        id: hoverArea
 
-                    // onEntered: {
-                    //     if (!persist.payload_visible) {
-                    //         pill_container.state = "hovored";
-                    //         // pill_container.margins = 14;
-                    //         // pill_container.pill_item_height = 26;
-                    //         // pill_container.pill_item_width = 70;
+                        anchors.fill: parent
+                        hoverEnabled: true
 
-                    //         // left.text.font.pixelSize = 14;
-                    //         // center.text.font.pixelSize = 14;
-                    //         // right.text.font.pixelSize = 14;
-                    //     }
-                    // }
-                    // onExited: {
-                    //     if (!persist.payload_visible) {
-                    //         pill_container.state = "normal";
-                    //         // pill_container.margins = 10;
-                    //         // pill_container.pill_item_height = 20;
-                    //         // pill_container.pill_item_width = 60;
+                        // onEntered: {
+                        //     if (!persist.payload_visible) {
+                        //         pill_container.state = "hovored";
+                        //         // pill_container.margins = 14;
+                        //         // pill_container.pill_item_height = 26;
+                        //         // pill_container.pill_item_width = 70;
 
-                    //         // left.text.font.pixelSize = 12;
-                    //         // center.text.font.pixelSize = 12;
-                    //         // right.text.font.pixelSize = 12;
-                    //     }
-                    // }
+                        //         // left.text.font.pixelSize = 14;
+                        //         // center.text.font.pixelSize = 14;
+                        //         // right.text.font.pixelSize = 14;
+                        //     }
+                        // }
+                        // onExited: {
+                        //     if (!persist.payload_visible) {
+                        //         pill_container.state = "normal";
+                        //         // pill_container.margins = 10;
+                        //         // pill_container.pill_item_height = 20;
+                        //         // pill_container.pill_item_width = 60;
 
-                    onClicked: {
-                        if (persist.payload_visible) {
-                            persist.payload_visible = false;
-                        } else {
-                            persist.payload_visible = true;
-                        }
-                    }
-                }
+                        //         // left.text.font.pixelSize = 12;
+                        //         // center.text.font.pixelSize = 12;
+                        //         // right.text.font.pixelSize = 12;
+                        //     }
+                        // }
 
-                Rectangle {
-                    id: left
-                    property Item text: _tr
-
-                    width: pill_container.pill_item_width
-                    height: pill_container.pill_item_height
-
-                    color: "red"
-                    radius: this.height / 2
-
-                    anchors.leftMargin: pill_container.margins
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    Text {
-                        id: _tl
-
-                        text: Time.day
-
-                        font.family: "Lexend"
-                        font.pixelSize: clockContainer.fontSize
-                        font.weight: 700
-                        color: "white"
-
-                        Behavior on font.pixelSize {
-                            NumberAnimation {
-                                easing.type: Easing.OutCubic
-                                duration: 300
+                        onClicked: {
+                            if (persist.payload_visible) {
+                                persist.payload_visible = false;
+                            } else {
+                                persist.payload_visible = true;
                             }
                         }
+                    }
+
+                    Rectangle {
+                        id: left
+                        property Item text: _tr
+
+                        width: pill_container.pill_item_width
+                        height: pill_container.pill_item_height
+
+                        color: "red"
+                        radius: this.height / 2
+
+                        anchors.leftMargin: pill_container.margins
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+
+                        Text {
+                            id: _tl
+
+                            text: Time.day
+
+                            font.family: "Lexend"
+                            font.pixelSize: clockContainer.fontSize
+                            font.weight: 700
+                            color: "white"
+
+                            Behavior on font.pixelSize {
+                                NumberAnimation {
+                                    easing.type: Easing.OutCubic
+                                    duration: 300
+                                }
+                            }
+
+                            anchors.centerIn: parent
+                        }
+                    }
+                    Rectangle {
+                        id: center
+                        property Item text: _tc
+
+                        width: pill_container.pill_item_width
+                        height: pill_container.pill_item_height
+
+                        color: "#00FF00"
+                        radius: this.height / 2
 
                         anchors.centerIn: parent
+
+                        Text {
+                            id: _tc
+
+                            text: Time.time
+
+                            font.family: "Lexend"
+                            font.pixelSize: clockContainer.fontSize
+                            font.weight: 700
+                            color: "white"
+
+                            Behavior on font.pixelSize {
+                                NumberAnimation {
+                                    easing.type: Easing.OutCubic
+                                    duration: 300
+                                }
+                            }
+
+                            anchors.centerIn: parent
+                        }
+                    }
+                    Rectangle {
+                        id: right
+                        property Item text: _tr
+
+                        width: pill_container.pill_item_width
+                        height: pill_container.pill_item_height
+
+                        color: "#0000FF"
+                        radius: this.height / 2
+
+                        anchors.rightMargin: pill_container.margins
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+
+                        Text {
+                            id: _tr
+
+                            text: Time.date
+
+                            font.family: "Lexend"
+                            font.pixelSize: clockContainer.fontSize
+                            font.weight: 700
+                            color: "white"
+
+                            Behavior on font.pixelSize {
+                                NumberAnimation {
+                                    easing.type: Easing.OutCubic
+                                    duration: 300
+                                }
+                            }
+
+                            anchors.centerIn: parent
+                        }
                     }
                 }
-                Rectangle {
-                    id: center
-                    property Item text: _tc
 
-                    width: pill_container.pill_item_width
-                    height: pill_container.pill_item_height
+                ColumnLayout {
+                    id: payload
+                    spacing: 0
 
-                    color: "#00FF00"
-                    radius: this.height / 2
+                    WavyCircularProgress {
+                        size: 100
 
-                    anchors.centerIn: parent
+                        Layout.topMargin: pill_container.margins
 
-                    Text {
-                        id: _tc
-
-                        text: Time.time
-
-                        font.family: "Lexend"
-                        font.pixelSize: clockContainer.fontSize
-                        font.weight: 700
-                        color: "white"
-
-                        Behavior on font.pixelSize {
-                            NumberAnimation {
-                                easing.type: Easing.OutCubic
-                                duration: 300
+                        Behavior on Layout.bottomMargin {
+                            SpringAnimation {
+                                spring: 6
+                                damping: 0.5
+                                mass: 2
                             }
                         }
-
-                        anchors.centerIn: parent
                     }
-                }
-                Rectangle {
-                    id: right
-                    property Item text: _tr
+                    WavyProgress {
+                        size: 400
 
-                    width: pill_container.pill_item_width
-                    height: pill_container.pill_item_height
+                        Layout.topMargin: pill_container.margins
 
-                    color: "#0000FF"
-                    radius: this.height / 2
-
-                    anchors.rightMargin: pill_container.margins
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    Text {
-                        id: _tr
-
-                        text: Time.date
-
-                        font.family: "Lexend"
-                        font.pixelSize: clockContainer.fontSize
-                        font.weight: 700
-                        color: "white"
-
-                        Behavior on font.pixelSize {
-                            NumberAnimation {
-                                easing.type: Easing.OutCubic
-                                duration: 300
+                        Behavior on Layout.bottomMargin {
+                            SpringAnimation {
+                                spring: 6
+                                damping: 0.5
+                                mass: 2
                             }
                         }
-
-                        anchors.centerIn: parent
-                    }
-                }
-            }
-
-            CircularProgress {
-                id: payload
-
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                implicitHeight: 100
-                implicitWidth: 300 + pill_container.margins * 2
-
-                Layout.topMargin: pill_container.margins
-                Layout.bottomMargin: persist.payload_visible ? 0 : 0
-                Behavior on Layout.bottomMargin {
-                    SpringAnimation {
-                        spring: 6
-                        damping: 0.5
-                        mass: 2
                     }
                 }
             }
