@@ -11,10 +11,11 @@ Item {
     property real progress: 0.5
     property bool vertical: false
     property bool reversed: false
-    property real lineWidth: 10
+    property real thickness: 10
     property real handleLength: 17
-    property real handleWidth: 9
-    property real handleMargins: 5
+    property real handleThickness: 9
+    property real handleMargin: 5
+
     property bool wavy: true
     property real wavesAmplitude: 3
     property int wavesFrequency: 12
@@ -27,9 +28,14 @@ Item {
         canvas.requestPaint();
     }
     Behavior on progress {
-        NumberAnimation {
-            duration: 150
-            easing.type: Easing.OutQuad
+        // NumberAnimation {
+        //     duration: 150
+        //     easing.type: Easing.OutQuad
+        // }
+        SpringAnimation {
+            spring: 25
+            damping: 1
+            mass: 2
         }
     }
 
@@ -37,19 +43,19 @@ Item {
         var val;
         if (root.vertical) {
             if (root.reversed) {
-                val = Math.max(mouse.y - handleMargins - root.handleWidth / 2, 0);
+                val = Math.max(mouse.y - handleMargin - root.handleThickness / 2, 0);
             } else {
-                val = Math.max(height - mouse.y - handleMargins - root.handleWidth / 2, 0);
+                val = Math.max(height - mouse.y - handleMargin - root.handleThickness / 2, 0);
             }
         } else {
             if (root.reversed) {
-                val = Math.max(width - mouse.x - handleMargins - root.handleWidth / 2, 0);
+                val = Math.max(width - mouse.x - handleMargin - root.handleThickness / 2, 0);
             } else {
-                val = Math.max(mouse.x - handleMargins - root.handleWidth / 2, 0);
+                val = Math.max(mouse.x - handleMargin - root.handleThickness / 2, 0);
             }
         }
 
-        root.progress = Math.min(1, val / (canvas.sliderSize - 2 * root.handleMargins - root.handleWidth));
+        root.progress = Math.max(0, Math.min(1, val / (canvas.sliderSize - 2 * root.handleMargin - root.handleThickness)));
     }
 
     MouseArea {
@@ -73,19 +79,19 @@ Item {
 
     Canvas {
         id: canvas
-        width: (root.vertical ? Math.max(parent.handleLength + parent.handleWidth, parent.lineWidth) : parent.width)
-        height: (root.vertical ? parent.height : Math.max(parent.handleLength + parent.handleWidth, parent.lineWidth))
+        width: (root.vertical ? Math.max(root.handleLength + root.handleThickness, root.thickness) : root.width)
+        height: (root.vertical ? root.height : Math.max(root.handleLength + root.handleThickness, root.thickness))
 
         readonly property real sliderSize: root.vertical ? height : width
-        readonly property real sliderLength: sliderSize - root.lineWidth
-        readonly property real handlePos: (root.vertical ? height : 0) - (root.reversed ? (root.vertical ? height : -width) : 0) + (root.vertical ? -1 : 1) * (root.reversed ? -1 : 1) * (root.handleWidth / 2 + root.handleMargins + (sliderSize - 2 * root.handleMargins - root.handleWidth) * Math.min(1, root.progress))
+        readonly property real sliderLength: sliderSize - root.thickness
+        readonly property real handlePos: (root.vertical ? height : 0) - (root.reversed ? (root.vertical ? height : -width) : 0) + (root.vertical ? -1 : 1) * (root.reversed ? -1 : 1) * (root.handleThickness / 2 + root.handleMargin + (sliderSize - 2 * root.handleMargin - root.handleThickness) * Math.max(0, Math.min(1, root.progress)))
         readonly property var highlight: {
-            "start": (root.vertical ? height - root.lineWidth / 2 : root.lineWidth / 2) + (root.reversed ? (root.vertical ? -height + root.lineWidth : width - root.lineWidth) : 0),
-            "end": handlePos + (root.vertical ? -1 : 1) * (root.reversed ? 1 : -1) * (root.handleWidth / 2 + root.handleMargins + root.lineWidth / 2)
+            "start": (root.vertical ? height - root.thickness / 2 : root.thickness / 2) + (root.reversed ? (root.vertical ? -height + root.thickness : width - root.thickness) : 0),
+            "end": handlePos + (root.vertical ? -1 : 1) * (root.reversed ? 1 : -1) * (root.handleThickness / 2 + root.handleMargin + root.thickness / 2)
         }
         readonly property var trough: {
-            "start": handlePos + (root.vertical ? -1 : 1) * (root.reversed ? -1 : 1) * (root.handleWidth / 2 + root.handleMargins + root.lineWidth / 2),
-            "end": (root.vertical ? root.lineWidth / 2 : width - root.lineWidth / 2) + (root.reversed ? (root.vertical ? height - root.lineWidth : -width + root.lineWidth) : 0)
+            "start": handlePos + (root.vertical ? -1 : 1) * (root.reversed ? -1 : 1) * (root.handleThickness / 2 + root.handleMargin + root.thickness / 2),
+            "end": (root.vertical ? root.thickness / 2 : width - root.thickness / 2) + (root.reversed ? (root.vertical ? height - root.thickness : -width + root.thickness) : 0)
         }
 
         onPaint: {
@@ -97,7 +103,7 @@ Item {
             var lineStart, lineEnd;
             if (root.vertical) {
                 lineStart = {
-                    x: (width - root.handleLength) / 2,
+                    x: (width - root.handleLength - 0.0001) / 2,
                     y: handlePos
                 };
                 lineEnd = {
@@ -107,7 +113,7 @@ Item {
             } else {
                 lineStart = {
                     x: handlePos,
-                    y: (height - root.handleLength) / 2
+                    y: (height - root.handleLength - 0.0001) / 2
                 };
                 lineEnd = {
                     x: handlePos,
@@ -117,7 +123,7 @@ Item {
 
             ctx.beginPath();
             ctx.strokeStyle = "green";
-            ctx.lineWidth = root.handleWidth;
+            ctx.lineWidth = root.handleThickness;
             ctx.moveTo(lineStart.x, lineStart.y);
             ctx.lineTo(lineEnd.x, lineEnd.y);
             ctx.stroke();
@@ -128,20 +134,20 @@ Item {
             var troughBallOffset;
             if (root.vertical === root.reversed) {
                 troughVisible = trough.end > trough.start;
-                troughBallVisible = handlePos + root.handleWidth / 2 + root.handleMargins < sliderSize;
+                troughBallVisible = handlePos + root.handleThickness / 2 + root.handleMargin < sliderSize;
 
-                troughBallDiameter = sliderSize - handlePos - root.handleWidth / 2 - root.handleMargins;
-                troughBallOffset = trough.end + (root.lineWidth - troughBallDiameter) / 2;
+                troughBallDiameter = sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin;
+                troughBallOffset = trough.end + (root.thickness - troughBallDiameter) / 2;
             } else {
                 troughVisible = trough.start > trough.end;
-                troughBallVisible = handlePos - root.handleWidth / 2 - root.handleMargins > 0;
+                troughBallVisible = handlePos - root.handleThickness / 2 - root.handleMargin > 0;
 
-                troughBallDiameter = handlePos - root.handleWidth / 2 - root.handleMargins;
-                troughBallOffset = trough.end - (root.lineWidth - troughBallDiameter) / 2;
+                troughBallDiameter = handlePos - root.handleThickness / 2 - root.handleMargin;
+                troughBallOffset = trough.end - (root.thickness - troughBallDiameter) / 2;
             }
 
             ctx.beginPath();
-            ctx.lineWidth = root.lineWidth;
+            ctx.lineWidth = root.thickness;
             ctx.strokeStyle = "gray";
             if (troughVisible) {
                 if (root.vertical) {
@@ -168,16 +174,16 @@ Item {
             var highlightBallOffset;
             if (root.vertical !== root.reversed) {
                 highlightVisible = highlight.start > highlight.end;
-                highlightBallVisible = handlePos + root.handleWidth / 2 + root.handleMargins < sliderSize;
+                highlightBallVisible = handlePos + root.handleThickness / 2 + root.handleMargin < sliderSize;
 
-                highlightBallDiameter = sliderSize - handlePos - root.handleWidth / 2 - root.handleMargins;
-                highlightBallOffset = highlight.start + (root.lineWidth - highlightBallDiameter) / 2;
+                highlightBallDiameter = sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin;
+                highlightBallOffset = highlight.start + (root.thickness - highlightBallDiameter) / 2;
             } else {
                 highlightVisible = highlight.end > highlight.start;
-                highlightBallVisible = handlePos - root.handleWidth / 2 - root.handleMargins > 0;
+                highlightBallVisible = handlePos - root.handleThickness / 2 - root.handleMargin > 0;
 
-                highlightBallDiameter = handlePos - root.handleWidth / 2 - root.handleMargins;
-                highlightBallOffset = highlight.start - (root.lineWidth - highlightBallDiameter) / 2;
+                highlightBallDiameter = handlePos - root.handleThickness / 2 - root.handleMargin;
+                highlightBallOffset = highlight.start - (root.thickness - highlightBallDiameter) / 2;
             }
             ctx.beginPath();
             ctx.strokeStyle = "red";
@@ -204,7 +210,7 @@ Item {
                 return;
             }
 
-            const phase = (true ? root.wavesPhase : root.progress * sliderLength / 5);
+            const phase = (true ? root.wavesPhase : Math.max(0, Math.min(1, root.progress)) * sliderLength / 5);
             if (highlightVisible) {
                 const resolution = 200;
                 const delta = (highlight.end - highlight.start) / resolution;

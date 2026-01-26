@@ -11,10 +11,10 @@ Item {
     property real progress: 0.5
     property string orientation: "bottom"
     property bool centered: true
-    property real troughWidth: 10
-    property real handleLength: 15
-    property real handleWidth: 9
-    property real handleMargins: 5
+    property real thickness: 10
+    property real handleLength: 17
+    property real handleThickness: 9
+    property real handleMargin: 5
     property real emptySpace: 0.1
     property bool wavy: true
     property real wavesAmplitude: 3
@@ -28,9 +28,14 @@ Item {
         canvas.requestPaint();
     }
     Behavior on progress {
-        NumberAnimation {
-            duration: 150
-            easing.type: Easing.OutQuad
+        // NumberAnimation {
+        //     duration: 150
+        //     easing.type: Easing.OutQuad
+        // }
+        SpringAnimation {
+            spring: 25
+            damping: 1
+            mass: 2
         }
     }
 
@@ -106,7 +111,7 @@ Item {
             wheel.accepted = true;
         }
         onPressed: mouse => {
-            if (Math.abs(Math.sqrt((mouse.x - canvas.center.x) ** 2 + (mouse.y - canvas.center.y) ** 2) - canvas.radius) < root.handleLength)
+            if (Math.abs(Math.sqrt((mouse.x - canvas.center.x) ** 2 + (mouse.y - canvas.center.y) ** 2) - canvas.radius) < Math.max(root.handleLength, root.thickness))
                 validPress = true;
             else
                 validPress = false;
@@ -128,17 +133,17 @@ Item {
         height: parent.width
 
         readonly property var origin: {
-            "x": root.troughWidth / 2 + Math.max(root.handleLength + root.handleWidth - root.troughWidth, root.troughWidth) / 2,
-            "y": root.troughWidth / 2 + Math.max(root.handleLength + root.handleWidth - root.troughWidth, root.troughWidth) / 2
+            "x": root.thickness / 2 + Math.max(root.handleLength + root.handleThickness - root.thickness, root.thickness) / 2,
+            "y": root.thickness / 2 + Math.max(root.handleLength + root.handleThickness - root.thickness, root.thickness) / 2
         }
-        readonly property var radius: (width - root.troughWidth) / 2 - Math.max(root.handleLength + root.handleWidth - root.troughWidth, root.troughWidth) / 2
+        readonly property var radius: (width - root.thickness) / 2 - Math.max(root.handleLength + root.handleThickness - root.thickness, root.thickness) / 2
         readonly property var center: {
             "x": origin.x + radius,
             "y": origin.y + radius
         }
-        readonly property var troughWidthAngle: root.troughWidth / radius
-        readonly property var handleWidthAngle: root.handleWidth / radius
-        readonly property var handleMarginAngle: root.handleMargins / radius
+        readonly property var troughWidthAngle: root.thickness / radius
+        readonly property var handleWidthAngle: root.handleThickness / radius
+        readonly property var handleMarginAngle: root.handleMargin / radius
         readonly property var emptyAngle: troughWidthAngle + handleMarginAngle + root.emptySpace * 2 * Math.PI
         readonly property var sliderLength: 2 * Math.PI - emptyAngle - handleWidthAngle - 2 * handleMarginAngle
         property var handleAngle
@@ -190,9 +195,9 @@ Item {
             ctx.lineCap = "round";
             ctx.lineJoin = "round";
 
-            handleAngle = startAngle + sliderLength * Math.min(1, root.progress) + handleWidthAngle / 2 + handleMarginAngle;
+            handleAngle = startAngle + sliderLength * Math.max(0, Math.min(1, root.progress)) + handleWidthAngle / 2 + handleMarginAngle;
             var lineStart = rotate({
-                x: origin.x + 2 * radius - root.handleLength / 2,
+                x: origin.x + 2 * radius - root.handleLength / 2 - 0.0001,
                 y: origin.y + radius// - root.handleMargins - root.troughWidth / 2
             }, handleAngle);
             var lineEnd = rotate({
@@ -202,13 +207,13 @@ Item {
 
             ctx.beginPath();
             ctx.strokeStyle = "green";
-            ctx.lineWidth = root.handleWidth;
+            ctx.lineWidth = root.handleThickness;
             ctx.moveTo(lineStart.x, lineStart.y);
             ctx.lineTo(lineEnd.x, lineEnd.y);
             ctx.stroke();
 
             ctx.beginPath();
-            ctx.lineWidth = root.troughWidth;
+            ctx.lineWidth = root.thickness;
             ctx.strokeStyle = "gray";
             const troughStartAngle = handleAngle + troughWidthAngle / 2 + handleWidthAngle / 2 + handleMarginAngle;
             const troughEndAngle = startAngle + sliderLength + handleWidthAngle + 2 * handleMarginAngle;
@@ -249,7 +254,7 @@ Item {
                 return;
             }
 
-            const phase = (true ? root.wavesPhase : root.progress * 10 * sliderLength);
+            const phase = (true ? root.wavesPhase : Math.max(0, Math.min(1, root.progress)) * 10 * sliderLength);
             if (highlightEndAngle > startAngle) {
                 const resolution = 200;
                 const delta = (highlightEndAngle - startAngle) / resolution;
