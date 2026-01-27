@@ -1,14 +1,13 @@
-import Quickshell
-import Quickshell.Widgets
 import QtQuick
 
 Item {
     id: root
-    implicitWidth: size
-    implicitHeight: size
+    implicitWidth: Math.max(1, size)
+    implicitHeight: Math.max(1, size)
 
     required property real size
     property real progress: 0.5
+    property bool acceptsInput: true
     property string orientation: "bottom"
     property bool centered: true
     property real thickness: 10
@@ -19,7 +18,7 @@ Item {
     property bool wavy: true
     property real wavesAmplitude: 3
     property int wavesFrequency: 10
-    property real wavesPhase: Time.monotonic / 20.0
+    property real wavesPhase: wavy ? Time.monotonic / 20.0 : 0
 
     onProgressChanged: {
         canvas.requestPaint();
@@ -102,8 +101,10 @@ Item {
     }
 
     MouseArea {
-        anchors.fill: canvas
         property bool validPress: false
+
+        anchors.fill: canvas
+        visible: root.acceptsInput
 
         onWheel: wheel => {
             root.progress = Math.max(0, Math.min(1, root.progress + wheel.angleDelta.y / 4000));
@@ -256,7 +257,7 @@ Item {
 
             const phase = (true ? root.wavesPhase : Math.max(0, Math.min(1, root.progress)) * 10 * sliderLength);
             if (highlightEndAngle > startAngle) {
-                const resolution = 200;
+                const resolution = 100;
                 const delta = (highlightEndAngle - startAngle) / resolution;
                 for (let i = 0; i < resolution; i++) {
                     const theta = startAngle + i * delta;

@@ -1,11 +1,9 @@
-import Quickshell
-import Quickshell.Widgets
 import QtQuick
 
 Item {
     id: root
-    implicitWidth: vertical ? canvas.width : size
-    implicitHeight: vertical ? size : canvas.height
+    implicitWidth: vertical ? canvas.width : Math.max(1, size)
+    implicitHeight: vertical ? Math.max(1, size) : canvas.height
 
     required property real size
     property real progress: 0.5
@@ -19,7 +17,7 @@ Item {
     property bool wavy: true
     property real wavesAmplitude: 3
     property int wavesFrequency: 12
-    property real wavesPhase: (reversed ? -1 : 1) * (vertical ? -1 : 1) * Time.monotonic / 20.0
+    property real wavesPhase: wavy ? (reversed ? -1 : 1) * (vertical ? -1 : 1) * Time.monotonic / 20.0 : 0
 
     onProgressChanged: {
         canvas.requestPaint();

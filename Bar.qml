@@ -1,9 +1,7 @@
 import Quickshell
 import Quickshell.Widgets
-import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 
 PanelWindow {
     id: bar
@@ -114,7 +112,19 @@ PanelWindow {
             barRadius: bar.barRadius
             padding: bar.barPadding
 
-            children: []
+            children: [
+                Rectangle {
+                    color: "blue"
+                    radius: bar.widgetHeight / 2
+
+                    height: bar.widgetHeight
+                    width: resourceMonitor.implicitWidth
+
+                    ResourceMonitor {
+                        id: resourceMonitor
+                    }
+                }
+            ]
         }
     }
 }

@@ -1,11 +1,9 @@
-import Quickshell
-import Quickshell.Widgets
 import QtQuick
 
 Item {
     id: root
-    implicitWidth: vertical ? canvas.width : size
-    implicitHeight: vertical ? size : canvas.height
+    implicitWidth: vertical ? canvas.width : Math.max(1, size)
+    implicitHeight: vertical ? Math.max(1, size) : canvas.height
 
     required property real size
     property real progress: 0.5
@@ -72,8 +70,8 @@ Item {
 
     Canvas {
         id: canvas
-        width: root.vertical ? root.thickness + 2 * root.handleExtension + root.handleThickness : parent.width
-        height: root.vertical ? parent.height : root.thickness + 2 * root.handleExtension + root.handleThickness
+        width: root.vertical ? root.thickness + 2 * root.handleExtension + root.handleThickness : parent.implicitWidth
+        height: root.vertical ? parent.implicitHeight : root.thickness + 2 * root.handleExtension + root.handleThickness
 
         readonly property real sliderSize: root.vertical ? height : width
         readonly property real sliderThickness: root.vertical ? width : height
@@ -121,9 +119,9 @@ Item {
             if (root.vertical) {
                 if (root.reversed) {
                     if (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin > smallRadius + bigRadius) {} else if (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin > 2 * smallRadius) {
-                        bigRadius = sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin - smallRadius;
+                        bigRadius = Math.max(0.000001, sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin - smallRadius);
                     } else {
-                        bigRadius = (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin) / 2;
+                        bigRadius = Math.max(0.000001, (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin) / 2);
                         smallRadius = bigRadius;
                     }
 
@@ -133,9 +131,9 @@ Item {
                     ctx.arc(root.handleExtension + root.handleThickness / 2 + bigRadius, sliderSize - bigRadius, bigRadius, Math.PI / 2, Math.PI);
                 } else {
                     if (handlePos - root.handleThickness / 2 - root.handleMargin > smallRadius + bigRadius) {} else if (handlePos - root.handleThickness / 2 - root.handleMargin > 2 * smallRadius) {
-                        bigRadius = handlePos - root.handleThickness / 2 - root.handleMargin - smallRadius;
+                        bigRadius = Math.max(0.000001, handlePos - root.handleThickness / 2 - root.handleMargin - smallRadius);
                     } else {
-                        bigRadius = (handlePos - root.handleThickness / 2 - root.handleMargin) / 2;
+                        bigRadius = Math.max(0.000001, (handlePos - root.handleThickness / 2 - root.handleMargin) / 2);
                         smallRadius = bigRadius;
                     }
 
@@ -147,9 +145,9 @@ Item {
             } else {
                 if (root.reversed) {
                     if (handlePos - root.handleThickness / 2 - root.handleMargin > smallRadius + bigRadius) {} else if (handlePos - root.handleThickness / 2 - root.handleMargin > 2 * smallRadius) {
-                        bigRadius = handlePos - root.handleThickness / 2 - root.handleMargin - smallRadius;
+                        bigRadius = Math.max(0.000001, handlePos - root.handleThickness / 2 - root.handleMargin - smallRadius);
                     } else {
-                        bigRadius = (handlePos - root.handleThickness / 2 - root.handleMargin) / 2;
+                        bigRadius = Math.max(0.000001, (handlePos - root.handleThickness / 2 - root.handleMargin) / 2);
                         smallRadius = bigRadius;
                     }
 
@@ -159,9 +157,9 @@ Item {
                     ctx.arc(bigRadius, sliderThickness - root.handleExtension - root.handleThickness / 2 - bigRadius, bigRadius, Math.PI / 2, Math.PI);
                 } else {
                     if (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin > smallRadius + bigRadius) {} else if (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin > 2 * smallRadius) {
-                        bigRadius = sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin - smallRadius;
+                        bigRadius = Math.max(0.000001, sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin - smallRadius);
                     } else {
-                        bigRadius = (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin) / 2;
+                        bigRadius = Math.max(0.000001, (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin) / 2);
                         smallRadius = bigRadius;
                     }
                     ctx.arc(handlePos + root.handleThickness / 2 + root.handleMargin + smallRadius, root.handleExtension + root.handleThickness / 2 + smallRadius, smallRadius, Math.PI, Math.PI * 3 / 2);
@@ -179,9 +177,9 @@ Item {
             if (root.vertical) {
                 if (root.reversed) {
                     if (handlePos - root.handleThickness / 2 - root.handleMargin > smallRadius + bigRadius) {} else if (handlePos - root.handleThickness / 2 - root.handleMargin > 2 * smallRadius) {
-                        bigRadius = handlePos - root.handleThickness / 2 - root.handleMargin - smallRadius;
+                        bigRadius = Math.max(0.000001, handlePos - root.handleThickness / 2 - root.handleMargin - smallRadius);
                     } else {
-                        bigRadius = (handlePos - root.handleThickness / 2 - root.handleMargin) / 2;
+                        bigRadius = Math.max(0.000001, (handlePos - root.handleThickness / 2 - root.handleMargin) / 2);
                         smallRadius = bigRadius;
                     }
 
@@ -191,9 +189,9 @@ Item {
                     ctx.arc(root.handleExtension + root.handleThickness / 2 + smallRadius, handlePos - root.handleThickness / 2 - root.handleMargin - smallRadius, smallRadius, Math.PI / 2, Math.PI);
                 } else {
                     if (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin > smallRadius + bigRadius) {} else if (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin > 2 * smallRadius) {
-                        bigRadius = sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin - smallRadius;
+                        bigRadius = Math.max(0.000001, sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin - smallRadius);
                     } else {
-                        bigRadius = (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin) / 2;
+                        bigRadius = Math.max(0.000001, (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin) / 2);
                         smallRadius = bigRadius;
                     }
 
@@ -205,9 +203,9 @@ Item {
             } else {
                 if (root.reversed) {
                     if (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin > smallRadius + bigRadius) {} else if (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin > 2 * smallRadius) {
-                        bigRadius = sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin - smallRadius;
+                        bigRadius = Math.max(0.000001, sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin - smallRadius);
                     } else {
-                        bigRadius = (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin) / 2;
+                        bigRadius = Math.max(0.000001, (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin) / 2);
                         smallRadius = bigRadius;
                     }
                     ctx.arc(handlePos + root.handleThickness / 2 + root.handleMargin + smallRadius, root.handleExtension + root.handleThickness / 2 + smallRadius, smallRadius, Math.PI, Math.PI * 3 / 2);
@@ -216,9 +214,9 @@ Item {
                     ctx.arc(handlePos + root.handleThickness / 2 + root.handleMargin + smallRadius, sliderThickness - root.handleExtension - root.handleThickness / 2 - smallRadius, smallRadius, Math.PI / 2, Math.PI);
                 } else {
                     if (handlePos - root.handleThickness / 2 - root.handleMargin > smallRadius + bigRadius) {} else if (handlePos - root.handleThickness / 2 - root.handleMargin > 2 * smallRadius) {
-                        bigRadius = handlePos - root.handleThickness / 2 - root.handleMargin - smallRadius;
+                        bigRadius = Math.max(0.000001, handlePos - root.handleThickness / 2 - root.handleMargin - smallRadius);
                     } else {
-                        bigRadius = (handlePos - root.handleThickness / 2 - root.handleMargin) / 2;
+                        bigRadius = Math.max(0.000001, (handlePos - root.handleThickness / 2 - root.handleMargin) / 2);
                         smallRadius = bigRadius;
                     }
 

@@ -6,20 +6,6 @@ ShellRoot {
         model: Quickshell.screens
 
         Loader {
-            id: pillLoader
-            active: true
-
-            required property var modelData
-
-            sourceComponent: Pill {
-                screen: pillLoader.modelData
-            }
-        }
-    }
-    Variants {
-        model: Quickshell.screens
-
-        Loader {
             id: barLoader
             active: true
 
@@ -27,6 +13,20 @@ ShellRoot {
 
             sourceComponent: Bar {
                 screen: barLoader.modelData
+            }
+        }
+    }
+    Variants {
+        model: Quickshell.screens
+
+        Loader {
+            id: pillLoader
+            active: true
+
+            required property var modelData
+
+            sourceComponent: Pill {
+                screen: pillLoader.modelData
             }
         }
     }
