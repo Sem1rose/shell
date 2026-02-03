@@ -6,7 +6,7 @@ import Quickshell.Wayland
 PanelWindow {
     id: pill
 
-    property int topMargin: 5
+    property int margins: 5
 
     exclusionMode: ExclusionMode.Ignore
     anchors {
@@ -14,14 +14,23 @@ PanelWindow {
     }
     WlrLayershell.layer: WlrLayer.Overlay
 
-    implicitWidth: pillContainer.width + 10
-    implicitHeight: pillContainer.height + topMargin
+    implicitWidth: appletContainer.appletWidth
+    implicitHeight: appletContainer.appletheight + margins
+
+    mask: Region {
+        item: pillContainer
+    }
 
     color: "transparent"
 
     WrapperItem {
-        topMargin: pill.topMargin
+        id: appletContainer
+
+        topMargin: pill.margins
         anchors.horizontalCenter: parent.horizontalCenter
+
+        property real appletWidth: Math.max(dashboard.pillExpandedWidth + 75, dashboard.width)
+        property real appletheight: Math.max(300, dashboard.height)
 
         Rectangle {
             id: pillContainer

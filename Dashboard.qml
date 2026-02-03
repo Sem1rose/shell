@@ -8,7 +8,9 @@ WrapperMouseArea {
 
     property real pillHeight: pillItemHeight + margins * 2
     property real pillExpandedWidth: 400
+
     property bool payloadVisible: false
+    property bool hovored: false
     property bool expanded: false
 
     property alias pillItemWidth: quickGlance.pillItemWidth
@@ -23,6 +25,9 @@ WrapperMouseArea {
     hoverEnabled: true
     onClicked: mouse => {
         if (mouse.y <= quickGlance.height) {
+            hovored = true;
+            payloadVisible = payload.hasPlayers;
+
             if (expanded) {
                 expanded = false;
             } else {
@@ -31,10 +36,12 @@ WrapperMouseArea {
         }
     }
     onEntered: {
-        payloadVisible = true;
+        hovored = true;
+        payloadVisible = payload.hasPlayers;
     }
     onExited: {
         if (!expanded) {
+            hovored = false;
             payloadVisible = false;
         }
     }
@@ -43,24 +50,37 @@ WrapperMouseArea {
     height: contentContainer.height
 
     Behavior on margins {
-        SpringAnimation {
-            spring: 10
-            damping: 0.7
-            mass: 2
+        // SpringAnimation {
+        //     spring: 10
+        //     damping: 0.8
+        //     mass: 2
+        // }
+        NumberAnimation {
+           	duration: 500
+           	easing.type: Easing.BezierSpline
+            easing.bezierCurve: [0.2, 1.8, 0.5, 0.8, 1, 1]
         }
     }
     Behavior on pillItemHeight {
-        SpringAnimation {
-            spring: 6
-            damping: 0.4
-            mass: 1
+        // SpringAnimation {
+        //     spring: 6
+        //     damping: 0.4
+        //     mass: 1
+        // }
+        NumberAnimation {
+           	duration: 300
+           	easing.type: Easing.OutQuad
         }
     }
     Behavior on pillItemWidth {
-        SpringAnimation {
-            spring: 6
-            damping: 0.4
-            mass: 1
+        // SpringAnimation {
+        //     spring: 6
+        //     damping: 0.4
+        //     mass: 1
+        // }
+        NumberAnimation {
+           	duration: 300
+           	easing.type: Easing.OutQuad
         }
     }
 
@@ -70,8 +90,8 @@ WrapperMouseArea {
 
     topLeftRadius: pillContainer.pillHeight / 2
     topRightRadius: pillContainer.pillHeight / 2
-    bottomLeftRadius: pillContainer.payloadVisible ? 50 : pillContainer.pillHeight / 2
-    bottomRightRadius: pillContainer.payloadVisible ? 50 : pillContainer.pillHeight / 2
+    bottomLeftRadius: pillContainer.hovored ? 50 : pillContainer.pillHeight / 2
+    bottomRightRadius: pillContainer.hovored ? 50 : pillContainer.pillHeight / 2
 
     ColumnLayout {
         id: contentContainer
@@ -84,10 +104,10 @@ WrapperMouseArea {
             id: quickGlance
             Layout.fillWidth: true
 
-            fontSize: pillContainer.payloadVisible ? 14 : 12
-            pillItemHeight: pillContainer.payloadVisible ? 24 : 20
-            pillItemWidth: pillContainer.payloadVisible ? 70 : 60
-            margins: pillContainer.payloadVisible ? 15 : 10
+            fontSize: pillContainer.hovored ? 14 : 12
+            pillItemHeight: pillContainer.hovored ? 26 : 20
+            pillItemWidth: pillContainer.hovored ? 70 : 60
+            margins: pillContainer.hovored ? 15 : 10
         }
 
         Rectangle {
@@ -95,32 +115,40 @@ WrapperMouseArea {
             color: "blue"
             radius: 50 - pillContainer.margins
 
-            Layout.margins: 15
+            Layout.margins: pillContainer.payloadVisible && payload.hasPlayers ? 15 : 0
             Layout.topMargin: 0
+
             Layout.alignment: Qt.AlignHCenter
             visible: height > 0 || pillContainer.payloadVisible
 
-            implicitWidth: pillContainer.payloadVisible && payload.hasPlayers ? pillContainer.pillExpandedWidth + 2 * margin : 0
-            implicitHeight: pillContainer.payloadVisible && payload.hasPlayers ? payload.implicitHeight + margin : 0
+            implicitWidth: pillContainer.payloadVisible && payload.hasPlayers ? pillContainer.pillExpandedWidth : 60 * 3 + 10 * 4
+            implicitHeight: pillContainer.payloadVisible && payload.hasPlayers ? payload.implicitHeight : 0
 
+            Behavior on Layout.margins {
+                NumberAnimation {
+                   	duration: 300
+                   	easing.type: Easing.OutCubic
+                }
+            }
             Behavior on implicitWidth {
                 SpringAnimation {
                     spring: 8
-                    damping: 0.6
+                    damping: 0.55
                     mass: 2
                 }
             }
             Behavior on implicitHeight {
                 SpringAnimation {
-                    spring: 10
-                    damping: 0.5
-                    mass: 1
+                    spring: 12
+                    damping: 0.8
+                    mass: 2
                 }
             }
 
             MediaPlayer {
                 id: payload
             }
+
             // Column {
             //     id: payload
             //     spacing: pillContainer.margins

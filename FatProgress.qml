@@ -12,6 +12,13 @@ Item {
     property real troughThickness: 20
     property real highlightThickness: 70
     property real highlightRadius: 30
+    property Item icon
+    property bool liveChanges: true
+    property var cursorShape: Qt.PointingHandCursor
+
+    property bool interacting: false
+
+    signal valueChanged(real value)
 
     onProgressChanged: {
         canvas.requestPaint();
@@ -50,19 +57,36 @@ Item {
     MouseArea {
         anchors.fill: canvas
         property bool validPress: false
+        cursorShape: root.cursorShape
 
         onWheel: wheel => {
-            root.progress = Math.max(0, Math.min(1, root.progress + wheel.angleDelta.y / 4000));
+            if (!root.interacting) {
+                const newVal = Math.max(0, Math.min(1, root.progress + wheel.angleDelta.y / 120 / 33));
+                root.valueChanged(newVal);
+                root.progress = newVal
 
-            wheel.accepted = true;
+                wheel.accepted = true;
+            }
         }
         onPressed: mouse => {
             root.handleMouse(mouse);
+            root.interacting = true;
+
+            if (root.liveChanges)
+                root.valueChanged(root.progress);
         }
         onPositionChanged: mouse => {
             if (pressed) {
                 root.handleMouse(mouse);
+                root.interacting = true;
+
+                if (root.liveChanges)
+                    root.valueChanged(root.progress);
             }
+        }
+        onReleased: {
+            root.interacting = false;
+            root.valueChanged(root.progress);
         }
     }
 
@@ -78,6 +102,9 @@ Item {
         readonly property var highlightPos: startPos + (root.vertical ? -1 : 1) * (root.reversed ? -1 : 1) * sliderLength * Math.max(0, Math.min(1, root.progress))
 
         onPaint: {
+            if(root.icon)
+                root.icon.x = highlightPos - root.highlightThickness / 2
+
             var ctx = getContext("2d");
             ctx.clearRect(0, 0, width, height);
             ctx.lineCap = "round";

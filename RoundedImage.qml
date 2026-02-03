@@ -7,6 +7,9 @@ Canvas {
     property string source
     property double radius
 
+    layer.enabled: true
+    layer.smooth: true
+
     onPaint: {
         var ctx = getContext("2d");
         var radius = Math.max(Math.min(Math.min(canvas.width / 2, canvas.radius), canvas.height / 2), 1);
@@ -24,7 +27,7 @@ Canvas {
 
         ctx.clip();
 
-        if (canvas.imageLoaded && source !== "")
+        if (source !== "")
             ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
     }
 
@@ -53,6 +56,7 @@ Canvas {
         watchChanges: true
 
         onFileChanged: {
+            canvas.unloadImage(canvas.source);
             canvas.loadImage(canvas.source);
         }
     }

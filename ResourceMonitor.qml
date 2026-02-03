@@ -32,6 +32,16 @@ Item {
                 wavy: false
                 // wavesAmplitude: 1
                 // wavesFrequency: 8
+
+                Text {
+                    anchors.centerIn: parent
+
+                    text: "&#xef8e;"
+                    textFormat: Text.MarkdownText
+                    font.family: "tabler-icons"
+                    font.pixelSize: parent.width / 2
+                    color: "white"
+                }
             }
 
             WrapperItem {
@@ -59,6 +69,17 @@ Item {
                 wavy: false
                 // wavesAmplitude: 1
                 // wavesFrequency: 8
+
+                Text {
+                    anchors.centerIn: parent
+
+                    text: "&#xf384;"
+                    textFormat: Text.MarkdownText
+                    font.family: "tabler-icons"
+                    font.pixelSize: parent.width / 2
+                    color: "white"
+                }
+
             }
 
             WrapperItem {
@@ -86,6 +107,16 @@ Item {
                 wavy: false
                 // wavesAmplitude: 1
                 // wavesFrequency: 8
+
+                Text {
+                    anchors.centerIn: parent
+
+                    text: "&#xeb62;"
+                    textFormat: Text.MarkdownText
+                    font.family: "tabler-icons"
+                    font.pixelSize: parent.width / 2
+                    color: "white"
+                }
             }
         }
     }

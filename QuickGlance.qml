@@ -10,8 +10,14 @@ Item {
     required property real pillItemHeight
     required property real margins
 
+    // implicitWidth: Math.max(pillItemWidth * 3 + margins * 4, volumeOsd.width)
+    // implicitHeight: Math.max(pillItemHeight + margins * 2, volumeOsd.height)
     implicitWidth: pillItemWidth * 3 + margins * 4
     implicitHeight: pillItemHeight + margins * 2
+
+    // VolumeOsd {
+    //     id: volumeOsd
+    // }
 
     RowLayout {
         anchors.fill: parent

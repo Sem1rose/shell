@@ -13,28 +13,23 @@ Item {
     property real handleLength: 17
     property real handleThickness: 9
     property real handleMargin: 5
+    property bool liveChanges: true
+    property var cursorShape: Qt.PointingHandCursor
 
     property bool wavy: true
     property real wavesAmplitude: 3
     property int wavesFrequency: 12
     property real wavesPhase: wavy ? (reversed ? -1 : 1) * (vertical ? -1 : 1) * Time.monotonic / 20.0 : 0
 
+    property bool interacting: false
+
+    signal valueChanged(real value)
+
     onProgressChanged: {
         canvas.requestPaint();
     }
     onWavesPhaseChanged: {
         canvas.requestPaint();
-    }
-    Behavior on progress {
-        // NumberAnimation {
-        //     duration: 150
-        //     easing.type: Easing.OutQuad
-        // }
-        SpringAnimation {
-            spring: 25
-            damping: 1
-            mass: 2
-        }
     }
 
     function handleMouse(mouse) {
@@ -58,20 +53,34 @@ Item {
 
     MouseArea {
         anchors.fill: canvas
-        property bool validPress: false
+        cursorShape: root.cursorShape
 
         onWheel: wheel => {
             root.progress = Math.max(0, Math.min(1, root.progress + wheel.angleDelta.y / 4000));
+            root.valueChanged(root.progress);
 
             wheel.accepted = true;
         }
         onPressed: mouse => {
             root.handleMouse(mouse);
+            root.interacting = true;
+
+            if (root.liveChanges)
+                root.valueChanged(root.progress);
         }
         onPositionChanged: mouse => {
             if (pressed) {
                 root.handleMouse(mouse);
+                root.interacting = true;
+
+                if (root.liveChanges)
+                    root.valueChanged(root.progress);
             }
+        }
+        onReleased: {
+            root.interacting = false;
+            if (!root.liveChanges)
+                root.valueChanged(root.progress);
         }
     }
 
@@ -80,16 +89,27 @@ Item {
         width: (root.vertical ? Math.max(root.handleLength + root.handleThickness, root.thickness) : root.width)
         height: (root.vertical ? root.height : Math.max(root.handleLength + root.handleThickness, root.thickness))
 
-        readonly property real sliderSize: root.vertical ? height : width
-        readonly property real sliderLength: sliderSize - root.thickness
-        readonly property real handlePos: (root.vertical ? height : 0) - (root.reversed ? (root.vertical ? height : -width) : 0) + (root.vertical ? -1 : 1) * (root.reversed ? -1 : 1) * (root.handleThickness / 2 + root.handleMargin + (sliderSize - 2 * root.handleMargin - root.handleThickness) * Math.max(0, Math.min(1, root.progress)))
-        readonly property var highlight: {
+        property real sliderSize: root.vertical ? height : width
+        property real sliderLength: sliderSize - root.thickness
+        property real handlePos: (root.vertical ? height : 0) - (root.reversed ? (root.vertical ? height : -width) : 0) + (root.vertical ? -1 : 1) * (root.reversed ? -1 : 1) * (root.handleThickness / 2 + root.handleMargin + (sliderSize - 2 * root.handleMargin - root.handleThickness) * Math.max(0, Math.min(1, root.progress)))
+        property var highlight: {
             "start": (root.vertical ? height - root.thickness / 2 : root.thickness / 2) + (root.reversed ? (root.vertical ? -height + root.thickness : width - root.thickness) : 0),
             "end": handlePos + (root.vertical ? -1 : 1) * (root.reversed ? 1 : -1) * (root.handleThickness / 2 + root.handleMargin + root.thickness / 2)
         }
-        readonly property var trough: {
+        property var trough: {
             "start": handlePos + (root.vertical ? -1 : 1) * (root.reversed ? -1 : 1) * (root.handleThickness / 2 + root.handleMargin + root.thickness / 2),
             "end": (root.vertical ? root.thickness / 2 : width - root.thickness / 2) + (root.reversed ? (root.vertical ? height - root.thickness : -width + root.thickness) : 0)
+        }
+
+        Behavior on handlePos {
+            SpringAnimation {
+                spring: 25
+                damping: 1
+                mass: 2
+            }
+        }
+        onHandlePosChanged: {
+            requestPaint();
         }
 
         onPaint: {

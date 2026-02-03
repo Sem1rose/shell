@@ -13,8 +13,6 @@ layout(std140, binding = 0) uniform buf {
     float phase;
 };
 
-
-
 void main() {
     vec2 p = qt_TexCoord0 - vec2(0.5, 0.5);
     float angle = atan(p.y, p.x);

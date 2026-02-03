@@ -28,7 +28,6 @@ Singleton {
         sendSocketCommand(niriEventStream, "EventStream");
         updateWorkspaces();
         updateWindows();
-        Logger.i("NiriService", "Service started");
     }
 
     // command from https://yalter.github.io/niri/niri_ipc/enum.Request.html
@@ -94,10 +93,10 @@ Singleton {
                             recollectWorkspaces(res.Workspaces);
                         }
                     } else {
-                        Logger.e("NiriService", "Niri returned an error:", data.Err, line);
+                        console.error("Niri returned an error:", data.Err, line);
                     }
                 } catch (e) {
-                    Logger.e("NiriService", "Failed to parse data from socket:", e, line);
+                    console.error("Failed to parse data from socket:", e, line);
                     return;
                 }
             }
@@ -134,7 +133,7 @@ Singleton {
                         handleKeyboardLayoutSwitched(event.KeyboardLayoutSwitched);
                     }
                 } catch (e) {
-                    Logger.e("NiriService", "Error parsing event stream:", e, data);
+                    console.error("Error parsing event stream:", e, data);
                 }
             }
         }
@@ -193,8 +192,9 @@ Singleton {
             windows = toSortedWindowList(windows);
 
             if (newWindow.isFocused) {
-                // Clear focus on the previously focused window by ID (not index, since list was re-sorted)
-                if (focusedWindow === null || focusedWindow.id !== newWindow.id) {
+                if (focusedWindow === null) {
+                    activeWindowChanged();
+                } else if (focusedWindow.id !== newWindow.id) {
                     const oldFocusedWindow = windows.find(w => w.id === focusedWindow.id);
                     if (oldFocusedWindow) {
                         oldFocusedWindow.isFocused = false;
@@ -208,7 +208,7 @@ Singleton {
 
             windowListChanged();
         } catch (e) {
-            Logger.e("NiriService", "Error handling WindowOpenedOrChanged:", e);
+            console.error("Error handling WindowOpenedOrChanged:", e);
         }
     }
 
@@ -227,7 +227,7 @@ Singleton {
                 windowListChanged();
             }
         } catch (e) {
-            Logger.e("NiriService", "Error handling WindowClosed:", e);
+            console.error("Error handling WindowClosed:", e);
         }
     }
 
@@ -236,7 +236,7 @@ Singleton {
             const windowsData = eventData.windows;
             recollectWindows(windowsData);
         } catch (e) {
-            Logger.e("NiriService", "Error handling WindowsChanged:", e);
+            console.error("Error handling WindowsChanged:", e);
         }
     }
 
@@ -269,7 +269,7 @@ Singleton {
                 activeWindowChanged();
             }
         } catch (e) {
-            Logger.e("NiriService", "Error handling WindowFocusChanged:", e);
+            console.error("Error handling WindowFocusChanged:", e);
         }
     }
 
@@ -277,7 +277,7 @@ Singleton {
         try {
             overviewActive = eventData.is_open;
         } catch (e) {
-            Logger.e("NiriService", "Error handling OverviewOpenedOrClosed:", e);
+            console.error("Error handling OverviewOpenedOrClosed:", e);
         }
     }
 
@@ -287,7 +287,7 @@ Singleton {
             const layoutName = keyboardLayouts[eventData.keyboard_layouts.current_idx];
             activeKeyboardLayout = layoutName.toUpperCase().substring(0, 2);
         } catch (e) {
-            Logger.e("NiriService", "Error handling keyboardLayoutsChanged:", e);
+            console.error("Error handling keyboardLayoutsChanged:", e);
         }
     }
 
@@ -296,7 +296,7 @@ Singleton {
             const layoutName = keyboardLayouts[eventData.idx];
             activeKeyboardLayout = layoutName.toUpperCase().substring(0, 2);
         } catch (e) {
-            Logger.e("NiriService", "Error handling KeyboardLayoutSwitched:", e);
+            console.error("Error handling KeyboardLayoutSwitched:", e);
         }
     }
 
@@ -304,21 +304,21 @@ Singleton {
         try {
             Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", idx.toString()]);
         } catch (e) {
-            Logger.e("NiriService", "Failed to switch workspace:", e);
+            console.error("Failed to switch workspace:", e);
         }
     }
     function nextWorkspace() {
         try {
             Quickshell.execDetached(["niri", "msg", "action", "focus-workspace-down"]);
         } catch (e) {
-            Logger.e("NiriService", "Failed to switch workspace:", e);
+            console.error("Failed to switch workspace:", e);
         }
     }
     function previousWorkspace() {
         try {
             Quickshell.execDetached(["niri", "msg", "action", "focus-workspace-up"]);
         } catch (e) {
-            Logger.e("NiriService", "Failed to switch workspace:", e);
+            console.error("Failed to switch workspace:", e);
         }
     }
 
@@ -326,14 +326,14 @@ Singleton {
         try {
             Quickshell.execDetached(["niri", "msg", "action", "switch-layout", name]);
         } catch (e) {
-            Logger.e("NiriService", "Failed to switch workspace:", e);
+            console.error("Failed to switch keyboard layout:", e);
         }
     }
     function nextKeyboardLayout() {
         try {
             Quickshell.execDetached(["niri", "msg", "action", "switch-layout", "next"]);
         } catch (e) {
-            Logger.e("NiriService", "Failed to switch workspace:", e);
+            console.error("Failed to switch keyboard layout:", e);
         }
     }
 
@@ -341,14 +341,14 @@ Singleton {
         try {
             Quickshell.execDetached(["niri", "msg", "action", "focus-window", "--id", window.id.toString()]);
         } catch (e) {
-            Logger.e("NiriService", "Failed to switch window:", e);
+            console.error("Failed to focus window:", e);
         }
     }
     function closeWindow(window) {
         try {
             Quickshell.execDetached(["niri", "msg", "action", "close-window", "--id", window.id.toString()]);
         } catch (e) {
-            Logger.e("NiriService", "Failed to close window:", e);
+            console.error("Failed to close window:", e);
         }
     }
 }
