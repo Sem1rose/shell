@@ -14,23 +14,69 @@ PanelWindow {
     }
     WlrLayershell.layer: WlrLayer.Overlay
 
-    implicitWidth: appletContainer.appletWidth
-    implicitHeight: appletContainer.appletheight + margins
+    implicitWidth: 1920
+    implicitHeight: 1080
 
     mask: Region {
-        item: pillContainer
+        item: appletContainer.expanded? full : pillContainer
+    }
+
+    MouseArea {
+        id: full
+        enabled: appletContainer.expanded
+
+        anchors.fill: parent
+        onClicked: {
+            appletContainer.unexpand();
+        }
     }
 
     color: "transparent"
 
-    WrapperItem {
+    Item {
         id: appletContainer
 
-        topMargin: pill.margins
-        anchors.horizontalCenter: parent.horizontalCenter
+        opacity: hidden? 0 : 1
+        visible: opacity > 0
 
-        property real appletWidth: Math.max(dashboard.pillExpandedWidth + 75, dashboard.width)
-        property real appletheight: Math.max(300, dashboard.height)
+        y: pill.margins
+        anchors.horizontalCenter: parent.horizontalCenter
+        implicitHeight: pillContainer.implicitHeight
+        implicitWidth: pillContainer.implicitWidth
+
+        property bool hidden: false
+        Behavior on opacity {
+            NumberAnimation {
+               	duration: 200
+               	easing.type: Easing.Linear
+            }
+        }
+        property bool expanded: dashboard.expanded
+
+        // Timer {
+        //     interval: 2000
+        //     running: true
+        //     repeat: true
+
+        //     onTriggered: {
+        //         appletContainer.toggleHide();
+        //     }
+        // }
+
+        function hide() {
+            hidden = true;
+            appletContainer.unexpand();
+        }
+        function unhide() {
+            hidden = false;
+        }
+        function toggleHide() {
+            hidden = !hidden;
+            appletContainer.unexpand();
+        }
+        function unexpand() {
+            dashboard.unpeek()
+        }
 
         Rectangle {
             id: pillContainer

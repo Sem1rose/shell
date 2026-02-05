@@ -8,6 +8,7 @@ import QtQuick.Controls
 Item {
     id: root
 
+    anchors.bottom: parent.bottom
     implicitWidth: parent.width
     implicitHeight: mainContainer.implicitHeight
 

@@ -1,8 +1,9 @@
 import Quickshell
+import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
 
-Item {
+StackLayout {
     id: root
 
     property int fontSize: 12
@@ -10,99 +11,136 @@ Item {
     required property real pillItemHeight
     required property real margins
 
-    // implicitWidth: Math.max(pillItemWidth * 3 + margins * 4, volumeOsd.width)
-    // implicitHeight: Math.max(pillItemHeight + margins * 2, volumeOsd.height)
-    implicitWidth: pillItemWidth * 3 + margins * 4
-    implicitHeight: pillItemHeight + margins * 2
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
 
-    // VolumeOsd {
-    //     id: volumeOsd
-    // }
+        onTriggered: {
+            if (root.currentIndex === 1)
+                root.currentIndex = 0
+            else
+                root.currentIndex = 1
+        }
+    }
 
-    RowLayout {
-        anchors.fill: parent
+    VolumeOsd {
+        id: volumeOsd
 
-        Rectangle {
-            implicitHeight: root.pillItemHeight
-            implicitWidth: root.pillItemWidth
+        implicitWidth: StackLayout.isCurrentItem? 350 : 10
+        implicitHeight: StackLayout.isCurrentItem? 75 : 10
 
-            color: "red"
-            radius: this.height / 2
+        margin: StackLayout.isCurrentItem? 10 : 1
 
-            Layout.leftMargin: root.margins
-            Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
-
-            Text {
-                text: Time.day
-
-                font.family: "Lexend"
-                font.pixelSize: root.fontSize
-                font.weight: 700
-                color: "white"
-
-                Behavior on font.pixelSize {
-                    NumberAnimation {
-                        easing.type: Easing.OutCubic
-                        duration: 300
-                    }
-                }
-
-                anchors.centerIn: parent
+        Behavior on implicitWidth {
+            SpringAnimation {
+                spring: 9
+                damping: 0.5
+                mass: 1
             }
         }
-        Rectangle {
-            implicitHeight: root.pillItemHeight
-            implicitWidth: root.pillItemWidth
-
-            color: "#00FF00"
-            radius: this.height / 2
-
-            Layout.alignment: Qt.AlignCenter
-
-            Text {
-                text: Time.time
-
-                font.family: "Lexend"
-                font.pixelSize: root.fontSize
-                font.weight: 700
-                color: "white"
-
-                Behavior on font.pixelSize {
-                    NumberAnimation {
-                        easing.type: Easing.OutCubic
-                        duration: 300
-                    }
-                }
-
-                anchors.centerIn: parent
+        Behavior on implicitHeight {
+            SpringAnimation {
+                spring: 9
+                damping: 0.5
+                mass: 1
             }
         }
-        Rectangle {
-            implicitHeight: root.pillItemHeight
-            implicitWidth: root.pillItemWidth
+        Behavior on margin {
+            NumberAnimation {
+                duration: 100
+            }
+        }
+    }
 
-            color: "#0000FF"
-            radius: this.height / 2
+    WrapperItem {
+        margin: root.margins
 
-            Layout.rightMargin: root.margins
-            Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
+        RowLayout {
+            anchors.fill: parent
 
-            Text {
-                text: Time.date
+            Rectangle {
+                implicitHeight: root.pillItemHeight
+                implicitWidth: root.pillItemWidth
 
-                font.family: "Lexend"
-                font.pixelSize: root.fontSize
-                font.weight: 700
-                color: "white"
+                color: "red"
+                radius: this.height / 2
 
-                Behavior on font.pixelSize {
-                    NumberAnimation {
-                        easing.type: Easing.OutCubic
-                        duration: 300
+                Layout.leftMargin: root.margins
+                Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
+
+                Text {
+                    text: Time.day
+
+                    font.family: "Lexend"
+                    font.pixelSize: root.fontSize
+                    font.weight: 700
+                    color: "white"
+
+                    Behavior on font.pixelSize {
+                        NumberAnimation {
+                            easing.type: Easing.OutCubic
+                            duration: 300
+                        }
                     }
-                }
 
-                anchors.centerIn: parent
+                    anchors.centerIn: parent
+                }
+            }
+            Rectangle {
+                implicitHeight: root.pillItemHeight
+                implicitWidth: root.pillItemWidth
+
+                color: "#00FF00"
+                radius: this.height / 2
+
+                Layout.alignment: Qt.AlignCenter
+
+                Text {
+                    text: Time.time
+
+                    font.family: "Lexend"
+                    font.pixelSize: root.fontSize
+                    font.weight: 700
+                    color: "white"
+
+                    Behavior on font.pixelSize {
+                        NumberAnimation {
+                            easing.type: Easing.OutCubic
+                            duration: 300
+                        }
+                    }
+
+                    anchors.centerIn: parent
+                }
+            }
+            Rectangle {
+                implicitHeight: root.pillItemHeight
+                implicitWidth: root.pillItemWidth
+
+                color: "#0000FF"
+                radius: this.height / 2
+
+                Layout.rightMargin: root.margins
+                Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
+
+                Text {
+                    text: Time.date
+
+                    font.family: "Lexend"
+                    font.pixelSize: root.fontSize
+                    font.weight: 700
+                    color: "white"
+
+                    Behavior on font.pixelSize {
+                        NumberAnimation {
+                            easing.type: Easing.OutCubic
+                            duration: 300
+                        }
+                    }
+
+                    anchors.centerIn: parent
+                }
             }
         }
     }

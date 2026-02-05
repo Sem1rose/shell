@@ -6,15 +6,10 @@ import QtQuick.Layouts
 WrapperItem {
     id: root
 
-    width: 350
-    height: 75
-
-    margin: 10
-
     FatProgress {
         id: progress
 
-        size: parent.width
+        size: parent.implicitWidth
 
         highlightThickness: parent.height - root.margin * 2
         troughThickness: 15

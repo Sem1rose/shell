@@ -35,22 +35,21 @@ WrapperItem {
             return;
         }
 
-        if (artworkUrl.startsWith("file://"))
+        if (artworkUrl.startsWith("file://")){
             artworkPath = artworkUrl.replace("file://", "");
-        else
+            artworkUrl = ""
+        } else
             artworkPath = "/home/semirose/.cache/artworks/" + artworkUrl.split("/")[artworkUrl.split("/").length - 1];
 
         artwork.source = artworkPath;
     }
 
     function downloadArtwork() {
-        if (!artwork.isImageLoaded(artworkPath)) {
-            if (artworkUrl !== "") {
-                console.log("downloading ", artworkUrl);
-                artworkDownloader.running = true;
-            } else {
-                artwork.source = "image-off.svg";
-            }
+        if (artworkUrl !== "") {
+            console.log("downloading ", artworkUrl);
+            artworkDownloader.running = true;
+        } else {
+            artwork.source = "image-off.svg";
         }
     }
 
@@ -83,7 +82,8 @@ WrapperItem {
                 id: artwork
 
                 onImageLoaded: {
-                    root.downloadArtwork();
+                    if (!isImageLoaded(root.artworkPath))
+                        root.downloadArtwork();
                 }
 
                 source: "image-off.svg"
