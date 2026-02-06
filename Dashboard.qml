@@ -34,7 +34,7 @@ WrapperMouseArea {
     }
     onExited: {
         if (!expanded) {
-            unpeek();
+            unexpand();
         }
     }
 
@@ -48,8 +48,8 @@ WrapperMouseArea {
 
     Behavior on margins {
         NumberAnimation {
-           	duration: 500
-           	easing.type: Easing.OutQuad
+           	duration: 300
+           	easing.type: Easing.OutQuint
         }
     }
     Behavior on pillItemHeight {
@@ -77,7 +77,7 @@ WrapperMouseArea {
         hovored = true
         expanded = false
     }
-    function unpeek() {
+    function unexpand() {
         hovored = false
         expanded = false
     }
@@ -91,7 +91,9 @@ WrapperMouseArea {
 
         QuickGlance {
             id: quickGlance
+
             Layout.fillWidth: true
+            hold: pillContainer.hovored || pillContainer.expanded
 
             fontSize: pillContainer.hovored ? 14 : 12
             pillItemHeight: pillContainer.hovored ? 26 : 20

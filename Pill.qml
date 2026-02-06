@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell.Wayland
 
 PanelWindow {
-    id: pill
+    id: root
 
     property int margins: 5
 
@@ -18,28 +18,28 @@ PanelWindow {
     implicitHeight: 1080
 
     mask: Region {
-        item: appletContainer.expanded? full : pillContainer
+        item: pill.expanded? full : pillContainer
     }
 
     MouseArea {
         id: full
-        enabled: appletContainer.expanded
+        enabled: pill.expanded
 
         anchors.fill: parent
         onClicked: {
-            appletContainer.unexpand();
+            pill.unexpand();
         }
     }
 
     color: "transparent"
 
     Item {
-        id: appletContainer
+        id: pill
 
         opacity: hidden? 0 : 1
         visible: opacity > 0
 
-        y: pill.margins
+        y: root.margins
         anchors.horizontalCenter: parent.horizontalCenter
         implicitHeight: pillContainer.implicitHeight
         implicitWidth: pillContainer.implicitWidth
@@ -53,29 +53,19 @@ PanelWindow {
         }
         property bool expanded: dashboard.expanded
 
-        // Timer {
-        //     interval: 2000
-        //     running: true
-        //     repeat: true
-
-        //     onTriggered: {
-        //         appletContainer.toggleHide();
-        //     }
-        // }
-
         function hide() {
             hidden = true;
-            appletContainer.unexpand();
+            pill.unexpand();
         }
         function unhide() {
             hidden = false;
         }
         function toggleHide() {
             hidden = !hidden;
-            appletContainer.unexpand();
+            pill.unexpand();
         }
         function unexpand() {
-            dashboard.unpeek()
+            dashboard.unexpand()
         }
 
         Rectangle {
