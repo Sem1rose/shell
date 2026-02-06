@@ -105,6 +105,7 @@ Item {
 
         anchors.fill: canvas
         visible: root.acceptsInput
+        enabled: root.acceptsInput
 
         onWheel: wheel => {
             root.progress = Math.max(0, Math.min(1, root.progress + wheel.angleDelta.y / 4000));
@@ -112,7 +113,7 @@ Item {
             wheel.accepted = true;
         }
         onPressed: mouse => {
-            if (Math.abs(Math.sqrt((mouse.x - canvas.center.x) ** 2 + (mouse.y - canvas.center.y) ** 2) - canvas.radius) < Math.max(root.handleLength, root.thickness))
+            if (Math.abs(Math.sqrt((mouse.x - canvas.center.x) ** 2 + (mouse.y - canvas.center.y) ** 2) - canvas.radius) < Math.max(root.handleLength / 2, root.thickness))
                 validPress = true;
             else
                 validPress = false;
@@ -134,10 +135,10 @@ Item {
         height: parent.width
 
         readonly property var origin: {
-            "x": root.thickness / 2 + Math.max(root.handleLength + root.handleThickness - root.thickness, root.thickness) / 2,
-            "y": root.thickness / 2 + Math.max(root.handleLength + root.handleThickness - root.thickness, root.thickness) / 2
+            "x": root.thickness / 2 + Math.max(root.handleLength / 2 + root.handleThickness - root.thickness, root.thickness) / 2,
+            "y": root.thickness / 2 + Math.max(root.handleLength / 2 + root.handleThickness - root.thickness, root.thickness) / 2
         }
-        readonly property var radius: (width - root.thickness) / 2 - Math.max(root.handleLength + root.handleThickness - root.thickness, root.thickness) / 2
+        readonly property var radius: (width - root.thickness) / 2 - Math.max(root.handleLength / 2 + root.handleThickness - root.thickness, root.thickness) / 2
         readonly property var center: {
             "x": origin.x + radius,
             "y": origin.y + radius
@@ -198,11 +199,11 @@ Item {
 
             handleAngle = startAngle + sliderLength * Math.max(0, Math.min(1, root.progress)) + handleWidthAngle / 2 + handleMarginAngle;
             var lineStart = rotate({
-                x: origin.x + 2 * radius - root.handleLength / 2 - 0.0001,
+                x: origin.x + 2 * radius - root.handleLength / 4 - 0.0001,
                 y: origin.y + radius// - root.handleMargins - root.troughWidth / 2
             }, handleAngle);
             var lineEnd = rotate({
-                x: origin.x + 2 * radius + root.handleLength / 2,
+                x: origin.x + 2 * radius + root.handleLength / 4,
                 y: origin.y + radius
             }, handleAngle);
 

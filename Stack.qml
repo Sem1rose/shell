@@ -19,12 +19,20 @@ Item {
             damping: 0.5
             mass: 2
         }
+        // NumberAnimation {
+        //    	duration: 900
+        //    	easing.type: Easing.OutQuint
+        // }
     }
     Behavior on implicitHeight {
-        SpringAnimation {
-            spring: 6
-            damping: 0.3
-            mass: 1
+        // SpringAnimation {
+        //     spring: 6
+        //     damping: 0.3
+        //     mass: 1
+        // }
+        NumberAnimation {
+           	duration: 250
+           	easing.type: Easing.OutQuint
         }
     }
     Behavior on implicitWidth {
@@ -60,16 +68,28 @@ Item {
 
     function updateLayout() {
         const index = Math.min(children.length - 1, selectedIndex)
-        const fraction = _index - index;
+        // const fraction = _index - index;
+        const fraction = _index - Math.trunc(_index);
         var y = 0;
         if (selectedIndex < 0) {
+            children[index].visible = true;
             y += fraction * children[index].implicitHeight;
         } else {
-            for (var i = 0; i < index; i++) {
-                y -= children[i].implicitHeight
-                y -= spacing
+            for (var i = 0; i < children.length; i++) {
+                children[i].visible = i < _index + 1;
             }
-            y -= fraction * children[index].implicitHeight;
+            var i;
+            for (i = 0; i < Math.trunc(_index); i++) {
+            // for (var i = 0; i < index; i++) {
+                // y -= children[i].implicitHeight
+                // y -= spacing
+
+                children[i].visible = false;
+            }
+
+            children[index].visible = true;
+            // y -= fraction * children[index].implicitHeight;
+            y -= fraction * (children[i].implicitHeight + spacing);
         }
 
         mainContainer.y = y;

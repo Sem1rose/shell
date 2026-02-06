@@ -7,12 +7,12 @@ import QtQuick.Layouts
 Item {
     id: root
 
-    property real rowHeight: 75
+    property real rowHeight: 65
     property real margins: 10
 
     anchors.bottom: parent.bottom
     implicitWidth: parent.width
-    implicitHeight: rowHeight * 3
+    implicitHeight: (rowHeight + root.margins) * children[0].children.length - root.margins
 
     ColumnLayout {
         anchors.fill: parent
@@ -32,20 +32,6 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
             }
-        }
-
-        Rectangle {
-            color: "orange"
-
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-        }
-
-        Rectangle {
-            color: "green"
-
-            Layout.fillWidth: true
-            Layout.fillHeight: true
         }
     }
 }

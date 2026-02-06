@@ -107,15 +107,16 @@ WrapperMouseArea {
 
             Layout.margins: 15
             Layout.topMargin: 0
+            Layout.bottomMargin: pillContainer.expanded? 15 : 0
             Layout.fillWidth: true
 
             visible: height > 0 || pillContainer.expanded
             implicitHeight: pillContainer.expanded? children[0].implicitHeight : 0
             implicitWidth: pillContainer.expanded || pillContainer.hovored && payload.hasPlayers ? pillContainer.pillExpandedWidth : 60 * 3 + 10 * 4
 
-            Behavior on Layout.margins {
+            Behavior on Layout.bottomMargin {
                 NumberAnimation {
-                   	duration: 300
+                   	duration: 200
                    	easing.type: Easing.OutCubic
                 }
             }
@@ -127,10 +128,9 @@ WrapperMouseArea {
                 }
             }
             Behavior on implicitHeight {
-                SpringAnimation {
-                    spring: 12
-                    damping: 0.8
-                    mass: 2
+                NumberAnimation {
+                   	duration: 200
+                   	easing.type: Easing.OutCubic
                 }
             }
 
@@ -139,6 +139,8 @@ WrapperMouseArea {
             }
         }
         Rectangle {
+            id: payloadContainer
+
             clip: true
             color: "blue"
             radius: 50 - pillContainer.margins
@@ -150,12 +152,59 @@ WrapperMouseArea {
             visible: height > 0 || pillContainer.hovored
 
             implicitWidth: pillContainer.expanded || pillContainer.hovored && payload.hasPlayers ? pillContainer.pillExpandedWidth : 60 * 3 + 10 * 4
-            implicitHeight: pillContainer.hovored && payload.hasPlayers ? payload.implicitHeight : 0
+
+            states: [
+                State {
+                    name: "visible"
+                    when: pillContainer.hovored && payload.hasPlayers
+
+                    PropertyChanges {
+                       	target: payloadContainer
+
+                        implicitHeight: payload.implicitHeight
+                    }
+                },
+                State {
+                    name: "hidden"
+                    when: true
+
+                    PropertyChanges {
+                       	target: payloadContainer
+
+                        implicitHeight: 0
+                    }
+                },
+            ]
+
+            transitions: [
+                Transition {
+                    from: "visible"
+                    to: "hidden"
+
+                    NumberAnimation {
+                        property: "implicitHeight"
+                       	duration: 200
+                       	easing.type: Easing.OutCubic
+                    }
+                },
+                Transition {
+                    from: "hidden"
+                    to: "visible"
+
+                    SpringAnimation {
+                        property: "implicitHeight"
+
+                        spring: 12
+                        damping: 0.8
+                        mass: 2
+                    }
+                },
+            ]
 
             Behavior on Layout.margins {
                 NumberAnimation {
                    	duration: 300
-                   	easing.type: Easing.OutCubic
+                   	easing.type: Easing.OutQuint
                 }
             }
             Behavior on implicitWidth {
@@ -165,13 +214,13 @@ WrapperMouseArea {
                     mass: 2
                 }
             }
-            Behavior on implicitHeight {
-                SpringAnimation {
-                    spring: 12
-                    damping: 0.8
-                    mass: 2
-                }
-            }
+            // Behavior on implicitHeight {
+            //     SpringAnimation {
+            //         spring: 12
+            //         damping: 0.8
+            //         mass: 2
+            //     }
+            // }
 
             MediaPlayer {
                 id: payload

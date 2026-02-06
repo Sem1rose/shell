@@ -18,6 +18,22 @@ Stack {
         if (hold) selectedIndex = 0
     }
 
+    // Timer {
+    //     interval: 1000
+    //     running: true
+    //     repeat: true
+
+    //     property int zby: 1
+
+    //     onTriggered: {
+    //         root.selectedIndex += zby
+    //         if (root.selectedIndex >= root.children.length || root.selectedIndex < 0) {
+    //             zby *= -1
+    //             root.selectedIndex += 2 * zby
+    //         }
+    //     }
+    // }
+
     children: [
         WrapperItem {
             implicitHeight: root.pillItemHeight + 2 * root.margins
@@ -117,6 +133,32 @@ Stack {
                     }
                 }
             }
+        },
+        Rectangle {
+            implicitHeight: 75
+            implicitWidth: 300
+
+            opacity: 0.8
+        },
+        Rectangle {
+            implicitHeight: 100
+            implicitWidth: 240
+
+            color: "green"
+            opacity: 0.8
+        },
+        Rectangle {
+            implicitHeight: 75
+            implicitWidth: 300
+
+            opacity: 0.8
+        },
+        Rectangle {
+            implicitHeight: 100
+            implicitWidth: 240
+
+            color: "green"
+            opacity: 0.8
         }
     ]
 }
