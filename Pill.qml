@@ -1,6 +1,7 @@
 import Quickshell
-import QtQuick
 import Quickshell.Wayland
+import QtQuick
+import QtQuick.Layouts
 
 PanelWindow {
     id: root
@@ -20,10 +21,10 @@ PanelWindow {
         item: mainContainer.expanded? full : mainContainer
 
         Region {
-            item: mainContainer.hidden? null : left
+            item: mainContainer.hidden && !left.unhide? null : left
         }
         Region {
-            item: mainContainer.hidden? null : right
+            item: mainContainer.hidden && !right.unhide? null : right
         }
     }
 
@@ -43,11 +44,8 @@ PanelWindow {
         id: mainContainer
 
         property real spacing: expanded? 8 : 5
-        property bool expanded: dashboard.expanded
+        property bool expanded: stackLayout.selectedIndex > 0 || dashboard.expanded
         property bool hidden: false
-
-        opacity: hidden? 0 : 1
-        visible: opacity > 0
 
         y: root.margins
         anchors.horizontalCenter: parent.horizontalCenter
@@ -66,15 +64,12 @@ PanelWindow {
             unexpand();
         }
         function unexpand() {
-            dashboard.unexpand()
+            if (stackLayout.selectedIndex == 0)
+                dashboard.unexpand()
+            else
+                stackLayout.selectedIndex = 0
         }
 
-        Behavior on opacity {
-            NumberAnimation {
-               	duration: 200
-               	easing.type: Easing.OutCubic
-            }
-        }
         Behavior on spacing {
             NumberAnimation {
                	duration: 200
@@ -82,26 +77,46 @@ PanelWindow {
             }
         }
 
+        // Timer {
+        //     interval: 1000
+        //     running: true
+        //     repeat: true
+
+        //     onTriggered: {
+        //         mainContainer.hidden = !mainContainer.hidden
+        //     }
+        // }
+
         Rectangle {
             id: left
 
-            property bool expanded: leftHoverArea.containsMouse || mainContainer.expanded
+            property bool expanded: leftHoverArea.containsMouse || mainContainer.expanded && stackLayout.selectedIndex === 0
+            property bool big: stackLayout.selectedIndex > 0 || dashboard.hovored
             property real margins: 3
-            property real size: expanded? 60 : 20 + 10 * 2
+            property real size: expanded ? 60 : big ? 50 : 20 + 10 * 2
 
-            implicitWidth: size
-            implicitHeight: size + leftVolumeScale.height + (expanded? margins + 8 : 0)
-
+            property bool unhide: false
+            opacity: mainContainer.hidden && !unhide? 0 : 1
+            visible: opacity > 0
             clip : true
             color: "black"
             radius: implicitHeight / 2
 
+            implicitWidth: size
+            implicitHeight: size + leftVolumeScale.height + (expanded? margins + 8 : 0)
+
             anchors.right: pill.left
             anchors.rightMargin: mainContainer.spacing
 
+            Behavior on opacity {
+                NumberAnimation {
+                   	duration: 200
+                   	easing.type: Easing.OutCubic
+                }
+            }
             Behavior on size {
                 NumberAnimation {
-                   	duration: 300
+                   	duration: 400
                    	easing.type: Easing.OutCubic
                 }
             }
@@ -123,9 +138,9 @@ PanelWindow {
                 progress: Volume.inputVolume
                 acceptsInput: false
                 wavy: false
-                thickness: 4.5
+                thickness: left.big ? 5 : 4.5
                 handleLength: 0
-                handleThickness: 5.5
+                handleThickness: thickness + 1
                 handleMargin: 2
                 emptySpace: 0.2
 
@@ -141,7 +156,7 @@ PanelWindow {
             }
 
             Rectangle {
-                implicitWidth: left.expanded? 40 : 20
+                implicitWidth: left.expanded? 40 : left.big? 30 : 20
                 implicitHeight: implicitWidth
 
                 radius: implicitHeight / 2
@@ -151,7 +166,7 @@ PanelWindow {
 
                 Behavior on implicitWidth {
                     NumberAnimation {
-                       	duration: 200
+                       	duration: 400
                        	easing.type: Easing.OutCubic
                     }
                 }
@@ -162,6 +177,11 @@ PanelWindow {
 
                     onClicked: {
                         Volume.inputMuted = !Volume.inputMuted
+                    }
+                    onWheel: wheel => {
+                        Volume.inputVolume = Math.max(0, Math.min(1, Volume.inputVolume + wheel.angleDelta.y / 4000));
+
+                        wheel.accepted = true;
                     }
                 }
             }
@@ -218,22 +238,85 @@ PanelWindow {
             implicitHeight: pillContainer.implicitHeight
             implicitWidth: pillContainer.implicitWidth
 
+            opacity: mainContainer.hidden? 0 : 1
+            visible: opacity > 0
+            Behavior on opacity {
+                NumberAnimation {
+                   	duration: 200
+                   	easing.type: Easing.OutCubic
+                }
+            }
+
             Rectangle {
                 id: pillContainer
 
                 color: "black"
 
-                implicitHeight: dashboard.implicitHeight
-                implicitWidth: dashboard.implicitWidth
+                implicitHeight: stackLayout.implicitHeight
+                implicitWidth: stackLayout.implicitWidth
 
-                topLeftRadius: dashboard.topLeftRadius
-                topRightRadius: dashboard.topRightRadius
-                bottomLeftRadius: dashboard.bottomLeftRadius
-                bottomRightRadius: dashboard.bottomRightRadius
+                topLeftRadius: stackLayout.children[stackLayout.selectedIndex].topLeftRadius
+                topRightRadius: stackLayout.children[stackLayout.selectedIndex].topRightRadius
+                bottomLeftRadius: stackLayout.children[stackLayout.selectedIndex].bottomLeftRadius
+                bottomRightRadius: stackLayout.children[stackLayout.selectedIndex].bottomRightRadius
 
-                Dashboard {
-                    id: dashboard
-                    anchors.fill: parent
+                Behavior on topLeftRadius {
+                    NumberAnimation {
+                       	duration: 200
+                       	easing.type: Easing.OutQuad
+                    }
+                }
+                Behavior on topRightRadius {
+                    NumberAnimation {
+                       	duration: 200
+                       	easing.type: Easing.OutQuad
+                    }
+                }
+                Behavior on bottomLeftRadius {
+                    NumberAnimation {
+                       	duration: 200
+                       	easing.type: Easing.OutQuad
+                    }
+                }
+                Behavior on bottomRightRadius {
+                    NumberAnimation {
+                       	duration: 200
+                       	easing.type: Easing.OutQuad
+                    }
+                }
+
+                Stack {
+                    id: stackLayout
+                    selectedIndex: 1
+
+                    // Timer {
+                    //     interval: 1000
+                    //     running: true
+                    //     repeat: true
+
+                    //     property int zby: 1
+
+                    //     onTriggered: {
+                    //         stackLayout.selectedIndex += zby
+                    //         if (stackLayout.selectedIndex >= stackLayout.children.length || stackLayout.selectedIndex < 0) {
+                    //             zby *= -1
+                    //             stackLayout.selectedIndex += 2 * zby
+                    //         }
+                    //     }
+                    // }
+
+                    children: [
+                        Dashboard {
+                            id: dashboard
+                        },
+                        Powermenu {
+                            id: powermenu
+
+                            onCloseApplet: {
+                                stackLayout.selectedIndex = 0
+                            }
+                        }
+                    ]
                 }
             }
         }
@@ -241,24 +324,33 @@ PanelWindow {
         Rectangle {
             id: right
 
-            clip : true
-
-            property bool expanded: rightHoverArea.containsMouse || mainContainer.expanded
+            property bool expanded: rightHoverArea.containsMouse || mainContainer.expanded && stackLayout.selectedIndex === 0
+            property bool big: stackLayout.selectedIndex > 0 || dashboard.hovored
             property real margins: 3
-            property real size: expanded? 60 : 20 + 10 * 2
+            property real size: expanded ? 60 : big ? 50 : 20 + 10 * 2
+
+            property bool unhide: false
+            opacity: mainContainer.hidden && !unhide? 0 : 1
+            visible: opacity > 0
+            clip : true
+            color: "black"
+            radius: implicitHeight / 2
 
             implicitWidth: size
             implicitHeight: size + rightVolumeScale.height + (expanded? margins + 8 : 0)
 
-            color: "black"
-            radius: implicitHeight / 2
-
             anchors.left: pill.right
             anchors.leftMargin: mainContainer.spacing
 
+            Behavior on opacity {
+                NumberAnimation {
+                   	duration: 200
+                   	easing.type: Easing.OutCubic
+                }
+            }
             Behavior on size {
                 NumberAnimation {
-                   	duration: 300
+                   	duration: 400
                    	easing.type: Easing.OutCubic
                 }
             }
@@ -280,9 +372,9 @@ PanelWindow {
                 progress: Volume.outputVolume
                 acceptsInput: false
                 wavy: false
-                thickness: 4.5
+                thickness: right.big ? 5 : 4.5
                 handleLength: 0
-                handleThickness: 5.5
+                handleThickness: thickness + 1
                 handleMargin: 2
                 emptySpace: 0.2
 
@@ -298,7 +390,7 @@ PanelWindow {
             }
 
             Rectangle {
-                implicitWidth: right.expanded? 40 : 20
+                implicitWidth: right.expanded ? 40 : right.big ? 30 : 20
                 implicitHeight: implicitWidth
 
                 radius: implicitHeight / 2
@@ -308,7 +400,7 @@ PanelWindow {
 
                 Behavior on implicitWidth {
                     NumberAnimation {
-                       	duration: 200
+                       	duration: 400
                        	easing.type: Easing.OutCubic
                     }
                 }
@@ -319,6 +411,11 @@ PanelWindow {
 
                     onClicked: {
                         Volume.outputMuted = !Volume.outputMuted
+                    }
+                    onWheel: wheel => {
+                        Volume.outputVolume = Math.max(0, Math.min(1, Volume.outputVolume + wheel.angleDelta.y / 4000));
+
+                        wheel.accepted = true;
                     }
                 }
             }

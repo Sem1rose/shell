@@ -10,10 +10,8 @@ Stack {
     required property real pillItemWidth
     required property real pillItemHeight
     required property real margins
-
-    selectedIndex: 0
-
     property bool hold: false
+
     onHoldChanged: {
         if (hold) selectedIndex = 0
     }
@@ -26,6 +24,7 @@ Stack {
     //     property int zby: 1
 
     //     onTriggered: {
+            // if (hold) return;
     //         root.selectedIndex += zby
     //         if (root.selectedIndex >= root.children.length || root.selectedIndex < 0) {
     //             zby *= -1
@@ -135,30 +134,28 @@ Stack {
             }
         },
         Rectangle {
-            implicitHeight: 75
-            implicitWidth: 300
-
-            opacity: 0.8
-        },
-        Rectangle {
-            implicitHeight: 100
-            implicitWidth: 240
+            implicitHeight: 200
+            implicitWidth: 310
 
             color: "green"
             opacity: 0.8
         },
         Rectangle {
-            implicitHeight: 75
-            implicitWidth: 300
-
-            opacity: 0.8
+            implicitHeight: 105
+            implicitWidth: 310
         },
-        Rectangle {
-            implicitHeight: 100
-            implicitWidth: 240
+        // Rectangle {
+        //     implicitHeight: 75
+        //     implicitWidth: 300
 
-            color: "green"
-            opacity: 0.8
-        }
+        //     opacity: 0.8
+        // },
+        // Rectangle {
+        //     implicitHeight: 100
+        //     implicitWidth: 240
+
+        //     color: "green"
+        //     opacity: 0.8
+        // }
     ]
 }

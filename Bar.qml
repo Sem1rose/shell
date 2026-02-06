@@ -85,6 +85,7 @@ PanelWindow {
                     radius: bar.barItemRadius
                     height: bar.widgetHeight
                     width: bar.widgetHeight * 16 / 9
+                    watchSourceChange: true
                 }
             ]
         }

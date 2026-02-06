@@ -60,6 +60,7 @@ WrapperItem {
         onExited: status => {
             if (status === 0) {
                 console.log("downloaded", root.artworkUrl, "successfully!", root.artworkPath);
+                artwork.source = "";
                 artwork.source = root.artworkPath;
             } else {
                 artwork.source = "image-off.svg";
@@ -82,7 +83,7 @@ WrapperItem {
                 id: artwork
 
                 onImageLoaded: {
-                    if (!isImageLoaded(root.artworkPath))
+                    if (status !== Image.Ready)
                         root.downloadArtwork();
                 }
 

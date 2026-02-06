@@ -10,32 +10,54 @@ Item {
     property real _index: selectedIndex
     property alias children: mainContainer.children
     property alias spacing: mainContainer.spacing
+    property bool enableAnimations: false
 
     clip: true
 
-    Behavior on _index {
-        SpringAnimation {
-            spring: 10
-            damping: 0.5
-            mass: 2
+    property int _numFrames
+    FrameAnimation {
+        id: finishedChecker
+        running: false
+
+        onTriggered: {
+            if (root._index === root.selectedIndex) root._numFrames++;
+            if (root._numFrames >= 3) {
+                finishedChecker.running = false
+                root.enableAnimations = false
+            }
         }
-        // NumberAnimation {
-        //    	duration: 900
-        //    	easing.type: Easing.OutQuint
-        // }
     }
-    Behavior on implicitHeight {
+
+    Behavior on _index {
         // SpringAnimation {
-        //     spring: 6
-        //     damping: 0.3
-        //     mass: 1
+        //     spring: 10
+        //     damping: 0.5
+        //     mass: 2
         // }
         NumberAnimation {
-           	duration: 250
+           	duration: 900
            	easing.type: Easing.OutQuint
         }
     }
+    Behavior on implicitHeight {
+        enabled: root.enableAnimations
+        SpringAnimation {
+            spring: 6
+            damping: 0.3
+            mass: 1
+        }
+        // NumberAnimation {
+        //     id: x
+        //     onFinished: {
+        //         console.log("ass")
+        //     }
+        //    	duration: 250
+        //    	easing.type: Easing.OutQuint
+        // }
+    }
     Behavior on implicitWidth {
+        enabled: root.enableAnimations
+
         SpringAnimation {
             spring: 6
             damping: 0.3
@@ -43,16 +65,29 @@ Item {
         }
     }
 
+    onSelectedIndexChanged: {
+        _index = selectedIndex
+        enableAnimations = true
+    }
     on_IndexChanged: {
+        root._numFrames = 0
+        finishedChecker.running = true;
+
         updateLayout();
         updateDimensions();
     }
     onChildrenChanged: {
         for (const child of children) {
             child.implicitHeightChanged.disconnect(root.updateLayout)
+            child.heightChanged.disconnect(root.updateDimensions)
+            child.widthChanged.disconnect(root.updateDimensions)
             child.implicitWidthChanged.disconnect(root.updateDimensions)
+
             child.implicitHeightChanged.connect(root.updateLayout)
+            child.heightChanged.connect(root.updateDimensions)
+            child.widthChanged.connect(root.updateDimensions)
             child.implicitWidthChanged.connect(root.updateDimensions)
+
             child.Layout.alignment = Qt.AlignHCenter
         }
     }
@@ -60,6 +95,9 @@ Item {
         for (const child of children) {
             child.implicitHeightChanged.connect(root.updateLayout)
             child.implicitWidthChanged.connect(root.updateDimensions)
+            child.heightChanged.connect(root.updateLayout)
+            child.widthChanged.connect(root.updateDimensions)
+
             child.Layout.alignment = Qt.AlignHCenter
         }
         updateLayout();
@@ -67,17 +105,21 @@ Item {
     }
 
     function updateLayout() {
+        if (children.length === 0) return;
+
         const index = Math.min(children.length - 1, selectedIndex)
         // const fraction = _index - index;
         const fraction = _index - Math.trunc(_index);
         var y = 0;
         if (selectedIndex < 0) {
             children[index].visible = true;
+
             y += fraction * children[index].implicitHeight;
         } else {
             for (var i = 0; i < children.length; i++) {
                 children[i].visible = i < _index + 1;
             }
+
             var i;
             for (i = 0; i < Math.trunc(_index); i++) {
             // for (var i = 0; i < index; i++) {
@@ -86,8 +128,8 @@ Item {
 
                 children[i].visible = false;
             }
-
             children[index].visible = true;
+
             // y -= fraction * children[index].implicitHeight;
             y -= fraction * (children[i].implicitHeight + spacing);
         }
@@ -102,7 +144,7 @@ Item {
             return;
         }
 
-        const index = Math.min(children.length - 1, Math.trunc(selectedIndex))
+        const index = Math.min(children.length - 1, selectedIndex)
         implicitHeight = children[index].implicitHeight
         implicitWidth = children[index].implicitWidth
     }
