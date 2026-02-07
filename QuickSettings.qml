@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Io
 import Quickshell.Widgets
 
 import QtQuick
@@ -22,15 +23,48 @@ Item {
             spacing: root.margins
 
             QsTile {
+                text: "Do not disturb"
+                icon: toggled ? "A" : "B"
+
                 Layout.fillWidth: true
                 Layout.fillHeight: true
             }
 
-            Rectangle {
-                color: "yellow"
+            QsTile {
+                id: caffeineTile
+
+                text: "Caffeine"
+                icon: toggled ? "A" : "B"
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+
+                onToggle: state => {
+                    toggleProcess.startDetached();
+                }
+
+                Timer {
+                    interval: 1000
+                    running: true
+                    repeat: true
+
+                    onTriggered: {
+                        hypridlePollProcess.running = true;
+                    }
+                }
+                Process {
+                    id: hypridlePollProcess
+                    command: ["pidof", "hypridle"]
+                    running: true
+
+                    onExited: code => {
+                        caffeineTile.toggled = code !== 0;
+                    }
+                }
+                Process {
+                    id: toggleProcess
+                    command: ["sh", "-c", "pkill hypridle || hypridle"]
+                }
             }
         }
     }

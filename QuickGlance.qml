@@ -13,7 +13,8 @@ Stack {
     property bool hold: false
 
     onHoldChanged: {
-        if (hold) selectedIndex = 0
+        if (hold)
+            selectedIndex = 0;
     }
 
     // Timer {
@@ -24,7 +25,7 @@ Stack {
     //     property int zby: 1
 
     //     onTriggered: {
-            // if (hold) return;
+    // if (hold) return;
     //         root.selectedIndex += zby
     //         if (root.selectedIndex >= root.children.length || root.selectedIndex < 0) {
     //             zby *= -1
@@ -52,7 +53,8 @@ Stack {
                     implicitHeight: root.pillItemHeight
                     implicitWidth: root.pillItemWidth
 
-                    color: "red"
+                    color: Config.colors.surface_container_highest
+
                     radius: this.height / 2
 
                     Layout.leftMargin: root.margins
@@ -64,7 +66,7 @@ Stack {
                         font.family: "Lexend"
                         font.pixelSize: root.fontSize
                         font.weight: 700
-                        color: "white"
+                        color: Config.colors.secondary
 
                         Behavior on font.pixelSize {
                             NumberAnimation {
@@ -80,7 +82,7 @@ Stack {
                     implicitHeight: root.pillItemHeight
                     implicitWidth: root.pillItemWidth
 
-                    color: "#00FF00"
+                    color: Config.colors.surface_container_highest
                     radius: this.height / 2
 
                     Layout.alignment: Qt.AlignCenter
@@ -91,7 +93,7 @@ Stack {
                         font.family: "Lexend"
                         font.pixelSize: root.fontSize
                         font.weight: 700
-                        color: "white"
+                        color: Config.colors.secondary
 
                         Behavior on font.pixelSize {
                             NumberAnimation {
@@ -107,7 +109,7 @@ Stack {
                     implicitHeight: root.pillItemHeight
                     implicitWidth: root.pillItemWidth
 
-                    color: "#0000FF"
+                    color: Config.colors.surface_container_highest
                     radius: this.height / 2
 
                     Layout.rightMargin: root.margins
@@ -119,7 +121,7 @@ Stack {
                         font.family: "Lexend"
                         font.pixelSize: root.fontSize
                         font.weight: 700
-                        color: "white"
+                        color: Config.colors.secondary
 
                         Behavior on font.pixelSize {
                             NumberAnimation {
@@ -143,19 +145,6 @@ Stack {
         Rectangle {
             implicitHeight: 105
             implicitWidth: 310
-        },
-        // Rectangle {
-        //     implicitHeight: 75
-        //     implicitWidth: 300
-
-        //     opacity: 0.8
-        // },
-        // Rectangle {
-        //     implicitHeight: 100
-        //     implicitWidth: 240
-
-        //     color: "green"
-        //     opacity: 0.8
-        // }
+        }
     ]
 }

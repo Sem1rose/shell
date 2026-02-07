@@ -8,9 +8,8 @@ Rectangle {
     property int alignment: Qt.AlignLeft
     property alias children: content.children
     property double barRadius: 12
-    property color background: "black"
 
-    color: background
+    color: Config.colors.background
 
     implicitHeight: barHeight
     implicitWidth: content.implicitWidth + padding * 2
@@ -34,7 +33,7 @@ Rectangle {
 
     Corner {
         size: root.height - root.barRadius - 2
-        color: root.background
+        color: root.color
         orientation: if (root.alignment === Qt.AlignLeft) {
             "top-left";
         } else {

@@ -5,16 +5,17 @@ Item {
     id: root
 
     implicitHeight: parent.height
-    implicitWidth: 3 * scaleSize + 2 * (separatorThickness + 2 * separatorMargin) + 2 * separatorMargin
+    implicitWidth: 3 * scaleSize + 2 * (separatorThickness + 2 * separatorMargin) + 2 * padding
 
-    readonly property real scaleSize: implicitHeight - separatorMargin * 2
-    readonly property real separatorThickness: 3
+    readonly property real padding: 0
+    readonly property real scaleSize: implicitHeight - padding * 2
+    readonly property real separatorThickness: 4
     readonly property real separatorHeight: 20
-    readonly property real separatorMargin: 1
+    readonly property real separatorMargin: 2
 
     WrapperItem {
-        leftMargin: root.separatorMargin
-        rightMargin: root.separatorMargin
+        leftMargin: root.padding
+        rightMargin: root.padding
         anchors.verticalCenter: parent.verticalCenter
 
         Row {
@@ -40,7 +41,7 @@ Item {
                     textFormat: Text.MarkdownText
                     font.family: "tabler-icons"
                     font.pixelSize: parent.width / 2
-                    color: "white"
+                    color: Config.colors.on_primary_container
                 }
             }
 
@@ -54,6 +55,7 @@ Item {
 
                 Rectangle {
                     radius: width / 2
+                    color: Config.colors.primary
                 }
             }
 
@@ -77,9 +79,8 @@ Item {
                     textFormat: Text.MarkdownText
                     font.family: "tabler-icons"
                     font.pixelSize: parent.width / 2
-                    color: "white"
+                    color: Config.colors.on_primary_container
                 }
-
             }
 
             WrapperItem {
@@ -92,6 +93,7 @@ Item {
 
                 Rectangle {
                     radius: width / 2
+                    color: Config.colors.primary
                 }
             }
 
@@ -115,7 +117,7 @@ Item {
                     textFormat: Text.MarkdownText
                     font.family: "tabler-icons"
                     font.pixelSize: parent.width / 2
-                    color: "white"
+                    color: Config.colors.on_primary_container
                 }
             }
         }

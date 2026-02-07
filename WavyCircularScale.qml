@@ -15,15 +15,38 @@ Item {
     property real handleThickness: 9
     property real handleMargin: 5
     property real emptySpace: 0.1
+
     property bool wavy: true
     property real wavesAmplitude: 3
     property int wavesFrequency: 10
     property real wavesPhase: wavy ? Time.monotonic / 20.0 : 0
 
+    property color handleColor: Config.colors.on_primary_container
+    property color highlightColor: Config.colors.primary
+    property color troughColor: Config.colors.surface_container_low
+
     onProgressChanged: {
         canvas.requestPaint();
     }
+    onWavyChanged: {
+        canvas.requestPaint();
+    }
+    onWavesFrequencyChanged: {
+        canvas.requestPaint();
+    }
+    onWavesAmplitudeChanged: {
+        canvas.requestPaint();
+    }
     onWavesPhaseChanged: {
+        canvas.requestPaint();
+    }
+    onHandleColorChanged: {
+        canvas.requestPaint();
+    }
+    onHighlightColorChanged: {
+        canvas.requestPaint();
+    }
+    onTroughColorChanged: {
         canvas.requestPaint();
     }
     Behavior on progress {
@@ -208,7 +231,7 @@ Item {
             }, handleAngle);
 
             ctx.beginPath();
-            ctx.strokeStyle = "green";
+            ctx.strokeStyle = root.handleColor;
             ctx.lineWidth = root.handleThickness;
             ctx.moveTo(lineStart.x, lineStart.y);
             ctx.lineTo(lineEnd.x, lineEnd.y);
@@ -216,7 +239,7 @@ Item {
 
             ctx.beginPath();
             ctx.lineWidth = root.thickness;
-            ctx.strokeStyle = "gray";
+            ctx.strokeStyle = root.troughColor;
             const troughStartAngle = handleAngle + troughWidthAngle / 2 + handleWidthAngle / 2 + handleMarginAngle;
             const troughEndAngle = startAngle + sliderLength + handleWidthAngle + 2 * handleMarginAngle;
             if (troughEndAngle > troughStartAngle) {
@@ -230,13 +253,13 @@ Item {
                     y: center.y
                 }, troughEndAngle);
                 ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
-                ctx.fillStyle = "gray";
+                ctx.fillStyle = root.troughColor;
                 ctx.fill();
             }
 
             const highlightEndAngle = handleAngle - troughWidthAngle / 2 - handleWidthAngle / 2 - handleMarginAngle;
             ctx.beginPath();
-            ctx.strokeStyle = "red";
+            ctx.strokeStyle = root.highlightColor;
             if (!root.wavy) {
                 if (highlightEndAngle > startAngle) {
                     ctx.arc(center.x, center.y, radius, startAngle, highlightEndAngle);
@@ -249,7 +272,7 @@ Item {
                         y: center.y
                     }, startAngle);
                     ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
-                    ctx.fillStyle = "red";
+                    ctx.fillStyle = root.highlightColor;
                     ctx.fill();
                 }
 
@@ -278,7 +301,7 @@ Item {
                     y: center.y
                 }, startAngle);
                 ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
-                ctx.fillStyle = "red";
+                ctx.fillStyle = root.highlightColor;
                 ctx.fill();
             }
         }

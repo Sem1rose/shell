@@ -15,7 +15,20 @@ Item {
     property real handleThickness: 9
     property real handleMargin: 5
 
+    property color handleColor: Config.colors.on_primary_container
+    property color highlightColor: Config.colors.primary
+    property color troughColor: Config.colors.surface_container_low
+
     onProgressChanged: {
+        canvas.requestPaint();
+    }
+    onHandleColorChanged: {
+        canvas.requestPaint();
+    }
+    onHighlightColorChanged: {
+        canvas.requestPaint();
+    }
+    onTroughColorChanged: {
         canvas.requestPaint();
     }
     Behavior on progress {
@@ -106,7 +119,7 @@ Item {
             }
 
             ctx.beginPath();
-            ctx.strokeStyle = "green";
+            ctx.strokeStyle = root.handleColor;
             ctx.lineWidth = root.handleThickness;
             ctx.moveTo(lineStart.x, lineStart.y);
             ctx.lineTo(lineEnd.x, lineEnd.y);
@@ -115,7 +128,7 @@ Item {
             var bigRadius = Math.min(root.radius, root.thickness / 2);
             var smallRadius = Math.min(root.handleThickness / 2, bigRadius);
             ctx.beginPath();
-            ctx.fillStyle = "gray";
+            ctx.fillStyle = root.troughColor;
             if (root.vertical) {
                 if (root.reversed) {
                     if (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin > smallRadius + bigRadius) {} else if (sliderSize - handlePos - root.handleThickness / 2 - root.handleMargin > 2 * smallRadius) {
@@ -171,7 +184,7 @@ Item {
             ctx.fill();
 
             ctx.beginPath();
-            ctx.fillStyle = "red";
+            ctx.fillStyle = root.highlightColor;
             bigRadius = Math.min(root.radius, root.thickness / 2);
             smallRadius = Math.min(root.handleThickness / 2, bigRadius);
             if (root.vertical) {

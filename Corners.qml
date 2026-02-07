@@ -22,14 +22,14 @@ PanelWindow {
 
         Corner {
             size: corners.cornerSize
-            color: "black"
+            color: Config.colors.background
             y: 50
 
             orientation: "top-left"
         }
         Corner {
             size: corners.cornerSize
-            color: "black"
+            color: Config.colors.background
             anchors.rightMargin: corners.cornerSize
             y: 50
 
@@ -38,14 +38,14 @@ PanelWindow {
         }
         Corner {
             size: corners.cornerSize
-            color: "black"
+            color: Config.colors.background
             y: parent.height - size
 
             orientation: "bottom-left"
         }
         Corner {
             size: corners.cornerSize
-            color: "black"
+            color: Config.colors.background
             y: parent.height - size
             anchors.rightMargin: corners.cornerSize
 

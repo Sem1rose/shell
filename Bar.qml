@@ -43,7 +43,7 @@ PanelWindow {
 
             children: [
                 Rectangle {
-                    color: "red"
+                    color: Config.colors.primary_container
                     radius: bar.barItemRadius
 
                     height: bar.widgetHeight
@@ -66,7 +66,7 @@ PanelWindow {
                     cursorShape: Qt.PointingHandCursor
 
                     Rectangle {
-                        color: "white"
+                        color: Config.colors.primary_container
                         radius: parent.width / 3
 
                         Text {
@@ -75,8 +75,8 @@ PanelWindow {
 
                             font.family: "Lexend"
                             font.pixelSize: 11
-                            font.weight: 700
-                            color: "green"
+                            font.weight: 600
+                            color: Config.colors.on_primary_container
                         }
                     }
                 },
@@ -90,18 +90,6 @@ PanelWindow {
             ]
         }
 
-        /*
-        layer.enabled: true
-        layer.samplerName: "iSource"
-        layer.effect: ShaderEffect {
-            readonly property real phase: Time.monotonic / 5.0
-            readonly property real frequency: 10
-            readonly property real amplitude: 0.05
-
-            fragmentShader: "wiggly.frag.qsb"
-        }
- */
-
         BarSection {
             id: rightSection
 
@@ -113,7 +101,7 @@ PanelWindow {
 
             children: [
                 Rectangle {
-                    color: "blue"
+                    color: Config.colors.primary_container
                     radius: bar.widgetHeight / 2
 
                     height: bar.widgetHeight
@@ -124,7 +112,7 @@ PanelWindow {
                     }
                 },
                 Rectangle {
-                    color: "blue"
+                    color: Config.colors.primary_container
                     radius: bar.widgetHeight / 2
 
                     height: bar.widgetHeight
@@ -140,17 +128,16 @@ PanelWindow {
                     WrapperItem {
                         id: networkMonitor
 
-
                         margin: 3
                         implicitHeight: parent.height
                         rightMargin: implicitHeight / 3
 
                         RowLayout {
                             Rectangle {
-                                Layout.alignment: Qt.AlignVCenter| Qt.AlignLeft
+                                Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
                                 Layout.fillHeight: true
                                 implicitWidth: height
-                                color: Network.connected? "green": "gray"
+                                color: Network.connected ? Config.colors.on_primary : Config.colors.surface_container_highest
                                 radius: height / 2
 
                                 Text {
@@ -160,7 +147,7 @@ PanelWindow {
                                     Connections {
                                         target: Network
                                         function onDownloadChanged() {
-                                            downloadIcon.rotation += Network.download? 180: -180
+                                            downloadIcon.rotation += Network.download ? 180 : -180;
                                         }
                                     }
                                     Behavior on rotation {
@@ -175,12 +162,12 @@ PanelWindow {
                                     textFormat: Text.MarkdownText
                                     font.family: "tabler-icons"
                                     font.pixelSize: parent.width / 1.5
-                                    color: "white"
+                                    color: Config.colors.secondary
                                 }
                             }
 
                             Text {
-                               	text: Network.connected? Network.usage: "Disconnected"
+                                text: Network.connected ? Network.usage : "Disconnected"
 
                                 horizontalAlignment: Qt.AlignRight
                                 Layout.leftMargin: 2
@@ -188,11 +175,11 @@ PanelWindow {
                                 font.family: "Lexend"
                                 font.pixelSize: 12
                                 font.weight: 700
-                                color: "white"
+                                color: Config.colors.on_primary_container
                             }
                         }
                     }
-                },
+                }
             ]
         }
     }

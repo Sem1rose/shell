@@ -16,11 +16,20 @@ Item {
     property bool liveChanges: true
     property var cursorShape: Qt.PointingHandCursor
 
+    property color highlightColor: Config.colors.primary
+    property color troughColor: Config.colors.surface_container_low
+
     property bool interacting: false
 
     signal valueChanged(real value)
 
     onProgressChanged: {
+        canvas.requestPaint();
+    }
+    onHighlightColorChanged: {
+        canvas.requestPaint();
+    }
+    onTroughColorChanged: {
         canvas.requestPaint();
     }
     Behavior on progress {
@@ -63,7 +72,7 @@ Item {
             if (!root.interacting) {
                 const newVal = Math.max(0, Math.min(1, root.progress + wheel.angleDelta.y / 120 / 33));
                 root.valueChanged(newVal);
-                root.progress = newVal
+                root.progress = newVal;
 
                 wheel.accepted = true;
             }
@@ -102,8 +111,8 @@ Item {
         readonly property var highlightPos: startPos + (root.vertical ? -1 : 1) * (root.reversed ? -1 : 1) * sliderLength * Math.max(0, Math.min(1, root.progress))
 
         onPaint: {
-            if(root.icon)
-                root.icon.x = highlightPos - root.highlightThickness / 2
+            if (root.icon)
+                root.icon.x = highlightPos - root.highlightThickness / 2;
 
             var ctx = getContext("2d");
             ctx.clearRect(0, 0, width, height);
@@ -112,7 +121,7 @@ Item {
 
             ctx.beginPath();
             ctx.lineWidth = root.troughThickness;
-            ctx.strokeStyle = "gray";
+            ctx.strokeStyle = root.troughColor;
             if (root.vertical) {
                 ctx.moveTo(width / 2, startPos);
                 ctx.lineTo(width / 2, endPos);
@@ -123,7 +132,7 @@ Item {
             ctx.stroke();
 
             ctx.beginPath();
-            ctx.strokeStyle = "red";
+            ctx.strokeStyle = root.highlightColor;
             ctx.lineWidth = root.highlightThickness;
             if (root.progress > 0) {
                 if (root.vertical) {
@@ -140,7 +149,7 @@ Item {
                 } else {
                     ctx.arc(startPos, height / 2, root.highlightThickness / 2, 0, Math.PI * 2);
                 }
-                ctx.fillStyle = "red";
+                ctx.fillStyle = root.highlightColor;
                 ctx.fill();
             }
         }

@@ -9,18 +9,20 @@ ClippingRectangle {
     property alias status: image.status
     property bool watchSourceChange: false
 
-    signal imageLoaded();
+    signal imageLoaded
 
     Image {
         id: image
 
         cache: false
-    	source: root.source
+        source: root.source
         anchors.fill: parent
         fillMode: Image.PreserveAspectCrop
         sourceSize: Qt.size(width, height)
+        retainWhileLoading: true
 
-        onStatusChanged: if (status !== Image.Loading && status !== Image.Null) root.imageLoaded();
+        onStatusChanged: if (status !== Image.Loading && status !== Image.Null)
+            root.imageLoaded()
     }
 
     FileView {
@@ -30,8 +32,8 @@ ClippingRectangle {
         watchChanges: root.watchSourceChange
 
         onFileChanged: {
-            image.source = ""
-            image.source = root.source
+            image.source = "";
+            image.source = root.source;
         }
     }
 }

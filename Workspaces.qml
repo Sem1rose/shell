@@ -94,7 +94,7 @@ WrapperMouseArea {
                             wrapper.bottomMargin: (implicitHeight - h) / 2 - 1
                             wrapper.implicitWidth: root.selectedWidth
 
-                            rect.color: modelData.idx > root.numPersistantButtons ? "teal" : "blue"
+                            rect.color: modelData.idx > root.numPersistantButtons ? Config.colors.on_tertiary_container : Config.colors.on_primary_container
                         }
                     },
                     State {
@@ -109,7 +109,7 @@ WrapperMouseArea {
                         name: "selected"
                         when: modelData.isFocused
                         PropertyChanges {
-                            rect.color: modelData.idx > root.numPersistantButtons ? "teal" : "blue"
+                            rect.color: modelData.idx > root.numPersistantButtons ? Config.colors.tertiary : Config.colors.primary
                             wrapper.implicitWidth: root.selectedWidth
                         }
                     },
@@ -118,21 +118,21 @@ WrapperMouseArea {
                         when: modelData.isUrgent && hoverHandler.hovered
                         PropertyChanges {
                             wrapper.h: wrapper.h + 5
-                            rect.color: "red"
+                            rect.color: Config.colors.error
                         }
                     },
                     State {
                         name: "urgent"
                         when: modelData.isUrgent
                         PropertyChanges {
-                            rect.color: "red"
+                            rect.color: Config.colors.error_container
                         }
                     },
                     State {
                         name: "empty"
                         when: !modelData.isOccupied
                         PropertyChanges {
-                            rect.color: "grey"
+                            rect.color: Config.colors.surface_container_low
                         }
                     }
                 ]
@@ -141,7 +141,7 @@ WrapperMouseArea {
                     id: rect
 
                     radius: wrapper.modelData.idx > root.numPersistantButtons ? height / 4 : height / 2
-                    color: wrapper.modelData.idx > root.numPersistantButtons ? "green" : "white"
+                    color: wrapper.modelData.idx > root.numPersistantButtons ? Config.colors.tertiary : Config.colors.secondary
 
                     Behavior on color {
                         ColorAnimation {

@@ -21,6 +21,10 @@ Item {
     property int wavesFrequency: 12
     property real wavesPhase: wavy ? (reversed ? -1 : 1) * (vertical ? -1 : 1) * Time.monotonic / 20.0 : 0
 
+    property color handleColor: Config.colors.on_primary_container
+    property color highlightColor: Config.colors.primary
+    property color troughColor: Config.colors.surface_container_lowest
+
     property bool interacting: false
 
     signal valueChanged(real value)
@@ -28,7 +32,25 @@ Item {
     onProgressChanged: {
         canvas.requestPaint();
     }
+    onWavyChanged: {
+        canvas.requestPaint();
+    }
+    onWavesFrequencyChanged: {
+        canvas.requestPaint();
+    }
+    onWavesAmplitudeChanged: {
+        canvas.requestPaint();
+    }
     onWavesPhaseChanged: {
+        canvas.requestPaint();
+    }
+    onHandleColorChanged: {
+        canvas.requestPaint();
+    }
+    onHighlightColorChanged: {
+        canvas.requestPaint();
+    }
+    onTroughColorChanged: {
         canvas.requestPaint();
     }
 
@@ -140,7 +162,7 @@ Item {
             }
 
             ctx.beginPath();
-            ctx.strokeStyle = "green";
+            ctx.strokeStyle = root.handleColor;
             ctx.lineWidth = root.handleThickness;
             ctx.moveTo(lineStart.x, lineStart.y);
             ctx.lineTo(lineEnd.x, lineEnd.y);
@@ -166,7 +188,7 @@ Item {
 
             ctx.beginPath();
             ctx.lineWidth = root.thickness;
-            ctx.strokeStyle = "gray";
+            ctx.strokeStyle = root.troughColor;
             if (troughVisible) {
                 if (root.vertical) {
                     ctx.moveTo(width / 2, trough.start);
@@ -182,7 +204,7 @@ Item {
                 } else {
                     ctx.arc(troughBallOffset, height / 2, troughBallDiameter / 2, 0, Math.PI * 2);
                 }
-                ctx.fillStyle = "gray";
+                ctx.fillStyle = root.troughColor;
                 ctx.fill();
             }
 
@@ -204,7 +226,7 @@ Item {
                 highlightBallOffset = highlight.start - (root.thickness - highlightBallDiameter) / 2;
             }
             ctx.beginPath();
-            ctx.strokeStyle = "red";
+            ctx.strokeStyle = root.highlightColor;
             if (!root.wavy) {
                 if (highlightVisible) {
                     if (root.vertical) {
@@ -221,7 +243,7 @@ Item {
                     } else {
                         ctx.arc(highlightBallOffset, height / 2, highlightBallDiameter / 2, 0, Math.PI * 2);
                     }
-                    ctx.fillStyle = "red";
+                    ctx.fillStyle = root.highlightColor;
                     ctx.fill();
                 }
 
@@ -256,7 +278,7 @@ Item {
                 } else {
                     ctx.arc(highlightBallOffset, height / 2 + Math.sin(-phase) * root.wavesAmplitude, highlightBallDiameter / 2, 0, Math.PI * 2);
                 }
-                ctx.fillStyle = "red";
+                ctx.fillStyle = root.highlightColor;
                 ctx.fill();
             }
         }

@@ -5,19 +5,17 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 
-Item {
+Rectangle {
     id: root
-
-    anchors.bottom: parent.bottom
-    implicitWidth: parent.width
-    implicitHeight: mainContainer.implicitHeight
-
-    // onHasPlayersChanged: {
-    //     implicitHeight = mainContainer.implicitHeight
-    // }
 
     property bool hasPlayers: stack.numChildren > 0
     property var players: ({})
+
+    color: Config.colors.surface_container_high
+    implicitWidth: parent.width
+    implicitHeight: mainContainer.implicitHeight
+
+    anchors.bottom: parent.bottom
 
     ColumnLayout {
         id: mainContainer
@@ -41,35 +39,38 @@ Item {
                 onNumChildrenChanged: {
                     // var c = 0;
                     var diff = 0;
-                    for(const [id, child] of stack.children.entries()) {
-                        if(!child.modelData){diff++; continue;}
+                    for (const [id, child] of stack.children.entries()) {
+                        if (!child.modelData) {
+                            diff++;
+                            continue;
+                        }
                         // c ++;
 
-                        const name = child.modelData.identity
-                        if(name in root.players) {
+                        const name = child.modelData.identity;
+                        if (name in root.players) {
                             if (root.players[name] !== id - diff) {
                                 // moved
                                 // console.log("moving", name, root.players[name], id - diff)
-                                root.players[name] = id - diff
+                                root.players[name] = id - diff;
                             }
-                        }else {
+                        } else {
                             // added
                             // console.log("adding", name, id - diff)
-                            root.players[name] = id - diff
+                            root.players[name] = id - diff;
                         }
                     }
-                    for(const [name, pos] of Object.entries(root.players)) {
+                    for (const [name, pos] of Object.entries(root.players)) {
                         if (!stack.children.some(x => x.modelData?.identity === name)) {
                             // removed
                             // console.log("removing", name)
-                            if(selectedPlayer == name && Object.keys(root.players).length > 1) {
+                            if (selectedPlayer == name && Object.keys(root.players).length > 1) {
                                 if (Object.entries(root.players).some(([n, pos]) => n !== name && pos === root.players[name])) {
                                     // console.log("a")
                                     const [newName, newId] = Object.entries(root.players).find(([n, pos]) => n !== name && pos === root.players[name]);
 
-                                    animation.enabled=false
+                                    animation.enabled = false;
                                     selectedIndex = newId - 1;
-                                    animation.enabled=true
+                                    animation.enabled = true;
 
                                     selectedPlayer = newName;
                                 } else {
@@ -80,7 +81,7 @@ Item {
                                 }
                                 // console.log("replacing", name, "with", selectedPlayer)
                             }
-                            delete root.players[name]
+                            delete root.players[name];
                         }
                     }
 
@@ -156,8 +157,15 @@ Item {
                         implicitHeight: tabBar.tabSize
                         implicitWidth: tabBar.tabSize
 
-                        color: index % 2 === 0 ? "red" : "green"
+                        color: stack.selectedIndex == index ? Config.colors.primary_container : Config.colors.secondary
                         radius: 5
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: 300
+                                easing.type: Easing.OutCubic
+                            }
+                        }
 
                         MouseArea {
                             anchors.fill: parent
@@ -165,6 +173,23 @@ Item {
                                 stack.selectedPlayer = rect.modelData.identity;
                             }
                             cursorShape: Qt.PointingHandCursor
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+
+                            text: "&#xef8e;"
+                            textFormat: Text.MarkdownText
+                            font.family: "tabler-icons"
+                            font.pixelSize: parent.width
+                            color: stack.selectedIndex == rect.index ? Config.colors.on_primary_container : Config.colors.on_secondary
+
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: 300
+                                    easing.type: Easing.OutCubic
+                                }
+                            }
                         }
                     }
                 }

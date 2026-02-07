@@ -7,12 +7,17 @@ import QtQuick.Layouts
 Rectangle {
     id: root
 
-    property bool toggled: true
+    property bool enabled: true
+    property bool toggled: false
+    property string text
+    property string icon
+
+    signal toggle(bool state)
 
     clip: true
 
-    color: "red"
-    radius: toggled? tileMouseArea.containsMouse? height / 3 + 3 : height / 3 : tileMouseArea.containsMouse? height / 2 - 3 : height / 2
+    color: toggled ? (tileMouseArea.containsMouse ? Config.colors.on_primary : Config.colors.on_secondary) : (tileMouseArea.containsMouse ? Config.colors.surface_container_high : Config.colors.surface_container)
+    radius: toggled ? tileMouseArea.containsMouse ? height / 3 + 3 : height / 3 : tileMouseArea.containsMouse ? height / 2 - 3 : height / 2
 
     Behavior on radius {
         SpringAnimation {
@@ -21,17 +26,25 @@ Rectangle {
             mass: 1
         }
     }
+    Behavior on color {
+        ColorAnimation {
+            duration: 200
+            easing.type: Easing.OutCubic
+        }
+    }
 
     MouseArea {
         id: tileMouseArea
 
-        hoverEnabled: true
+        enabled: root.enabled
+        hoverEnabled: root.enabled
 
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
 
         onClicked: {
-            root.toggled = !root.toggled
+            root.toggled = !root.toggled;
+            root.toggle(root.toggled);
         }
     }
 
@@ -40,7 +53,7 @@ Rectangle {
         spacing: 5
 
         WrapperItem {
-        // WrapperMouseArea {
+            // WrapperMouseArea {
             // id: tileIconMouseArea
 
             margin: 7
@@ -52,12 +65,30 @@ Rectangle {
             // cursorShape: Qt.PointingHandCursor
 
             Rectangle {
-                color: root.toggled? "#FFFF00": "#00FFFF00"
+                color: root.toggled ? (tileMouseArea.containsMouse ? Config.colors.on_primary_container : Config.colors.primary) : "transparent"
                 radius: root.radius - parent.margin
 
                 Behavior on color {
                     ColorAnimation {
-                       	duration: 100
+                        duration: 200
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: root.icon
+
+                    font.family: "Lexend"
+                    font.pixelSize: 15
+                    font.weight: 600
+                    color: root.toggled ? Config.colors.on_primary : (tileMouseArea.containsMouse ? Config.colors.on_secondary_container : Config.colors.secondary)
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 200
+                            easing.type: Easing.OutCubic
+                        }
                     }
                 }
             }
@@ -68,7 +99,7 @@ Rectangle {
             Layout.fillHeight: true
 
             Text {
-               	text: "Do not disturb"
+                text: root.text
 
                 anchors.fill: parent
 
@@ -80,7 +111,16 @@ Rectangle {
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
 
                 font.weight: 600
-                font.pixelSize: 12
+                font.pixelSize: 13
+                font.family: "Lexend"
+                color: root.toggled ? (tileMouseArea.containsMouse ? Config.colors.primary : Config.colors.secondary) : (tileMouseArea.containsMouse ? Config.colors.on_secondary_container : Config.colors.secondary)
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: 200
+                        easing.type: Easing.OutCubic
+                    }
+                }
             }
         }
     }

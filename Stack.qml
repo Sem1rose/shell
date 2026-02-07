@@ -12,8 +12,11 @@ Item {
     property alias spacing: mainContainer.spacing
     property bool enableAnimations: false
 
+    signal selectedItemChanged(int from, int to);
+
     clip: true
 
+    property int _lastIndex: 0
     property int _numFrames
     FrameAnimation {
         id: finishedChecker
@@ -35,15 +38,15 @@ Item {
         //     mass: 2
         // }
         NumberAnimation {
-           	duration: 900
-           	easing.type: Easing.OutQuint
+           	duration: 400
+           	easing.type: Easing.OutCubic
         }
     }
     Behavior on implicitHeight {
         enabled: root.enableAnimations
         SpringAnimation {
-            spring: 6
-            damping: 0.3
+            spring: 7
+            damping: 0.4
             mass: 1
         }
         // NumberAnimation {
@@ -59,8 +62,8 @@ Item {
         enabled: root.enableAnimations
 
         SpringAnimation {
-            spring: 6
-            damping: 0.3
+            spring: 7
+            damping: 0.4
             mass: 1
         }
     }
@@ -68,6 +71,9 @@ Item {
     onSelectedIndexChanged: {
         _index = selectedIndex
         enableAnimations = true
+
+        selectedItemChanged(_lastIndex, selectedIndex);
+        _lastIndex = selectedIndex
     }
     on_IndexChanged: {
         root._numFrames = 0

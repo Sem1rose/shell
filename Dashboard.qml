@@ -7,36 +7,48 @@ WrapperMouseArea {
     id: pillContainer
 
     readonly property real pillExpandedWidth: 400
-    readonly property real pillItemHeight: pillContainer.hovored ? 26 : 20
-    readonly property real pillItemWidth: pillContainer.hovored ? 70 : 60
-    readonly property real margins: pillContainer.hovored ? 15 : 10
+    readonly property real pillItemHeight: pillContainer.hovered ? 26 : 20
+    readonly property real pillItemWidth: pillContainer.hovered ? 70 : 60
+    readonly property real margins: pillContainer.hovered ? 15 : 10
 
     property real _pillItemHeight: pillItemHeight
     property real _pillItemWidth: pillItemWidth
     property real _margins: margins
 
-    property bool hovored: false
+    property bool hovered: false
     property bool expanded: false
 
     property real topLeftRadius: pillItemHeight / 2 + margins
     property real topRightRadius: pillItemHeight / 2 + margins
-    property real bottomLeftRadius: pillContainer.hovored && payload.hasPlayers ? 50 : pillItemHeight / 2 + margins
-    property real bottomRightRadius: pillContainer.hovored && payload.hasPlayers ? 50 : pillItemHeight / 2 + margins
+    property real bottomLeftRadius: pillContainer.hovered && payload.hasPlayers ? 50 : pillItemHeight / 2 + margins
+    property real bottomRightRadius: pillContainer.hovered && payload.hasPlayers ? 50 : pillItemHeight / 2 + margins
 
     hoverEnabled: true
     onClicked: mouse => {
         if (mouse.y <= quickGlance.height) {
-            toggleExpanded();
+            toggleExpanded(true);
         }
     }
     onEntered: {
-        if (!expanded) {
+        if (!expanded && !hovered) {
+            peek();
+        }
+    }
+    onPositionChanged: {
+        if (!expanded && !hovered) {
             peek();
         }
     }
     onExited: {
         if (!expanded) {
             unexpand();
+        }
+    }
+    Keys.onPressed: (event)=> {
+        if (event.key === Qt.Key_Escape) {
+            unexpand();
+
+            event.accepted = true;
         }
     }
 
@@ -59,21 +71,35 @@ WrapperMouseArea {
         }
     }
 
-    function expand() {
-        hovored = true;
-        expanded = true;
+    function show() {}
+    function hide() {
+        hovered = false;
+        expanded = false;
     }
-    function toggleExpanded() {
-        hovored = true;
-        expanded = !expanded;
+    function expand() {
+        hovered = true;
+        expanded = true;
+
+        forceActiveFocus();
+    }
+    function toggleExpanded(_peek: bool) {
+        if (expanded) {
+            if (_peek)
+                peek();
+            else
+                unexpand();
+        } else
+            expand();
     }
     function peek() {
-        hovored = true
+        hovered = true
         expanded = false
     }
     function unexpand() {
-        hovored = false
+        hovered = false
         expanded = false
+
+        focus = false
     }
 
     ColumnLayout {
@@ -87,9 +113,9 @@ WrapperMouseArea {
             id: quickGlance
 
             Layout.fillWidth: true
-            hold: pillContainer.hovored || pillContainer.expanded
+            hold: pillContainer.hovered || pillContainer.expanded
 
-            fontSize: pillContainer.hovored ? 14 : 12
+            fontSize: pillContainer.hovered ? 14 : 12
             pillItemWidth: pillContainer._pillItemWidth
             margins: pillContainer._margins
             pillItemHeight: pillContainer._pillItemHeight
@@ -99,9 +125,12 @@ WrapperMouseArea {
             id: quickSettingsContainer
             clip: true
 
-            Layout.margins: 15
+            Layout.margins: pillContainer.margins
+            // Layout.topMargin: -15
+            // Layout.bottomMargin: pillContainer.expanded? 15 : 0
+            Layout.bottomMargin: 0
+            Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 0
-            Layout.bottomMargin: pillContainer.expanded? 15 : 0
             // Layout.fillWidth: true
 
             visible: height > 0 || pillContainer.expanded
@@ -117,13 +146,13 @@ WrapperMouseArea {
                     PropertyChanges {
                        	target: quickSettingsContainer
 
-                        implicitHeight: quickSettings.implicitHeight
+                        implicitHeight: quickSettings.implicitHeight + pillContainer.margins
                         implicitWidth: pillContainer.pillExpandedWidth
                     }
                 },
                 State {
                     name: "visible"
-                    when: pillContainer.hovored && payload.hasPlayers
+                    when: pillContainer.hovered && payload.hasPlayers
 
                     PropertyChanges {
                        	target: quickSettingsContainer
@@ -140,7 +169,7 @@ WrapperMouseArea {
                        	target: quickSettingsContainer
 
                         implicitHeight: 0
-                        implicitWidth: 60 * 3 + 10 * 4
+                        implicitWidth: 60 * 3
                     }
                 },
             ]
@@ -149,6 +178,23 @@ WrapperMouseArea {
                 Transition {
                     from: "visible"
                     to: "hidden"
+
+                    NumberAnimation {
+                        property: "implicitHeight"
+
+                       	duration: 200
+                       	easing.type: Easing.OutCubic
+                    }
+                    NumberAnimation {
+                        property: "implicitWidth"
+
+                       	duration: 200
+                       	easing.type: Easing.OutCubic
+                    }
+                },
+                Transition {
+                    from: "hidden"
+                    to: "visible"
 
                     NumberAnimation {
                         property: "implicitHeight"
@@ -191,25 +237,25 @@ WrapperMouseArea {
                     //     damping: 0.8
                     //     mass: 2
                     // }
-                    // SpringAnimation {
-                    //     property: "implicitWidth"
+                    SpringAnimation {
+                        property: "implicitWidth"
 
-                    //     spring: 8
-                    //     damping: 0.55
-                    //     mass: 2
-                    // }
+                        spring: 8
+                        damping: 0.55
+                        mass: 2
+                    }
                     NumberAnimation {
                         property: "implicitHeight"
 
                        	duration: 300
                        	easing.type: Easing.OutQuint
                     }
-                    NumberAnimation {
-                        property: "implicitWidth"
+                    // NumberAnimation {
+                    //     property: "implicitWidth"
 
-                       	duration: 300
-                       	easing.type: Easing.OutQuint
-                    }
+                    //    	duration: 300
+                    //    	easing.type: Easing.OutQuint
+                    // }
                 },
             ]
 
@@ -219,40 +265,38 @@ WrapperMouseArea {
                    	easing.type: Easing.OutQuint
                 }
             }
-            Behavior on Layout.bottomMargin {
-                NumberAnimation {
-                   	duration: 200
-                   	easing.type: Easing.OutCubic
-                }
-            }
 
             QuickSettings {
                 id: quickSettings
+
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: pillContainer.margins
             }
         }
 
-        Rectangle {
+        Item {
             id: payloadContainer
 
             clip: true
-            color: "blue"
-            radius: 50 - pillContainer.margins
 
-            Layout.margins: pillContainer.hovored && payload.hasPlayers ? 15 : 0
-            Layout.topMargin: pillContainer.hovored && payload.hasPlayers ? 0 : 2
+            // Layout.margins: pillContainer.hovored && payload.hasPlayers ? 15 : 0
+            Layout.margins: 15
+            // Layout.topMargin: pillContainer.hovored && payload.hasPlayers ? 0 : 2
+            Layout.bottomMargin: 0
+            Layout.topMargin: 0
 
             Layout.alignment: Qt.AlignHCenter
-            visible: height > 0 || pillContainer.hovored
+            visible: height > 0 || pillContainer.hovered
 
             states: [
                 State {
                     name: "visible"
-                    when: pillContainer.hovored && payload.hasPlayers
+                    when: pillContainer.hovered && payload.hasPlayers
 
                     PropertyChanges {
                        	target: payloadContainer
 
-                        implicitHeight: payload.implicitHeight
+                        implicitHeight: payload.implicitHeight + 15
                         implicitWidth: pillContainer.pillExpandedWidth
                     }
                 },
@@ -274,7 +318,7 @@ WrapperMouseArea {
                        	target: payloadContainer
 
                         implicitHeight: 0
-                        implicitWidth: 60 * 3 + 10 * 4
+                        implicitWidth: 60 * 3
                     }
                 },
             ]
@@ -287,13 +331,24 @@ WrapperMouseArea {
                     NumberAnimation {
                         property: "implicitHeight"
 
-                       	duration: 200
+                       	duration: 300
                        	easing.type: Easing.OutCubic
                     }
                     NumberAnimation {
                         property: "implicitWidth"
 
-                       	duration: 200
+                       	duration: 300
+                       	easing.type: Easing.OutCubic
+                    }
+                },
+                Transition {
+                    from: "hidden"
+                    to: "expanded"
+
+                    NumberAnimation {
+                        property: "implicitWidth"
+
+                       	duration: 300
                        	easing.type: Easing.OutCubic
                     }
                 },
@@ -304,13 +359,13 @@ WrapperMouseArea {
                     NumberAnimation {
                         property: "implicitHeight"
 
-                       	duration: 200
+                       	duration: 300
                        	easing.type: Easing.OutCubic
                     }
                     NumberAnimation {
                         property: "implicitWidth"
 
-                       	duration: 200
+                       	duration: 300
                        	easing.type: Easing.OutCubic
                     }
                 },
@@ -337,8 +392,8 @@ WrapperMouseArea {
 
             Behavior on Layout.margins {
                 NumberAnimation {
-                   	duration: 300
-                   	easing.type: Easing.OutQuint
+                   	duration: 200
+                   	easing.type: Easing.OutCubic
                 }
             }
             Behavior on Layout.topMargin {
@@ -364,6 +419,11 @@ WrapperMouseArea {
 
             MediaPlayer {
                 id: payload
+
+                radius: 50 - pillContainer.margins
+
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 15
             }
 
             // Column {

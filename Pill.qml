@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
@@ -8,24 +9,63 @@ PanelWindow {
 
     property int margins: 5
 
+    anchors.top: true
     exclusionMode: ExclusionMode.Ignore
-    anchors {
-        top: true
-    }
     WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: stackLayout.selectedIndex !== 0 || mainContainer.expanded ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
+    color: "transparent"
     implicitWidth: 1920
     implicitHeight: 1080
 
     mask: Region {
-        item: mainContainer.expanded? full : mainContainer
+        item: mainContainer.expanded ? full : mainContainer
 
         Region {
-            item: mainContainer.hidden && !left.unhide? null : left
+            item: mainContainer.hidden && !left.unhide ? null : left
         }
         Region {
-            item: mainContainer.hidden && !right.unhide? null : right
+            item: mainContainer.hidden && !right.unhide ? null : right
         }
+    }
+
+    IpcHandler {
+        target: "pill"
+
+        function dashboard(): void {
+            stackLayout.selectedIndex = 0;
+            dashboard.toggleExpanded(false);
+        }
+        function powerMenu(): void {
+            stackLayout.selectedIndex = 1;
+        }
+        function incVolume(): void {
+            Volume.outputVolume = Math.min(1, Volume.outputVolume + 0.05);
+        }
+        function decVolume(): void {
+            Volume.outputVolume = Math.max(0, Volume.outputVolume - 0.05);
+        }
+        function toggleVolumeMute(): void {
+            Volume.outputMuted = !Volume.outputMuted;
+        }
+    }
+
+    function hide() {
+        mainContainer.hidden = true;
+        unexpand();
+    }
+    function unhide() {
+        mainContainer.hidden = false;
+    }
+    function toggleHide() {
+        mainContainer.hidden = !mainContainer.hidden;
+        unexpand();
+    }
+    function unexpand() {
+        if (stackLayout.selectedIndex == 0)
+            dashboard.unexpand();
+        else
+            stackLayout.selectedIndex = 0;
     }
 
     MouseArea {
@@ -34,16 +74,14 @@ PanelWindow {
 
         anchors.fill: parent
         onClicked: {
-            mainContainer.unexpand();
+            root.unexpand();
         }
     }
-
-    color: "transparent"
 
     Item {
         id: mainContainer
 
-        property real spacing: expanded? 8 : 5
+        property real spacing: expanded ? 8 : 5
         property bool expanded: stackLayout.selectedIndex > 0 || dashboard.expanded
         property bool hidden: false
 
@@ -52,28 +90,10 @@ PanelWindow {
         width: pill.implicitWidth
         height: pill.implicitHeight
 
-        function hide() {
-            hidden = true;
-            unexpand();
-        }
-        function unhide() {
-            hidden = false;
-        }
-        function toggleHide() {
-            hidden = !hidden;
-            unexpand();
-        }
-        function unexpand() {
-            if (stackLayout.selectedIndex == 0)
-                dashboard.unexpand()
-            else
-                stackLayout.selectedIndex = 0
-        }
-
         Behavior on spacing {
             NumberAnimation {
-               	duration: 200
-               	easing.type: Easing.OutCubic
+                duration: 200
+                easing.type: Easing.OutCubic
             }
         }
 
@@ -91,33 +111,33 @@ PanelWindow {
             id: left
 
             property bool expanded: leftHoverArea.containsMouse || mainContainer.expanded && stackLayout.selectedIndex === 0
-            property bool big: stackLayout.selectedIndex > 0 || dashboard.hovored
+            property bool big: stackLayout.selectedIndex > 0 || dashboard.hovered
             property real margins: 3
             property real size: expanded ? 60 : big ? 50 : 20 + 10 * 2
 
             property bool unhide: false
-            opacity: mainContainer.hidden && !unhide? 0 : 1
+            opacity: mainContainer.hidden && !unhide ? 0 : 1
             visible: opacity > 0
-            clip : true
-            color: "black"
+            clip: true
+            color: Config.colors.background
             radius: implicitHeight / 2
 
             implicitWidth: size
-            implicitHeight: size + leftVolumeScale.height + (expanded? margins + 8 : 0)
+            implicitHeight: size + leftVolumeScale.height + (expanded ? margins + 8 : 0)
 
             anchors.right: pill.left
             anchors.rightMargin: mainContainer.spacing
 
             Behavior on opacity {
                 NumberAnimation {
-                   	duration: 200
-                   	easing.type: Easing.OutCubic
+                    duration: 200
+                    easing.type: Easing.OutCubic
                 }
             }
             Behavior on size {
                 NumberAnimation {
-                   	duration: 400
-                   	easing.type: Easing.OutCubic
+                    duration: 400
+                    easing.type: Easing.OutCubic
                 }
             }
 
@@ -132,7 +152,7 @@ PanelWindow {
                 id: leftCircularScale
 
                 size: parent.implicitWidth
-                opacity: left.expanded? 0 : 1
+                opacity: left.expanded ? 0 : 1
                 visible: opacity > 0
 
                 progress: Volume.inputVolume
@@ -143,31 +163,32 @@ PanelWindow {
                 handleThickness: thickness + 1
                 handleMargin: 2
                 emptySpace: 0.2
+                troughColor: Config.colors.secondary_container
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.top
 
                 Behavior on opacity {
                     NumberAnimation {
-                       	duration: 200
-                       	easing.type: Easing.OutQuad
+                        duration: 200
+                        easing.type: Easing.OutQuad
                     }
                 }
             }
 
             Rectangle {
-                implicitWidth: left.expanded? 40 : left.big? 30 : 20
+                implicitWidth: left.expanded ? 40 : left.big ? 30 : 20
                 implicitHeight: implicitWidth
 
                 radius: implicitHeight / 2
-                color: Volume.inputMuted? "red": "green"
+                color: Volume.inputMuted ? Config.colors.surface_container_highest : Config.colors.primary
 
                 anchors.centerIn: leftCircularScale
 
                 Behavior on implicitWidth {
                     NumberAnimation {
-                       	duration: 400
-                       	easing.type: Easing.OutCubic
+                        duration: 400
+                        easing.type: Easing.OutCubic
                     }
                 }
 
@@ -176,7 +197,7 @@ PanelWindow {
                     cursorShape: Qt.PointingHandCursor
 
                     onClicked: {
-                        Volume.inputMuted = !Volume.inputMuted
+                        Volume.inputMuted = !Volume.inputMuted;
                     }
                     onWheel: wheel => {
                         Volume.inputVolume = Math.max(0, Math.min(1, Volume.inputVolume + wheel.angleDelta.y / 4000));
@@ -190,10 +211,11 @@ PanelWindow {
                 id: leftVolumeScale
 
                 progress: Volume.inputVolume || 0
-                size: left.expanded? 200 : 0
+                size: left.expanded ? 200 : 0
                 highlightThickness: parent.implicitWidth - 16
                 troughThickness: 10
                 vertical: true
+                troughColor: Config.colors.secondary_container
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: leftCircularScale.bottom
@@ -215,11 +237,10 @@ PanelWindow {
                         lastVal = newVal;
 
                         if (!interacting)
-                            progress.progress = newVal
+                            progress.progress = newVal;
 
                         Volume.inputVolume = newVal;
                     }
-
                 }
 
                 Connections {
@@ -238,19 +259,19 @@ PanelWindow {
             implicitHeight: pillContainer.implicitHeight
             implicitWidth: pillContainer.implicitWidth
 
-            opacity: mainContainer.hidden? 0 : 1
+            opacity: mainContainer.hidden ? 0 : 1
             visible: opacity > 0
             Behavior on opacity {
                 NumberAnimation {
-                   	duration: 200
-                   	easing.type: Easing.OutCubic
+                    duration: 200
+                    easing.type: Easing.OutCubic
                 }
             }
 
             Rectangle {
                 id: pillContainer
 
-                color: "black"
+                color: Config.colors.background
 
                 implicitHeight: stackLayout.implicitHeight
                 implicitWidth: stackLayout.implicitWidth
@@ -262,46 +283,53 @@ PanelWindow {
 
                 Behavior on topLeftRadius {
                     NumberAnimation {
-                       	duration: 200
-                       	easing.type: Easing.OutQuad
+                        duration: 200
+                        easing.type: Easing.OutCubic
                     }
                 }
                 Behavior on topRightRadius {
                     NumberAnimation {
-                       	duration: 200
-                       	easing.type: Easing.OutQuad
+                        duration: 200
+                        easing.type: Easing.OutCubic
                     }
                 }
                 Behavior on bottomLeftRadius {
                     NumberAnimation {
-                       	duration: 200
-                       	easing.type: Easing.OutQuad
+                        duration: 200
+                        easing.type: Easing.OutCubic
                     }
                 }
                 Behavior on bottomRightRadius {
                     NumberAnimation {
-                       	duration: 200
-                       	easing.type: Easing.OutQuad
+                        duration: 200
+                        easing.type: Easing.OutCubic
                     }
                 }
 
                 Stack {
                     id: stackLayout
-                    selectedIndex: 1
+
+                    onSelectedItemChanged: (last, current) => {
+                        children[last].hide();
+                        children[current].show();
+                    }
 
                     // Timer {
-                    //     interval: 1000
+                    //     interval: 2000
                     //     running: true
                     //     repeat: true
 
                     //     property int zby: 1
 
                     //     onTriggered: {
-                    //         stackLayout.selectedIndex += zby
-                    //         if (stackLayout.selectedIndex >= stackLayout.children.length || stackLayout.selectedIndex < 0) {
+                    //         var x = stackLayout.selectedIndex;
+                    //         x += zby
+                    //         if (x >= stackLayout.children.length || x < 0) {
                     //             zby *= -1
-                    //             stackLayout.selectedIndex += 2 * zby
+                    //             x += 2 * zby
                     //         }
+
+                    //         stackLayout.selectedIndex = x;
                     //     }
                     // }
 
@@ -312,8 +340,8 @@ PanelWindow {
                         Powermenu {
                             id: powermenu
 
-                            onCloseApplet: {
-                                stackLayout.selectedIndex = 0
+                            onClose: {
+                                stackLayout.selectedIndex = 0;
                             }
                         }
                     ]
@@ -325,33 +353,33 @@ PanelWindow {
             id: right
 
             property bool expanded: rightHoverArea.containsMouse || mainContainer.expanded && stackLayout.selectedIndex === 0
-            property bool big: stackLayout.selectedIndex > 0 || dashboard.hovored
+            property bool big: stackLayout.selectedIndex > 0 || dashboard.hovered
             property real margins: 3
             property real size: expanded ? 60 : big ? 50 : 20 + 10 * 2
 
             property bool unhide: false
-            opacity: mainContainer.hidden && !unhide? 0 : 1
+            opacity: mainContainer.hidden && !unhide ? 0 : 1
             visible: opacity > 0
-            clip : true
-            color: "black"
+            clip: true
+            color: Config.colors.background
             radius: implicitHeight / 2
 
             implicitWidth: size
-            implicitHeight: size + rightVolumeScale.height + (expanded? margins + 8 : 0)
+            implicitHeight: size + rightVolumeScale.height + (expanded ? margins + 8 : 0)
 
             anchors.left: pill.right
             anchors.leftMargin: mainContainer.spacing
 
             Behavior on opacity {
                 NumberAnimation {
-                   	duration: 200
-                   	easing.type: Easing.OutCubic
+                    duration: 200
+                    easing.type: Easing.OutCubic
                 }
             }
             Behavior on size {
                 NumberAnimation {
-                   	duration: 400
-                   	easing.type: Easing.OutCubic
+                    duration: 400
+                    easing.type: Easing.OutCubic
                 }
             }
 
@@ -366,7 +394,7 @@ PanelWindow {
                 id: rightCircularScale
 
                 size: parent.implicitWidth
-                opacity: right.expanded? 0 : 1
+                opacity: right.expanded ? 0 : 1
                 visible: opacity > 0
 
                 progress: Volume.outputVolume
@@ -377,14 +405,15 @@ PanelWindow {
                 handleThickness: thickness + 1
                 handleMargin: 2
                 emptySpace: 0.2
+                troughColor: Config.colors.secondary_container
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.top
 
                 Behavior on opacity {
                     NumberAnimation {
-                       	duration: 200
-                       	easing.type: Easing.OutQuad
+                        duration: 200
+                        easing.type: Easing.OutQuad
                     }
                 }
             }
@@ -394,14 +423,14 @@ PanelWindow {
                 implicitHeight: implicitWidth
 
                 radius: implicitHeight / 2
-                color: Volume.outputMuted? "red": "green"
+                color: Volume.inputMuted ? Config.colors.surface_container_highest : Config.colors.primary
 
                 anchors.centerIn: rightCircularScale
 
                 Behavior on implicitWidth {
                     NumberAnimation {
-                       	duration: 400
-                       	easing.type: Easing.OutCubic
+                        duration: 400
+                        easing.type: Easing.OutCubic
                     }
                 }
 
@@ -410,7 +439,7 @@ PanelWindow {
                     cursorShape: Qt.PointingHandCursor
 
                     onClicked: {
-                        Volume.outputMuted = !Volume.outputMuted
+                        Volume.outputMuted = !Volume.outputMuted;
                     }
                     onWheel: wheel => {
                         Volume.outputVolume = Math.max(0, Math.min(1, Volume.outputVolume + wheel.angleDelta.y / 4000));
@@ -424,10 +453,11 @@ PanelWindow {
                 id: rightVolumeScale
 
                 progress: Volume.outputVolume || 0
-                size: right.expanded? 200 : 0
+                size: right.expanded ? 200 : 0
                 highlightThickness: parent.implicitWidth - 16
                 troughThickness: 10
                 vertical: true
+                troughColor: Config.colors.secondary_container
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: rightCircularScale.bottom
@@ -449,11 +479,10 @@ PanelWindow {
                         lastVal = newVal;
 
                         if (!interacting)
-                            progress.progress = newVal
+                            progress.progress = newVal;
 
                         Volume.outputVolume = newVal;
                     }
-
                 }
 
                 Connections {
