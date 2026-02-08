@@ -1,6 +1,9 @@
-import Quickshell.Widgets
 import Quickshell.Io
+import Quickshell.Widgets
+
 import QtQuick
+
+import qs.services
 
 ClippingRectangle {
     id: root

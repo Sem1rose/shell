@@ -1,5 +1,7 @@
 import QtQuick
 
+import qs.services
+
 Item {
     id: root
     implicitWidth: vertical ? canvas.width : Math.max(1, size)

@@ -1,14 +1,15 @@
-import Quickshell
 import Quickshell.Io
-import Quickshell.Widgets
 
 import QtQuick
 import QtQuick.Layouts
 
+import qs.services
+import qs.widgets
+
 Item {
     id: root
 
-    property real rowHeight: 65
+    property real rowHeight: 70
     property real margins: 10
 
     anchors.bottom: parent.bottom
@@ -24,7 +25,7 @@ Item {
 
             QsTile {
                 text: "Do not disturb"
-                iconName: toggled ? "do-not-disturb-on-rounded" : "do-not-disturb-on-outline-rounded"
+                iconName: "do-not-disturb-on-rounded"
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true

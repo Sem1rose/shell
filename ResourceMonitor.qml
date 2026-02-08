@@ -1,5 +1,10 @@
 import Quickshell.Widgets
+
 import QtQuick
+
+import qs.services
+import qs.widgets
+import qs.widgets.progress
 
 Item {
     id: root

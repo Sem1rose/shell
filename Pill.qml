@@ -1,8 +1,12 @@
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+
 import QtQuick
-import QtQuick.Layouts
+
+import qs.services
+import qs.widgets
+import qs.widgets.progress
 
 PanelWindow {
     id: root
@@ -227,7 +231,7 @@ PanelWindow {
 
                 x: (left.size - width) / 2
                 y: (left.size - height) / 2
-                width: left.expanded || left.big ? 35 : 25
+                width: left.expanded || left.big ? 33 : 23
                 height: width
 
                 Behavior on width {
@@ -525,7 +529,7 @@ PanelWindow {
 
                 x: (right.size - width) / 2
                 y: (right.size - height) / 2
-                width: right.expanded || right.big ? 35 : 25
+                width: left.expanded || left.big ? 33 : 23
                 height: width
 
                 Behavior on width {

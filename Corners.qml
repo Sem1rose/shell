@@ -1,5 +1,9 @@
 import Quickshell
+
 import QtQuick
+
+import qs.services
+import qs.widgets
 
 PanelWindow {
     id: corners

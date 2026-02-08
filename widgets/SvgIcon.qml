@@ -1,9 +1,9 @@
-import Quickshell
-import Quickshell.Widgets
 import Quickshell.Io
+
 import QtQuick
 import QtQuick.Shapes
-import QtQuick.Layouts
+
+import qs.services
 
 Item {
     id: root
@@ -23,7 +23,7 @@ Item {
         smooth: true
         antialiasing: true
 
-        transform: Scale { xScale: width / root._scaleWidth; yScale: height / root._scaleHeight }
+        transform: Scale { xScale: root.width / root._scaleWidth; yScale: root.height / root._scaleHeight }
 
         ShapePath {
             id: shapePath
@@ -35,7 +35,7 @@ Item {
     }
 
     FileView {
-        path: Qt.resolvedUrl("icons/" + root.iconName + ".svg")
+        path: Qt.resolvedUrl("../data/icons/" + root.iconName + ".svg")
         watchChanges: true
 
         onLoaded: {

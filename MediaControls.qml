@@ -1,11 +1,13 @@
-import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
 import Quickshell.Services.Mpris
 
 import QtQuick
-import QtQuick.Shapes
 import QtQuick.Layouts
+
+import qs.services
+import qs.widgets
+import qs.widgets.progress
 
 WrapperItem {
     id: root
@@ -49,7 +51,7 @@ WrapperItem {
             console.log("downloading ", artworkUrl);
             artworkDownloader.running = true;
         } else {
-            artwork.source = "image-off.svg";
+            artwork.source = "../data/icons/image-off.svg";
         }
     }
 
@@ -63,7 +65,7 @@ WrapperItem {
                 artwork.source = "";
                 artwork.source = root.artworkPath;
             } else {
-                artwork.source = "image-off.svg";
+                artwork.source = "../data/icons/image-off.svg";
                 console.error("error downloading", root.artworkUrl, root.artworkPath);
             }
         }
@@ -87,7 +89,7 @@ WrapperItem {
                         root.downloadArtwork();
                 }
 
-                source: "image-off.svg"
+                source: "../data/icons/image-off.svg"
                 implicitHeight: 125
                 implicitWidth: 125
 

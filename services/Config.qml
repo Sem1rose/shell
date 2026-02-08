@@ -10,7 +10,7 @@ Singleton {
     readonly property alias colors: colors
 
     FileView {
-        path: Qt.resolvedUrl("colors.json")
+        path: Qt.resolvedUrl("../colors.json")
 
         watchChanges: true
         onFileChanged: reload()

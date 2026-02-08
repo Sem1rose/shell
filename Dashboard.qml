@@ -1,7 +1,10 @@
 import Quickshell
 import Quickshell.Widgets
+
 import QtQuick
 import QtQuick.Layouts
+
+import qs.services
 
 WrapperMouseArea {
     id: pillContainer
@@ -18,10 +21,30 @@ WrapperMouseArea {
     property bool hovered: false
     property bool expanded: false
 
-    property real topLeftRadius: pillItemHeight / 2 + margins
-    property real topRightRadius: pillItemHeight / 2 + margins
-    property real bottomLeftRadius: pillContainer.hovered && payload.hasPlayers ? 50 : pillItemHeight / 2 + margins
-    property real bottomRightRadius: pillContainer.hovered && payload.hasPlayers ? 50 : pillItemHeight / 2 + margins
+    property real topLeftRadius: {
+        if (quickGlance.selectedIndex === 0)
+            return pillItemHeight / 2 + margins;
+        else
+            return height / 2;
+    }
+    property real topRightRadius: {
+        if (quickGlance.selectedIndex === 0)
+            return pillItemHeight / 2 + margins;
+        else
+            return height / 2;
+    }
+    property real bottomLeftRadius: {
+        if (quickGlance.selectedIndex === 0)
+            return pillContainer.hovered ? 50 : pillItemHeight / 2 + margins;
+        else
+            return height / 2;
+    }
+    property real bottomRightRadius: {
+        if (quickGlance.selectedIndex === 0)
+            return pillContainer.hovered ? 50 : pillItemHeight / 2 + margins;
+        else
+            return height / 2;
+    }
 
     hoverEnabled: true
     onClicked: mouse => {
@@ -54,8 +77,10 @@ WrapperMouseArea {
 
     Behavior on _margins {
         NumberAnimation {
-           	duration: 200
-           	easing.type: Easing.InOutQuad
+           	duration: 300
+
+           	easing.type: Easing.OutBack
+            easing.overshoot: 1.8
         }
     }
     Behavior on _pillItemHeight {
@@ -67,19 +92,26 @@ WrapperMouseArea {
     Behavior on _pillItemWidth {
         NumberAnimation {
            	duration: 300
-           	easing.type: Easing.OutQuad
+
+           	easing.type: Easing.OutBack
+            easing.overshoot: 1.5
         }
     }
 
-    function show() {}
+    function show() {
+        quickGlance.hold = false;
+    }
     function hide() {
         hovered = false;
         expanded = false;
+
+        quickGlance.hold = true;
     }
     function expand() {
         hovered = true;
         expanded = true;
 
+        quickGlance.hold = true;
         forceActiveFocus();
     }
     function toggleExpanded(_peek: bool) {
@@ -94,12 +126,16 @@ WrapperMouseArea {
     function peek() {
         hovered = true
         expanded = false
+
+        quickGlance.hold = true;
     }
     function unexpand() {
         hovered = false
         expanded = false
 
         focus = false
+
+        quickGlance.hold = false;
     }
 
     ColumnLayout {
@@ -248,13 +284,15 @@ WrapperMouseArea {
                         property: "implicitHeight"
 
                        	duration: 300
-                       	easing.type: Easing.OutQuint
+                        easing.type: Easing.OutBack
+                        easing.overshoot: 1.4
                     }
                     // NumberAnimation {
                     //     property: "implicitWidth"
 
-                    //    	duration: 300
-                    //    	easing.type: Easing.OutQuint
+                    //     duration: 300
+                    //     easing.type: Easing.OutBack
+                    //     easing.overshoot: 1.5
                     // }
                 },
             ]
@@ -373,13 +411,13 @@ WrapperMouseArea {
                     from: "*"
                     to: "visible"
 
-                    SpringAnimation {
-                        property: "implicitHeight"
+                    // SpringAnimation {
+                    //     property: "implicitHeight"
 
-                        spring: 12
-                        damping: 0.8
-                        mass: 2
-                    }
+                    //     spring: 12
+                    //     damping: 0.8
+                    //     mass: 2
+                    // }
                     SpringAnimation {
                         property: "implicitWidth"
 
@@ -387,6 +425,20 @@ WrapperMouseArea {
                         damping: 0.55
                         mass: 2
                     }
+                    NumberAnimation {
+                        property: "implicitHeight"
+
+                       	duration: 300
+                       	easing.type: Easing.OutBack
+                        easing.overshoot: 0.75
+                    }
+                    // NumberAnimation {
+                    //     property: "implicitWidth"
+
+                    //    	duration: 400
+                    //    	easing.type: Easing.OutBack
+                    //     easing.overshoot: 1.6
+                    // }
                 },
             ]
 
@@ -419,6 +471,8 @@ WrapperMouseArea {
 
             MediaPlayer {
                 id: payload
+
+                hasPlayers: true
 
                 radius: 50 - pillContainer.margins
 

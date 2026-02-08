@@ -1,7 +1,11 @@
 import Quickshell
 import Quickshell.Widgets
+
 import QtQuick
 import QtQuick.Layouts
+
+import qs.services
+import qs.widgets
 
 Stack {
     id: root
@@ -133,6 +137,18 @@ Stack {
                         anchors.centerIn: parent
                     }
                 }
+            }
+        },
+        MusicTicker {
+            selected: visible
+
+            onShow: {
+                if (!root.hold)
+                    root.selectedIndex = 1
+            }
+            onHide: {
+                if (!root.hold)
+                    root.selectedIndex = 0
             }
         },
         Rectangle {

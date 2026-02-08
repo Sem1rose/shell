@@ -1,9 +1,10 @@
-import Quickshell
-import Quickshell.Widgets
 import Quickshell.Services.Mpris
+
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+
+import qs.services
+import qs.widgets
 
 Rectangle {
     id: root

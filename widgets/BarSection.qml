@@ -1,5 +1,8 @@
 import QtQuick
 
+import qs.services
+import qs.widgets
+
 Rectangle {
     id: root
 

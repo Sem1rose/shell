@@ -1,5 +1,7 @@
 import QtQuick
 
+import qs.services
+
 Item {
     id: root
     implicitWidth: Math.max(1, size)
