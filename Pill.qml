@@ -114,13 +114,13 @@ PanelWindow {
             property bool big: stackLayout.selectedIndex > 0 || dashboard.hovered
             property real margins: 3
             property real size: expanded ? 60 : big ? 50 : 20 + 10 * 2
-
             property bool unhide: false
-            opacity: mainContainer.hidden && !unhide ? 0 : 1
-            visible: opacity > 0
+
             clip: true
-            color: Config.colors.background
+            visible: opacity > 0
             radius: implicitHeight / 2
+            color: Config.colors.background
+            opacity: mainContainer.hidden && !unhide ? 0 : 1
 
             implicitWidth: size
             implicitHeight: size + leftVolumeScale.height + (expanded ? margins + 8 : 0)
@@ -141,6 +141,22 @@ PanelWindow {
                 }
             }
 
+            onExpandedChanged: {
+                if (expanded)
+                    leftHideTimer.stop();
+                else
+                    leftHideTimer.restart();
+            }
+            Timer {
+                id: leftHideTimer
+
+                interval: 1500
+
+                onTriggered: {
+                    left.unhide = false
+                }
+            }
+
             MouseArea {
                 id: leftHoverArea
 
@@ -151,18 +167,21 @@ PanelWindow {
             WavyCircularScale {
                 id: leftCircularScale
 
+                visible: opacity > 0
                 size: parent.implicitWidth
                 opacity: left.expanded ? 0 : 1
-                visible: opacity > 0
 
-                progress: Volume.inputVolume
-                acceptsInput: false
-                wavy: false
-                thickness: left.big ? 5 : 4.5
                 handleLength: 0
-                handleThickness: thickness + 1
                 handleMargin: 2
                 emptySpace: 0.2
+                wavesAmplitude: 0
+                wavesFrequency: 10
+                wavesPhaseSpeed: 2
+                acceptsInput: false
+                wavy: wavesAmplitude > 0
+                thickness: left.big ? 5 : 4
+                progress: Volume.inputVolume
+                handleThickness: thickness + 1
                 troughColor: Config.colors.secondary_container
 
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -174,20 +193,57 @@ PanelWindow {
                         easing.type: Easing.OutQuad
                     }
                 }
+                Behavior on wavesAmplitude {
+                    NumberAnimation {
+                        duration: 300
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                onProgressChanged: {
+                    wavesAmplitude = 1
+                    leftCircularScaleTimer.restart();
+
+                    left.unhide = true
+                    leftHideTimer.restart();
+                }
+
+                Timer {
+                    id: leftCircularScaleTimer
+
+                    interval: 1500
+
+                    onTriggered: {
+                        leftCircularScale.wavesAmplitude = 0
+                    }
+                }
             }
 
-            Rectangle {
-                implicitWidth: left.expanded ? 40 : left.big ? 30 : 20
-                implicitHeight: implicitWidth
+            SvgIcon {
+                iconName: Volume.inputMuted ? "mic-off-rounded" : Volume.inputVolume < 0.3 ? "mic-outline-rounded" : "mic-rounded"
+                fillColor: Volume.inputMuted ? Config.colors.secondary : Config.colors.primary
+                strokeWidth: 0
+                opacity: left.big || left.expanded || leftCircularScale.wavesAmplitude > 0 ? 1 : 0.5
 
-                radius: implicitHeight / 2
-                color: Volume.inputMuted ? Config.colors.surface_container_highest : Config.colors.primary
+                x: (left.size - width) / 2
+                y: (left.size - height) / 2
+                width: left.expanded || left.big ? 35 : 25
+                height: width
 
-                anchors.centerIn: leftCircularScale
-
-                Behavior on implicitWidth {
+                Behavior on width {
                     NumberAnimation {
                         duration: 400
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 200
+                    }
+                }
+                Behavior on fillColor {
+                    ColorAnimation {
+                        duration: 300
                         easing.type: Easing.OutCubic
                     }
                 }
@@ -356,13 +412,13 @@ PanelWindow {
             property bool big: stackLayout.selectedIndex > 0 || dashboard.hovered
             property real margins: 3
             property real size: expanded ? 60 : big ? 50 : 20 + 10 * 2
-
             property bool unhide: false
-            opacity: mainContainer.hidden && !unhide ? 0 : 1
-            visible: opacity > 0
+
             clip: true
-            color: Config.colors.background
+            visible: opacity > 0
             radius: implicitHeight / 2
+            color: Config.colors.background
+            opacity: mainContainer.hidden && !unhide ? 0 : 1
 
             implicitWidth: size
             implicitHeight: size + rightVolumeScale.height + (expanded ? margins + 8 : 0)
@@ -383,6 +439,22 @@ PanelWindow {
                 }
             }
 
+            onExpandedChanged: {
+                if (expanded)
+                    rightHideTimer.stop();
+                else
+                    rightHideTimer.restart();
+            }
+            Timer {
+                id: rightHideTimer
+
+                interval: 1500
+
+                onTriggered: {
+                    right.unhide = false
+                }
+            }
+
             MouseArea {
                 id: rightHoverArea
 
@@ -393,18 +465,21 @@ PanelWindow {
             WavyCircularScale {
                 id: rightCircularScale
 
+                visible: opacity > 0
                 size: parent.implicitWidth
                 opacity: right.expanded ? 0 : 1
-                visible: opacity > 0
 
-                progress: Volume.outputVolume
-                acceptsInput: false
-                wavy: false
-                thickness: right.big ? 5 : 4.5
                 handleLength: 0
-                handleThickness: thickness + 1
                 handleMargin: 2
                 emptySpace: 0.2
+                wavesAmplitude: 0
+                wavesFrequency: 10
+                wavesPhaseSpeed: 2
+                acceptsInput: false
+                wavy: wavesAmplitude > 0
+                thickness: right.big ? 5 : 4
+                progress: Volume.outputVolume
+                handleThickness: thickness + 1
                 troughColor: Config.colors.secondary_container
 
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -416,20 +491,57 @@ PanelWindow {
                         easing.type: Easing.OutQuad
                     }
                 }
+                Behavior on wavesAmplitude {
+                    NumberAnimation {
+                        duration: 300
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                onProgressChanged: {
+                    wavesAmplitude = 1
+                    rightCircularScaleTimer.restart();
+
+                    right.unhide = true
+                    rightHideTimer.restart();
+                }
+
+                Timer {
+                    id: rightCircularScaleTimer
+
+                    interval: 1600
+
+                    onTriggered: {
+                        rightCircularScale.wavesAmplitude = 0
+                    }
+                }
             }
 
-            Rectangle {
-                implicitWidth: right.expanded ? 40 : right.big ? 30 : 20
-                implicitHeight: implicitWidth
+            SvgIcon {
+                iconName: Volume.outputMuted ? "volume-mute-outline-rounded" : Volume.outputVolume < 0.1 ? "volume-off-outline-rounded" : Volume.outputVolume < 0.5 ? "volume-down-outline-rounded" : "volume-up-outline-rounded"
+                fillColor: Volume.outputMuted ? Config.colors.secondary : Config.colors.primary
+                strokeWidth: 0
+                opacity: right.big || right.expanded || rightCircularScale.wavesAmplitude > 0 ? 1 : 0.5
 
-                radius: implicitHeight / 2
-                color: Volume.inputMuted ? Config.colors.surface_container_highest : Config.colors.primary
+                x: (right.size - width) / 2
+                y: (right.size - height) / 2
+                width: right.expanded || right.big ? 35 : 25
+                height: width
 
-                anchors.centerIn: rightCircularScale
-
-                Behavior on implicitWidth {
+                Behavior on width {
                     NumberAnimation {
                         duration: 400
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 200
+                    }
+                }
+                Behavior on fillColor {
+                    ColorAnimation {
+                        duration: 300
                         easing.type: Easing.OutCubic
                     }
                 }

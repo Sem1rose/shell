@@ -31,17 +31,22 @@ Item {
                 handleThickness: 0.001
                 handleMargin: -2
                 wavy: false
-                // wavesAmplitude: 1
-                // wavesFrequency: 8
+                highlightColor: progress >= 0.95 ? "red" : Config.colors.primary
 
-                Text {
+                Behavior on highlightColor {
+                    ColorAnimation {
+                       	duration: 200
+                    }
+                }
+
+                SvgIcon {
+                    iconName: "cpu"
+                    strokeWidth: 0
+                    fillColor: Config.colors.on_primary_container
+
                     anchors.centerIn: parent
-
-                    text: "&#xef8e;"
-                    textFormat: Text.MarkdownText
-                    font.family: "tabler-icons"
-                    font.pixelSize: parent.width / 2
-                    color: Config.colors.on_primary_container
+                    width: parent.width - 15
+                    height: width
                 }
             }
 
@@ -69,17 +74,22 @@ Item {
                 handleThickness: 0.001
                 handleMargin: -2
                 wavy: false
-                // wavesAmplitude: 1
-                // wavesFrequency: 8
+                highlightColor: progress >= 0.95 ? "red" : Config.colors.primary
 
-                Text {
+                Behavior on highlightColor {
+                    ColorAnimation {
+                       	duration: 200
+                    }
+                }
+
+                SvgIcon {
+                    iconName: "memory-alt-outline-rounded"
+                    strokeWidth: 0
+                    fillColor: Config.colors.on_primary_container
+
                     anchors.centerIn: parent
-
-                    text: "&#xf384;"
-                    textFormat: Text.MarkdownText
-                    font.family: "tabler-icons"
-                    font.pixelSize: parent.width / 2
-                    color: Config.colors.on_primary_container
+                    width: parent.width - 20
+                    height: width
                 }
             }
 
@@ -107,17 +117,22 @@ Item {
                 handleThickness: 0.001
                 handleMargin: -2
                 wavy: false
-                // wavesAmplitude: 1
-                // wavesFrequency: 8
+                highlightColor: progress >= 0.95 ? "red" : Config.colors.primary
 
-                Text {
+                Behavior on highlightColor {
+                    ColorAnimation {
+                       	duration: 200
+                    }
+                }
+
+                SvgIcon {
+                    iconName: "hard-disk-rounded"
+                    strokeWidth: 0
+                    fillColor: Config.colors.on_primary_container
+
                     anchors.centerIn: parent
-
-                    text: "&#xeb62;"
-                    textFormat: Text.MarkdownText
-                    font.family: "tabler-icons"
-                    font.pixelSize: parent.width / 2
-                    color: Config.colors.on_primary_container
+                    width: parent.width - 20
+                    height: width
                 }
             }
         }

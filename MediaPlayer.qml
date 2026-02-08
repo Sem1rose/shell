@@ -33,8 +33,9 @@ Rectangle {
                 property string selectedPlayer: ""
                 property double selectedIndex: 0
                 property int numChildren: children.length - 1
+                property double _selectedIndex: selectedIndex
 
-                x: -selectedIndex * root.implicitWidth
+                x: -_selectedIndex * root.implicitWidth
 
                 onNumChildrenChanged: {
                     // var c = 0;
@@ -107,7 +108,7 @@ Rectangle {
                     }
                 }
 
-                Behavior on selectedIndex {
+                Behavior on _selectedIndex {
                     id: animation
 
                     SpringAnimation {
@@ -143,7 +144,7 @@ Rectangle {
 
                 property real tabSize: 20
 
-                x: -stack.selectedIndex * (tabSize + spacing) + (root.implicitWidth - tabSize) / 2
+                x: -stack._selectedIndex * (tabSize + spacing) + (root.implicitWidth - tabSize) / 2
 
                 Repeater {
                     model: Mpris.players
@@ -157,7 +158,7 @@ Rectangle {
                         implicitHeight: tabBar.tabSize
                         implicitWidth: tabBar.tabSize
 
-                        color: stack.selectedIndex == index ? Config.colors.primary_container : Config.colors.secondary
+                        color: stack.selectedIndex == index ? Config.colors.primary_container : Config.colors.surface_container_lowest
                         radius: 5
 
                         Behavior on color {
@@ -175,21 +176,21 @@ Rectangle {
                             cursorShape: Qt.PointingHandCursor
                         }
 
-                        Text {
-                            anchors.centerIn: parent
+                        SvgIcon {
+                            iconName: rect.modelData.identity.toLowerCase().includes("spotify") ? "spotify" : rect.modelData.identity.toLowerCase().includes("firefox") ? "firefox" : "play-arrow-rounded"
+                            fillColor: stack.selectedIndex == rect.index ? Config.colors.on_primary_container : Config.colors.surface_container_highest
+                            strokeWidth: 0
 
-                            text: "&#xef8e;"
-                            textFormat: Text.MarkdownText
-                            font.family: "tabler-icons"
-                            font.pixelSize: parent.width
-                            color: stack.selectedIndex == rect.index ? Config.colors.on_primary_container : Config.colors.on_secondary
-
-                            Behavior on color {
+                            Behavior on fillColor {
                                 ColorAnimation {
-                                    duration: 300
+                                    duration: 200
                                     easing.type: Easing.OutCubic
                                 }
                             }
+
+                            width: parent.width / 1.1
+                            height: parent.width / 1.1
+                            anchors.centerIn: parent
                         }
                     }
                 }

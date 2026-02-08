@@ -24,7 +24,7 @@ Item {
 
             QsTile {
                 text: "Do not disturb"
-                icon: toggled ? "A" : "B"
+                iconName: toggled ? "do-not-disturb-on-rounded" : "do-not-disturb-on-outline-rounded"
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -34,7 +34,7 @@ Item {
                 id: caffeineTile
 
                 text: "Caffeine"
-                icon: toggled ? "A" : "B"
+                iconName: "coffee-rounded"
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true

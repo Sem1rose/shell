@@ -10,7 +10,7 @@ Rectangle {
     property bool enabled: true
     property bool toggled: false
     property string text
-    property string icon
+    property alias iconName: icon.iconName
 
     signal toggle(bool state)
 
@@ -75,16 +75,17 @@ Rectangle {
                     }
                 }
 
-                Text {
+                SvgIcon {
+                    id: icon
+
+                    fillColor: root.toggled ? Config.colors.on_primary : (tileMouseArea.containsMouse ? Config.colors.on_secondary_container : Config.colors.secondary)
+                    strokeWidth: 0
+
                     anchors.centerIn: parent
-                    text: root.icon
+                    height: parent.height / 1.75
+                    width: height
 
-                    font.family: "Lexend"
-                    font.pixelSize: 15
-                    font.weight: 600
-                    color: root.toggled ? Config.colors.on_primary : (tileMouseArea.containsMouse ? Config.colors.on_secondary_container : Config.colors.secondary)
-
-                    Behavior on color {
+                    Behavior on fillColor {
                         ColorAnimation {
                             duration: 200
                             easing.type: Easing.OutCubic

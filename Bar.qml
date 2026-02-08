@@ -140,16 +140,18 @@ PanelWindow {
                                 color: Network.connected ? Config.colors.on_primary : Config.colors.surface_container_highest
                                 radius: height / 2
 
-                                Text {
+                                SvgIcon {
                                     id: downloadIcon
-                                    anchors.centerIn: parent
 
-                                    Connections {
-                                        target: Network
-                                        function onDownloadChanged() {
-                                            downloadIcon.rotation += Network.download ? 180 : -180;
-                                        }
-                                    }
+                                    anchors.centerIn: parent
+                                    width: parent.width / 1.8
+                                    height: parent.height / 1.8
+
+                                    iconName: "arrow-cool-down-rounded"
+                                    fillColor: Config.colors.secondary
+                                    strokeColor: Config.colors.secondary
+                                    strokeWidth: 1
+
                                     Behavior on rotation {
                                         SpringAnimation {
                                             spring: 8
@@ -158,11 +160,13 @@ PanelWindow {
                                         }
                                     }
 
-                                    text: "&#x10068;"
-                                    textFormat: Text.MarkdownText
-                                    font.family: "tabler-icons"
-                                    font.pixelSize: parent.width / 1.5
-                                    color: Config.colors.secondary
+                                    Connections {
+                                        target: Network
+
+                                        function onDownloadChanged() {
+                                            downloadIcon.rotation += Network.download ? 180 : -180;
+                                        }
+                                    }
                                 }
                             }
 

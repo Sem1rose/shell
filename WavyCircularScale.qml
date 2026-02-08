@@ -19,9 +19,10 @@ Item {
     property bool wavy: true
     property real wavesAmplitude: 3
     property int wavesFrequency: 10
-    property real wavesPhase: wavy ? Time.monotonic / 20.0 : 0
+    property real wavesPhaseSpeed: 1
+    property real wavesPhase: wavy ? Time.monotonic * wavesPhaseSpeed / 20.0 : 0
 
-    property color handleColor: Config.colors.on_primary_container
+    property color handleColor: Config.colors.tertiary
     property color highlightColor: Config.colors.primary
     property color troughColor: Config.colors.surface_container_low
 
