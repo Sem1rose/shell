@@ -32,11 +32,6 @@ Item {
     }
 
     Behavior on _index {
-        // SpringAnimation {
-        //     spring: 10
-        //     damping: 0.5
-        //     mass: 2
-        // }
         NumberAnimation {
            	duration: 400
            	easing.type: Easing.OutCubic
@@ -49,14 +44,6 @@ Item {
             damping: 0.4
             mass: 1
         }
-        // NumberAnimation {
-        //     id: x
-        //     onFinished: {
-        //         console.log("ass")
-        //     }
-        //    	duration: 250
-        //    	easing.type: Easing.OutQuint
-        // }
     }
     Behavior on implicitWidth {
         enabled: root.enableAnimations

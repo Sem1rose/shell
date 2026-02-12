@@ -14,6 +14,8 @@ WrapperMouseArea {
     required property SystemTrayItem modelData
     property real iconSize
 
+    signal activated();
+
     implicitHeight: iconSize
     implicitWidth: iconSize
 
@@ -37,14 +39,27 @@ WrapperMouseArea {
 
             onClicked: mouse => {
                 if (!root.modelData.onlyMenu){
-                    if (mouse.button === Qt.LeftButton)
+                    if (mouse.button === Qt.LeftButton) {
                         root.modelData.activate();
-                    else if (mouse.button === Qt.MiddleButton && root.modelData.secondaryActivate)
+                        root.activated();
+                    }
+                    else if (mouse.button === Qt.MiddleButton && root.modelData.secondaryActivate) {
                         root.modelData.secondaryActivate();
+                        root.activated();
+                    }
                     else if (root.modelData.hasMenu)
-                        root.modelData.display(root.parentWindow, 0, 0);
+                        Windows.tryGetPopupsWindow(root.parentWindow.screen).openTrayItemContextPopupAt(root, root.modelData.id, root.modelData.menu)
                 } else if (root.modelData.hasMenu)
-                    root.modelData.display(root.parentWindow, 0, 0);
+                    Windows.tryGetPopupsWindow(root.parentWindow.screen).openTrayItemContextPopupAt(root, root.modelData.id, root.modelData.menu)
+            }
+            onWheel: wheel => {
+                if (wheel.angleDelta.y > wheel.angleDelta.x){
+
+                } else {
+
+                }
+                console.log(wheel.angleDelta.y / 4000)
+                wheel.accepted = true;
             }
         }
     }

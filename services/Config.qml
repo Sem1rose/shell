@@ -8,7 +8,7 @@ Singleton {
     id: root
 
     readonly property alias colors: colors
-    property list<string> pinnedTrayItems: ["spotify"]
+    property list<string> pinnedTrayItems
 
     function trayPinItem(item: string) {
         if (!pinnedTrayItems.includes(item))
@@ -20,17 +20,17 @@ Singleton {
             pinnedTrayItems.splice(index, 1);
     }
 
-    Timer {
-        interval: 1000
-        running: true
-        repeat: true
-        onTriggered: {
-            if (root.pinnedTrayItems.length > 0)
-                root.pinnedTrayItems = []
-            else
-                root.pinnedTrayItems.push("spotify")
-        }
-    }
+    // Timer {
+    //     interval: 1000
+    //     running: true
+    //     repeat: true
+    //     onTriggered: {
+    //         if (root.pinnedTrayItems.length > 0)
+    //             root.pinnedTrayItems = []
+    //         else
+    //             root.pinnedTrayItems.push("spotify")
+    //     }
+    // }
 
     FileView {
         path: Qt.resolvedUrl("../colors.json")

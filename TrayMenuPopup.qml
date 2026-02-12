@@ -72,19 +72,14 @@ PopupWindow {
     ParallelAnimation {
         id: showAnimation
 
-        ScriptAction {
-            script: {
-                background._heightFactor = 1;
-            }
+        NumberAnimation {
+           	target: background
+           	property: "_heightFactor"
+            to: 1
+           	duration: 500
+            easing.type: Easing.OutElastic
+            easing.period: 0.7
         }
-        // NumberAnimation {
-        //    	target: background
-        //    	property: "_heightFactor"
-        //     to: 1
-        //    	duration: 500
-        //     easing.type: Easing.OutElastic
-        //     easing.period: 0.7
-        // }
         NumberAnimation {
            	target: background
            	property: "_widthFactor"
@@ -102,18 +97,13 @@ PopupWindow {
     ParallelAnimation {
         id: hideAnimation
 
-        ScriptAction {
-            script: {
-                background._heightFactor = 0;
-            }
+        NumberAnimation {
+           	target: background
+           	property: "_heightFactor"
+            to: 0
+           	duration: 300
+           	easing.type: Easing.OutQuint
         }
-        // NumberAnimation {
-        //    	target: background
-        //    	property: "_heightFactor"
-        //     to: 0
-        //    	duration: 300
-        //    	easing.type: Easing.OutQuint
-        // }
         NumberAnimation {
            	target: background
            	property: "_widthFactor"
@@ -168,7 +158,6 @@ PopupWindow {
                         orientation: "top-right"
                     }
                 }
-                // Item {
                 Rectangle {
                     id: background
 
@@ -176,51 +165,12 @@ PopupWindow {
                     property real _widthFactor: 0
 
                     clip: true
-                    Layout.alignment: Qt.AlignRight
-
-                    implicitHeight: _heightFactor * (mainContainer.implicitHeight + root.trayPadding * 2 + root.containerPadding)
-                    implicitWidth: _widthFactor * (mainContainer.implicitWidth + (root.containerPadding + root.trayPadding) * 2)
-
-                    // on_HeightFactorChanged: {
-                    //     console.error(_heightFactor, implicitHeight)
-                    //     implicitHeight = _heightFactor * (mainContainer.implicitHeight + root.trayPadding * 2 + root.containerPadding);
-                    //     console.warn(implicitHeight)
-                    // }
-                    // on_WidthFactorChanged: {
-                    //     implicitWidth = _widthFactor * (mainContainer.implicitWidth + (root.containerPadding + root.trayPadding) * 2);
-                    // }
-
-                    Behavior on _heightFactor {
-                        NumberAnimation {
-                           	duration: 200
-                           	easing.type: Easing.OutQuad
-                        }
-                    }
-                    // Behavior on implicitHeight {
-                    //     NumberAnimation {
-                    //        	duration: 200
-                    //        	easing.type: Easing.OutQuad
-                    //     }
-                    // }
-                    // Behavior on implicitWidth {
-                    //     NumberAnimation {
-                    //        	duration: 200
-                    //        	easing.type: Easing.OutQuad
-                    //     }
-                    // }
-
-                    // anchors.bottom: parent.bottom
-                    // anchors.horizontalCenter: parent.horizontalCenter
-                    // anchors.right: parent.right
-                    // anchors.top: parent.top
-
-                    color: Config.colors.background
-                    // implicitWidth: mainContainer.implicitWidth + (root.containerPadding + root.trayPadding) * 2
-                    // implicitWidth: Math.max(background.width, root._radius)
-                    // implicitHeight: Math.max(background.height, root._radius)
-
                     bottomLeftRadius: root._radius
-                    // bottomRightRadius: root._radius
+                    color: Config.colors.background
+                    implicitWidth: _widthFactor * (mainContainer.implicitWidth + (root.containerPadding + root.trayPadding) * 2)
+                    implicitHeight: _heightFactor * (mainContainer.implicitHeight + root.trayPadding * 2 + root.containerPadding)
+
+                    Layout.alignment: Qt.AlignRight
 
                     Rectangle {
                         anchors.bottom: parent.bottom
@@ -287,6 +237,10 @@ PopupWindow {
                                     TrayItem {
                                         parentWindow: root
                                         iconSize: root.iconSize
+
+                                        onActivated: {
+                                            Windows.tryGetPopupsWindow(root.screen).closePopups()
+                                        }
                                     }
                                 }
 
@@ -305,17 +259,14 @@ PopupWindow {
                                 //     implicitWidth: root.iconSize
                                 //     color: "blue"
                                 // }
-                                // Rectangle {
-                                //     implicitHeight: root.iconSize
-                                //     implicitWidth: root.iconSize
-                                //     color: "orange"
-                                // }
+                                Rectangle {
+                                    implicitHeight: root.iconSize
+                                    implicitWidth: root.iconSize
+                                    color: "orange"
+                                }
                             }
                         }
-
-
                     }
-                    // }
                 }
             }
             Item {
