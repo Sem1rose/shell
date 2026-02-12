@@ -9,12 +9,14 @@ import qs.widgets
 Item {
     id: root
 
+    property real bottomLeftRadius: dndTile._radius
+    property real bottomRightRadius: caffeineTile._radius
     property real rowHeight: 70
     property real margins: 10
 
     anchors.bottom: parent.bottom
     implicitWidth: parent.width
-    implicitHeight: (rowHeight + root.margins) * children[0].children.length - root.margins
+    implicitHeight: (rowHeight + margins) * children[0].children.length - margins
 
     ColumnLayout {
         anchors.fill: parent
@@ -24,6 +26,8 @@ Item {
             spacing: root.margins
 
             QsTile {
+                id: dndTile
+
                 text: "Do not disturb"
                 iconName: "do-not-disturb-on-rounded"
 

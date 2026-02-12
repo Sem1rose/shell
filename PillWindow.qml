@@ -7,6 +7,7 @@ import QtQuick
 import qs.services
 import qs.widgets
 import qs.widgets.progress
+import qs.helpers
 
 PanelWindow {
     id: root
@@ -37,10 +38,12 @@ PanelWindow {
         target: "pill"
 
         function dashboard(): void {
+            Windows.tryGetPopupsWindow(root.screen)?.closePopups()
             stackLayout.selectedIndex = 0;
             dashboard.toggleExpanded(false);
         }
         function powerMenu(): void {
+            Windows.tryGetPopupsWindow(root.screen)?.closePopups()
             stackLayout.selectedIndex = 1;
         }
         function incVolume(): void {
@@ -225,9 +228,8 @@ PanelWindow {
 
             SvgIcon {
                 iconName: Volume.inputMuted ? "mic-off-rounded" : Volume.inputVolume < 0.3 ? "mic-outline-rounded" : "mic-rounded"
-                fillColor: Volume.inputMuted ? Config.colors.secondary : Config.colors.primary
+                fillColor: Color.changeOpacity(Volume.inputMuted ? Config.colors.secondary : Config.colors.primary, left.big || left.expanded || leftCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
                 strokeWidth: 0
-                opacity: left.big || left.expanded || leftCircularScale.wavesAmplitude > 0 ? 1 : 0.5
 
                 x: (left.size - width) / 2
                 y: (left.size - height) / 2
@@ -238,11 +240,6 @@ PanelWindow {
                     NumberAnimation {
                         duration: 400
                         easing.type: Easing.OutCubic
-                    }
-                }
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: 200
                     }
                 }
                 Behavior on fillColor {
@@ -396,6 +393,8 @@ PanelWindow {
                     children: [
                         Dashboard {
                             id: dashboard
+
+                            parentWindow: root
                         },
                         Powermenu {
                             id: powermenu
@@ -523,24 +522,18 @@ PanelWindow {
 
             SvgIcon {
                 iconName: Volume.outputMuted ? "volume-mute-outline-rounded" : Volume.outputVolume < 0.1 ? "volume-off-outline-rounded" : Volume.outputVolume < 0.5 ? "volume-down-outline-rounded" : "volume-up-outline-rounded"
-                fillColor: Volume.outputMuted ? Config.colors.secondary : Config.colors.primary
+                fillColor: Color.changeOpacity(Volume.inputMuted ? Config.colors.secondary : Config.colors.primary, right.big || right.expanded || rightCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
                 strokeWidth: 0
-                opacity: right.big || right.expanded || rightCircularScale.wavesAmplitude > 0 ? 1 : 0.5
 
                 x: (right.size - width) / 2
                 y: (right.size - height) / 2
-                width: left.expanded || left.big ? 33 : 23
+                width: right.expanded || right.big ? 33 : 23
                 height: width
 
                 Behavior on width {
                     NumberAnimation {
                         duration: 400
                         easing.type: Easing.OutCubic
-                    }
-                }
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: 200
                     }
                 }
                 Behavior on fillColor {

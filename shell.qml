@@ -1,18 +1,29 @@
+//@ pragma UseQApplication
+
 import Quickshell
+
 import QtQuick
+
+import qs.services
 
 ShellRoot {
     Variants {
         model: Quickshell.screens
 
         Loader {
-            id: barLoader
+            id: barWindowLoader
+
+            required property ShellScreen modelData
             active: true
 
-            required property var modelData
+            sourceComponent: BarWindow {
+                id: barWindow
 
-            sourceComponent: Bar {
-                screen: barLoader.modelData
+                screen: barWindowLoader.modelData
+
+                Component.onCompleted: {
+                    Windows.registerBarWindow(screen, barWindow)
+                }
             }
         }
     }
@@ -20,13 +31,19 @@ ShellRoot {
         model: Quickshell.screens
 
         Loader {
-            id: pillLoader
+            id: pillWindowLoader
+
+            required property ShellScreen modelData
             active: true
 
-            required property var modelData
+            sourceComponent: PillWindow {
+                id: pillWindow
 
-            sourceComponent: Pill {
-                screen: pillLoader.modelData
+                screen: pillWindowLoader.modelData
+
+                Component.onCompleted: {
+                    Windows.registerPillWindow(screen, pillWindow)
+                }
             }
         }
     }
@@ -39,8 +56,28 @@ ShellRoot {
 
             required property var modelData
 
-            sourceComponent: Corners {
+            sourceComponent: CornersWindow {
                 screen: cornersLoader.modelData
+            }
+        }
+    }
+    Variants {
+        model: Quickshell.screens
+
+        Loader {
+            id: popupsWindowLoader
+            active: true
+
+            required property var modelData
+
+            sourceComponent: PopupsWindow {
+                id: popupsWindow
+
+                screen: popupsWindowLoader.modelData
+
+                Component.onCompleted: {
+                    Windows.registerPopupsWindow(modelData, popupsWindow)
+                }
             }
         }
     }

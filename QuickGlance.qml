@@ -151,16 +151,5 @@ Stack {
                     root.selectedIndex = 0
             }
         },
-        Rectangle {
-            implicitHeight: 200
-            implicitWidth: 310
-
-            color: "green"
-            opacity: 0.8
-        },
-        Rectangle {
-            implicitHeight: 105
-            implicitWidth: 310
-        }
     ]
 }

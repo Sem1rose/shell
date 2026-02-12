@@ -7,43 +7,72 @@ import QtQuick.Layouts
 import qs.services
 
 WrapperMouseArea {
-    id: pillContainer
+    id: root
 
+    property var parentWindow
     readonly property real pillExpandedWidth: 400
-    readonly property real pillItemHeight: pillContainer.hovered ? 26 : 20
-    readonly property real pillItemWidth: pillContainer.hovered ? 70 : 60
-    readonly property real margins: pillContainer.hovered ? 15 : 10
+    readonly property real pillExpandedRadius: 50
+    readonly property real margins: root.hovered ? 15 : 10
+    readonly property real pillItemWidth: root.hovered ? 70 : 60
+    readonly property real pillItemHeight: root.hovered ? 26 : 20
 
-    property real _pillItemHeight: pillItemHeight
-    property real _pillItemWidth: pillItemWidth
     property real _margins: margins
+    property real _pillItemWidth: pillItemWidth
+    property real _pillItemHeight: pillItemHeight
 
     property bool hovered: false
     property bool expanded: false
 
     property real topLeftRadius: {
         if (quickGlance.selectedIndex === 0)
-            return pillItemHeight / 2 + margins;
+            return root.pillItemHeight / 2 + root.margins;
         else
-            return height / 2;
+            return root.height / 2;
     }
     property real topRightRadius: {
         if (quickGlance.selectedIndex === 0)
-            return pillItemHeight / 2 + margins;
+            return root.pillItemHeight / 2 + root.margins;
         else
-            return height / 2;
+            return root.height / 2;
     }
     property real bottomLeftRadius: {
-        if (quickGlance.selectedIndex === 0)
-            return pillContainer.hovered ? 50 : pillItemHeight / 2 + margins;
+        if (payload.hasPlayers && (root.expanded || root.hovered))
+            return payload.bottomLeftRadius + root.margins
+        else if (!payload.hasPlayers && root.expanded)
+            return quickSettings.bottomLeftRadius + root.margins
         else
-            return height / 2;
+            return root.height + root.margins;
     }
     property real bottomRightRadius: {
-        if (quickGlance.selectedIndex === 0)
-            return pillContainer.hovered ? 50 : pillItemHeight / 2 + margins;
+        if (payload.hasPlayers && (root.expanded || root.hovered))
+            return payload.bottomRightRadius + root.margins
+        else if (!payload.hasPlayers && root.expanded)
+            return quickSettings.bottomRightRadius + root.margins
         else
-            return height / 2;
+            return root.height + root.margins;
+    }
+
+    Behavior on _margins {
+        NumberAnimation {
+           	duration: 300
+
+           	easing.type: Easing.OutBack
+            easing.overshoot: 1.5
+        }
+    }
+    Behavior on _pillItemHeight {
+        NumberAnimation {
+           	duration: 300
+           	easing.type: Easing.OutQuad
+        }
+    }
+    Behavior on _pillItemWidth {
+        NumberAnimation {
+           	duration: 300
+
+           	easing.type: Easing.OutBack
+            easing.overshoot: 1.5
+        }
     }
 
     hoverEnabled: true
@@ -75,29 +104,6 @@ WrapperMouseArea {
         }
     }
 
-    Behavior on _margins {
-        NumberAnimation {
-           	duration: 300
-
-           	easing.type: Easing.OutBack
-            easing.overshoot: 1.8
-        }
-    }
-    Behavior on _pillItemHeight {
-        NumberAnimation {
-           	duration: 300
-           	easing.type: Easing.OutQuad
-        }
-    }
-    Behavior on _pillItemWidth {
-        NumberAnimation {
-           	duration: 300
-
-           	easing.type: Easing.OutBack
-            easing.overshoot: 1.5
-        }
-    }
-
     function show() {
         quickGlance.hold = false;
     }
@@ -115,6 +121,8 @@ WrapperMouseArea {
         forceActiveFocus();
     }
     function toggleExpanded(_peek: bool) {
+        Windows.tryGetPopupsWindow(root.parentWindow.screen)?.closePopups()
+
         if (expanded) {
             if (_peek)
                 peek();
@@ -149,52 +157,52 @@ WrapperMouseArea {
             id: quickGlance
 
             Layout.fillWidth: true
-            hold: pillContainer.hovered || pillContainer.expanded
+            hold: root.hovered || root.expanded
 
-            fontSize: pillContainer.hovered ? 14 : 12
-            pillItemWidth: pillContainer._pillItemWidth
-            margins: pillContainer._margins
-            pillItemHeight: pillContainer._pillItemHeight
+            fontSize: root.hovered ? 14 : 12
+            pillItemWidth: root._pillItemWidth
+            margins: root._margins
+            pillItemHeight: root._pillItemHeight
         }
 
         Item {
             id: quickSettingsContainer
             clip: true
 
-            Layout.margins: pillContainer.margins
+            Layout.margins: root.margins
             // Layout.topMargin: -15
-            // Layout.bottomMargin: pillContainer.expanded? 15 : 0
+            // Layout.bottomMargin: root.expanded? 15 : 0
             Layout.bottomMargin: 0
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 0
             // Layout.fillWidth: true
 
-            visible: height > 0 || pillContainer.expanded
+            visible: height > 0 || root.expanded
 
-            // implicitHeight: pillContainer.expanded? children[0].implicitHeight : 0
-            // implicitWidth: pillContainer.expanded || pillContainer.hovored && payload.hasPlayers ? pillContainer.pillExpandedWidth : 60 * 3 + 10 * 4
+            // implicitHeight: root.expanded? children[0].implicitHeight : 0
+            // implicitWidth: root.expanded || root.hovored && payload.hasPlayers ? root.pillExpandedWidth : 60 * 3 + 10 * 4
 
             states: [
                 State {
                     name: "expanded"
-                    when: pillContainer.expanded
+                    when: root.expanded
 
                     PropertyChanges {
                        	target: quickSettingsContainer
 
-                        implicitHeight: quickSettings.implicitHeight + pillContainer.margins
-                        implicitWidth: pillContainer.pillExpandedWidth
+                        implicitHeight: quickSettings.implicitHeight + root.margins
+                        implicitWidth: root.pillExpandedWidth
                     }
                 },
                 State {
                     name: "visible"
-                    when: pillContainer.hovered && payload.hasPlayers
+                    when: root.hovered && payload.hasPlayers
 
                     PropertyChanges {
                        	target: quickSettingsContainer
 
                         implicitHeight: 0
-                        implicitWidth: pillContainer.pillExpandedWidth
+                        implicitWidth: root.pillExpandedWidth
                     }
                 },
                 State {
@@ -273,27 +281,34 @@ WrapperMouseArea {
                     //     damping: 0.8
                     //     mass: 2
                     // }
-                    SpringAnimation {
-                        property: "implicitWidth"
+                    // SpringAnimation {
+                    //     property: "implicitWidth"
 
-                        spring: 8
-                        damping: 0.55
-                        mass: 2
-                    }
+                    //     spring: 8
+                    //     damping: 0.55
+                    //     mass: 2
+                    // }
+                    // NumberAnimation {
+                    //     property: "implicitHeight"
+
+                    //     duration: 800
+                    //     easing.type: Easing.OutElastic
+                    //     easing.period: 0.5
+                    // }
                     NumberAnimation {
                         property: "implicitHeight"
 
-                       	duration: 300
-                        easing.type: Easing.OutBack
-                        easing.overshoot: 1.4
+                        duration: 700
+                        easing.type: Easing.OutElastic
+                        easing.period: 0.7
                     }
-                    // NumberAnimation {
-                    //     property: "implicitWidth"
+                    NumberAnimation {
+                        property: "implicitWidth"
 
-                    //     duration: 300
-                    //     easing.type: Easing.OutBack
-                    //     easing.overshoot: 1.5
-                    // }
+                        duration: 800
+                        easing.type: Easing.OutElastic
+                        easing.period: 0.6
+                    }
                 },
             ]
 
@@ -307,8 +322,10 @@ WrapperMouseArea {
             QuickSettings {
                 id: quickSettings
 
+                rowHeight: (root.pillExpandedRadius - 15/*root.margins*/) * 2
+
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: pillContainer.margins
+                anchors.bottomMargin: root.margins
             }
         }
 
@@ -317,35 +334,35 @@ WrapperMouseArea {
 
             clip: true
 
-            // Layout.margins: pillContainer.hovored && payload.hasPlayers ? 15 : 0
+            // Layout.margins: root.hovored && payload.hasPlayers ? 15 : 0
             Layout.margins: 15
-            // Layout.topMargin: pillContainer.hovored && payload.hasPlayers ? 0 : 2
+            // Layout.topMargin: root.hovored && payload.hasPlayers ? 0 : 2
             Layout.bottomMargin: 0
             Layout.topMargin: 0
 
             Layout.alignment: Qt.AlignHCenter
-            visible: height > 0 || pillContainer.hovered
+            visible: height > 0 || root.hovered
 
             states: [
                 State {
                     name: "visible"
-                    when: pillContainer.hovered && payload.hasPlayers
+                    when: root.hovered && payload.hasPlayers
 
                     PropertyChanges {
                        	target: payloadContainer
 
                         implicitHeight: payload.implicitHeight + 15
-                        implicitWidth: pillContainer.pillExpandedWidth
+                        implicitWidth: root.pillExpandedWidth
                     }
                 },
                 State {
                     name: "expanded"
-                    when: pillContainer.expanded
+                    when: root.expanded
 
                     PropertyChanges {
                        	target: payloadContainer
 
-                        implicitWidth: pillContainer.pillExpandedWidth
+                        implicitWidth: root.pillExpandedWidth
                     }
                 },
                 State {
@@ -418,27 +435,27 @@ WrapperMouseArea {
                     //     damping: 0.8
                     //     mass: 2
                     // }
-                    SpringAnimation {
-                        property: "implicitWidth"
+                    // SpringAnimation {
+                    //     property: "implicitWidth"
 
-                        spring: 8
-                        damping: 0.55
-                        mass: 2
-                    }
+                    //     spring: 8
+                    //     damping: 0.55
+                    //     mass: 2
+                    // }
                     NumberAnimation {
                         property: "implicitHeight"
 
-                       	duration: 300
-                       	easing.type: Easing.OutBack
-                        easing.overshoot: 0.75
+                        duration: 500
+                        easing.type: Easing.OutElastic
+                        easing.period: 1
                     }
-                    // NumberAnimation {
-                    //     property: "implicitWidth"
+                    NumberAnimation {
+                        property: "implicitWidth"
 
-                    //    	duration: 400
-                    //    	easing.type: Easing.OutBack
-                    //     easing.overshoot: 1.6
-                    // }
+                        duration: 700
+                        easing.type: Easing.OutElastic
+                        easing.period: 0.7
+                    }
                 },
             ]
 
@@ -472,9 +489,7 @@ WrapperMouseArea {
             MediaPlayer {
                 id: payload
 
-                hasPlayers: true
-
-                radius: 50 - pillContainer.margins
+                radius: root.pillExpandedRadius - root.margins
 
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 15
@@ -489,7 +504,7 @@ WrapperMouseArea {
             //     anchors.bottom: parent.bottom
 
             //     width: parent.width
-            //     spacing: pillContainer.margins
+            //     spacing: root.margins
 
             //     WavyCircularScale {
             //         size: 100
@@ -499,19 +514,19 @@ WrapperMouseArea {
             //         size: parent.width
 
             //         anchors.horizontalCenter: parent.horizontalCenter
-            //         anchors.topMargin: pillContainer.margins
+            //         anchors.topMargin: root.margins
             //     }
             //     FatScale {
             //         size: parent.width
 
             //         anchors.horizontalCenter: parent.horizontalCenter
-            //         anchors.topMargin: pillContainer.margins
+            //         anchors.topMargin: root.margins
             //     }
             //     FatProgress {
             //         size: parent.width
 
             //         anchors.horizontalCenter: parent.horizontalCenter
-            //         anchors.topMargin: pillContainer.margins
+            //         anchors.topMargin: root.margins
             //     }
             // }
         }

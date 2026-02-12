@@ -8,7 +8,7 @@ import qs.services
 import qs.widgets
 
 PanelWindow {
-    id: bar
+    id: root
 
     property double barHeight: 50
     property double barPadding: 6
@@ -41,16 +41,16 @@ PanelWindow {
 
             alignment: Qt.AlignLeft
             Layout.alignment: Qt.AlignLeft
-            barHeight: bar.barHeight
-            barRadius: bar.barRadius
-            padding: bar.barPadding
+            barHeight: root.barHeight
+            barRadius: root.barRadius
+            padding: root.barPadding
 
             children: [
                 Rectangle {
                     color: Config.colors.primary_container
-                    radius: bar.barItemRadius
+                    radius: root.barItemRadius
 
-                    height: bar.widgetHeight
+                    height: root.widgetHeight
                     width: workspaces.buttonsWidth + workspaces.margin * 2
 
                     Workspaces {
@@ -59,7 +59,7 @@ PanelWindow {
                 },
                 WrapperMouseArea {
                     width: 20
-                    height: bar.widgetHeight
+                    height: root.widgetHeight
 
                     topMargin: (height - width) / 2
                     bottomMargin: (height - width) / 2
@@ -86,9 +86,9 @@ PanelWindow {
                 },
                 RoundedImage {
                     source: "/home/semirose/.config/wallpaper/.current-wallpaper"
-                    radius: bar.barItemRadius
-                    height: bar.widgetHeight
-                    width: bar.widgetHeight * 16 / 9
+                    radius: root.barItemRadius
+                    height: root.widgetHeight
+                    width: root.widgetHeight * 16 / 9
                     watchSourceChange: true
                 }
             ]
@@ -99,16 +99,21 @@ PanelWindow {
 
             alignment: Qt.AlignRight
             Layout.alignment: Qt.AlignRight
-            barHeight: bar.barHeight
-            barRadius: bar.widgetHeight / 2 + bar.barPadding
-            padding: bar.barPadding
+            barHeight: root.barHeight
+            barRadius: root.widgetHeight / 2 + root.barPadding
+            padding: root.barPadding
 
             children: [
+                Tray {
+                    parentWindow: root
+
+                    height: root.widgetHeight
+                },
                 Rectangle {
                     color: Config.colors.primary_container
-                    radius: bar.widgetHeight / 2
+                    radius: root.widgetHeight / 2
 
-                    height: bar.widgetHeight
+                    height: root.widgetHeight
                     width: resourceMonitor.implicitWidth
 
                     ResourceMonitor {
@@ -117,9 +122,9 @@ PanelWindow {
                 },
                 Rectangle {
                     color: Config.colors.primary_container
-                    radius: bar.widgetHeight / 2
+                    radius: root.widgetHeight / 2
 
-                    height: bar.widgetHeight
+                    height: root.widgetHeight
                     width: networkMonitor.implicitWidth
                     Behavior on width {
                         SpringAnimation {
@@ -187,7 +192,7 @@ PanelWindow {
                             }
                         }
                     }
-                }
+                },
             ]
         }
     }

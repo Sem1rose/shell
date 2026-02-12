@@ -6,6 +6,7 @@ import QtQuick.Layouts
 
 import qs.services
 import qs.widgets
+import qs.helpers
 
 Rectangle {
     id: root
@@ -14,13 +15,14 @@ Rectangle {
     property bool toggled: false
     property string text
     property alias iconName: icon.iconName
+    property real _radius: toggled ? tileMouseArea.containsMouse ? height / 3 + 3 : height / 3 : tileMouseArea.containsMouse ? height / 2 - 3 : height / 2
 
     signal toggle(bool state)
 
     clip: true
 
-    color: toggled ? (tileMouseArea.containsMouse ? Config.colors.on_primary : Config.colors.on_secondary) : (tileMouseArea.containsMouse ? Config.colors.surface_container_high : Config.colors.surface_container)
-    radius: toggled ? tileMouseArea.containsMouse ? height / 3 + 3 : height / 3 : tileMouseArea.containsMouse ? height / 2 - 3 : height / 2
+    color: toggled ? (tileMouseArea.containsMouse ? Config.colors.on_secondary : Color.modifyColor(Config.colors.on_secondary, -0.1, -0.05, null)) : (tileMouseArea.containsMouse ? Config.colors.surface_container_high : Config.colors.surface_container)
+    radius: _radius
 
     Behavior on radius {
         SpringAnimation {
@@ -59,7 +61,7 @@ Rectangle {
             // WrapperMouseArea {
             // id: tileIconMouseArea
 
-            margin: 7
+            margin: 8
 
             Layout.fillHeight: true
             implicitWidth: height
@@ -68,7 +70,7 @@ Rectangle {
             // cursorShape: Qt.PointingHandCursor
 
             Rectangle {
-                color: root.toggled ? (tileMouseArea.containsMouse ? Config.colors.on_primary_container : Config.colors.primary) : "transparent"
+                color: root.toggled ? (tileMouseArea.containsMouse ? Color.modifyColor(Config.colors.primary, -0.05, -0.05, null) : Config.colors.primary) : "transparent"
                 radius: root.radius - parent.margin
 
                 Behavior on color {

@@ -10,9 +10,12 @@ ClippingRectangle {
 
     property string source
     property alias status: image.status
+    property alias rotation: image.rotation
     property bool watchSourceChange: false
 
     signal imageLoaded
+
+    color: "transparent"
 
     Image {
         id: image

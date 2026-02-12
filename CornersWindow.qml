@@ -20,13 +20,13 @@ PanelWindow {
 
     mask: Region {}
 
-    Rectangle {
+    Item {
         anchors.fill: parent
-        color: "transparent"
 
         Corner {
             size: corners.cornerSize
             color: Config.colors.background
+            anchors.left: parent.left
             y: 50
 
             orientation: "top-left"
@@ -34,27 +34,25 @@ PanelWindow {
         Corner {
             size: corners.cornerSize
             color: Config.colors.background
-            anchors.rightMargin: corners.cornerSize
+            anchors.right: parent.right
             y: 50
 
             orientation: "top-right"
-            anchors.right: parent.right
         }
         Corner {
             size: corners.cornerSize
             color: Config.colors.background
-            y: parent.height - size
+            anchors.bottom: parent.bottom
 
             orientation: "bottom-left"
         }
         Corner {
             size: corners.cornerSize
             color: Config.colors.background
-            y: parent.height - size
-            anchors.rightMargin: corners.cornerSize
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
 
             orientation: "bottom-right"
-            anchors.right: parent.right
         }
     }
 }
