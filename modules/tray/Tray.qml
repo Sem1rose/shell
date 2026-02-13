@@ -18,6 +18,7 @@ Item {
     property real containerPadding: 2
     property real trayPadding: 4
     property bool trayPopupOpened: Windows.tryGetPopupsWindow(parentWindow.screen)?.trayMenuVisiblity > 1 || false
+    property bool trayPopupCanOpen: Windows.tryGetPopupsWindow(parentWindow.screen)?.trayMenuVisiblity > -1 || false
 
     width: mainContainer.implicitWidth
 
@@ -41,6 +42,9 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
 
             Rectangle {
+                id: expandButton
+
+                enabled: root.trayPopupCanOpen
                 color: root.trayPopupOpened? Config.colors.primary : Color.changeOpacity(Config.colors.background, 0.8)
 
                 radius: root.iconRadius + root.containerPadding
@@ -131,12 +135,14 @@ Item {
                         id: itemsRepeater
 
                         model: {
-                            return SystemTray.items.values.filter(x => Config.pinnedTrayItems.includes(x.title))
+                            return SystemTray.items.values.filter(x => Config.pinnedTrayItems.includes(x.id))
                         }
 
                         TrayItem {
+                            anchorContainer: expandButton
                             parentWindow: root.parentWindow
                             iconSize: root.iconSize
+                            pinned: true
                         }
                     }
                 }

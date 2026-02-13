@@ -6,6 +6,7 @@ import QtQuick.Layouts
 
 import qs.services
 import qs.widgets
+import qs.modules.tray
 
 PanelWindow {
     id: root

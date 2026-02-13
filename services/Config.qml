@@ -8,16 +8,24 @@ Singleton {
     id: root
 
     readonly property alias colors: colors
-    property list<string> pinnedTrayItems
+    property list<string> pinnedTrayItems: []
 
-    function trayPinItem(item: string) {
-        if (!pinnedTrayItems.includes(item))
-            pinnedTrayItems.push(item);
+    function trayPinItem(item: var) {
+        if (!root.pinnedTrayItems.includes(item)) {
+            console.log("pinning", item)
+
+            root.pinnedTrayItems.push(item);
+        }
     }
-    function trayUnpinItem(item: string) {
-        const index = pinnedTrayItems.indexOf(item);
-        if (index > -1)
-            pinnedTrayItems.splice(index, 1);
+    function trayUnpinItem(item: var) {
+        console.log("unpinning", item)
+
+        var newPinnedTrayItems = []
+        for (var i = 0; i < root.pinnedTrayItems.length; i++)
+            if (root.pinnedTrayItems[i] !== item)
+                newPinnedTrayItems.push(root.pinnedTrayItems[i])
+
+        root.pinnedTrayItems = newPinnedTrayItems;
     }
 
     // Timer {
@@ -25,10 +33,12 @@ Singleton {
     //     running: true
     //     repeat: true
     //     onTriggered: {
+    //         console.log(root.pinnedTrayItems)
     //         if (root.pinnedTrayItems.length > 0)
-    //             root.pinnedTrayItems = []
+    //             root.trayUnpinItem("spotify")
     //         else
-    //             root.pinnedTrayItems.push("spotify")
+    //             root.trayPinItem("spotify")
+    //         console.log(root.pinnedTrayItems)
     //     }
     // }
 

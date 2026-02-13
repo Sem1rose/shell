@@ -7,11 +7,12 @@ import QtQuick.Layouts
 
 import qs.services
 import qs.widgets
+import qs.modules.tray
 
 PanelWindow {
     id: root
 
-    property bool popupVisible: trayMenuVisiblity > 1
+    property bool popupVisible: trayMenuVisiblity > 1 || contextMenus.length > 0
     property int trayMenuVisiblity: 0
     property list<var> contextMenus
     property var closeCallbacks: {
@@ -32,14 +33,14 @@ PanelWindow {
     }
 
     function closeCurrentPopup() {
-        if (closeCallbacks.trayContextPopup ?? false) {
+        if (closeCallbacks.trayContextPopup !== null) {
             const index = contextMenusVariants.instances.findIndex(x => x.popupId === closeCallbacks.trayContextPopup);
             if (index > -1){
                 const callback = contextMenusVariants.instances[index].hide;
                 callback();
                 closeCallbacks.trayContextPopup = null;
             }
-        } else if (closeCallbacks.trayMenu ?? false) {
+        } else if (closeCallbacks.trayMenu !== null) {
             const callback = closeCallbacks.trayMenu;
             callback();
             closeCallbacks.trayMenu = null;
@@ -62,18 +63,23 @@ PanelWindow {
 
         closeCallbacks.trayMenu = trayMenuPopup.hide
     }
-    function openTrayItemContextPopupAt(item: Item, id: var, menu: var) {
-        if (contextMenus.some(x => x.anchorItem === item)) {
+    function openTrayItemContextPopupAt(item: Item, id: var, menu: var, pinned: bool) {
+        if (contextMenus.some(x => x.id === id)) {
             console.log("popup", id, "already opened")
             return;
         }
 
-        console.log("creating a popup", id)
+        console.log("creating popup", id)
         closeTrayContextPopups();
 
-        contextMenus.push({"anchorItem": item, "id": id, "menu": menu})
+        contextMenus.push({"anchorItem": item, "submenu": false, "id": id, "menu": menu, "topMargin": pinned? 16 + 5 : 4, "rightMargin": pinned? 0 : 4, "pinned": pinned})
 
         closeCallbacks.trayContextPopup = id
+    }
+    function openTrayItemSubmenuAt(item: Item, id: var, menu: var): var {
+        contextMenus.push({"anchorItem": item, "submenu": true, "id": id, "menu": menu, "topMargin": 0, "rightMargin": 0, "pinned": false})
+
+        return contextMenusVariants.instances[contextMenusVariants.instances.length - 1]
     }
     function destroyTrayItemContextPopup(id: var) {
         var newContextMenus = []
@@ -99,9 +105,16 @@ PanelWindow {
             popupId: modelData.id
             anchorItem: modelData.anchorItem
             menu: modelData.menu
+            submenu: modelData.submenu
+            topMargin: modelData.topMargin
+            rightMargin: modelData.rightMargin
+            pinned: modelData.pinned
 
             onHidden: {
                 root.destroyTrayItemContextPopup(contextPopup.popupId)
+            }
+            onTriggered: {
+                root.closeTrayContextPopups()
             }
         }
     }
@@ -124,7 +137,7 @@ PanelWindow {
         anchor.window: root
 
         onHidden: {
-            root.trayMenuVisiblity = 0
+            root.trayMenuVisiblity = canOpen? 0 : -1
         }
         onHiding: {
             root.trayMenuVisiblity = 1
@@ -134,6 +147,12 @@ PanelWindow {
         }
         onShown: {
             root.trayMenuVisiblity = 3
+        }
+        onCanOpenChanged: {
+            if (canOpen)
+                root.trayMenuVisiblity = 0
+            else
+                root.trayMenuVisiblity = -1
         }
     }
 }

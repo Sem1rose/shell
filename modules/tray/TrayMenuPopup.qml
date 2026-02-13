@@ -12,15 +12,17 @@ PopupWindow {
     id: root
 
     readonly property real iconSize: 22
-    readonly property real iconRadius: 6
-    readonly property real containerPadding: 6
-    readonly property real trayPadding: 4
+    readonly property real iconRadius: Math.min(iconSize / 2, 11)
+    readonly property real containerPadding: 8
+    readonly property real trayPadding: 6
     readonly property int maxRows: 3
     readonly property int maxColumns: 2
+    readonly property alias canOpen: flexLay.hasChildren
 
-    property real _radius: iconRadius + containerPadding + trayPadding
-    property real maxHeight: maxRows * iconSize + (maxRows - 1) * trayPadding + 2 * trayPadding + containerPadding + _radius;
-    property real maxWidth: maxColumns * iconSize + (maxColumns - 1) * trayPadding + 2 * (trayPadding + containerPadding) + _radius;
+    property real cornersRadius: 24
+    property real containerRadius: iconRadius + containerPadding + trayPadding
+    property real maxHeight: maxRows * iconSize + (maxRows - 1) * trayPadding + 2 * trayPadding + containerPadding + containerRadius;
+    property real maxWidth: maxColumns * iconSize + (maxColumns - 1) * trayPadding + 2 * (trayPadding + containerPadding) + containerRadius;
 
     signal shown();
     signal showing();
@@ -49,9 +51,6 @@ PopupWindow {
     implicitHeight: 1.5 * maxHeight
 
     function open(item: var) {
-        if (!flexLay.hasChildren)
-            return;
-
         anchor.item = item
         // anchor.margins.right = root._radius + 24 / 2 + background.children[0].implicitWidth / 2
 
@@ -67,6 +66,15 @@ PopupWindow {
     }
     function finalizeHide() {
         mainLay.opacity = 0;
+    }
+
+    Connections {
+        target: flexLay
+
+        function onHasChildrenChanged() {
+            if (!flexLay.hasChildren)
+                hide();
+        }
     }
 
     ParallelAnimation {
@@ -142,13 +150,13 @@ PopupWindow {
                 Layout.alignment: Qt.AlignTop | Qt.AlignRight
 
                 Item {
-                    implicitHeight: root._radius
-                    implicitWidth: root._radius
+                    implicitHeight: root.cornersRadius
+                    implicitWidth: root.cornersRadius
 
                     Layout.alignment: Qt.AlignTop | Qt.AlignRight
 
                     Corner {
-                        size: Math.min(background.height - root._radius, root._radius)
+                        size: Math.min(background.height - root.cornersRadius, root.cornersRadius)
 
                         anchors.right: parent.right
                         anchors.top: parent.top
@@ -165,7 +173,7 @@ PopupWindow {
                     property real _widthFactor: 0
 
                     clip: true
-                    bottomLeftRadius: root._radius
+                    bottomLeftRadius: root.containerRadius
                     color: Config.colors.background
                     implicitWidth: _widthFactor * (mainContainer.implicitWidth + (root.containerPadding + root.trayPadding) * 2)
                     implicitHeight: _heightFactor * (mainContainer.implicitHeight + root.trayPadding * 2 + root.containerPadding)
@@ -214,7 +222,7 @@ PopupWindow {
 
                                 property int numRows: Math.ceil(children.length / root.maxColumns)
                                 property int numColumns: numRows > 1? root.maxColumns : children.length
-                                property bool hasChildren: children.length > 0
+                                property bool hasChildren: itemsRepeater.model.length > 0
 
                                 onChildrenChanged: {
                                     numRows = Math.ceil((children.length - 1) / root.maxColumns)
@@ -231,12 +239,14 @@ PopupWindow {
                                     id: itemsRepeater
 
                                     model: {
-                                        return SystemTray.items.values.filter(x => !Config.pinnedTrayItems.includes(x.title))
+                                        return SystemTray.items.values.filter(x => !Config.pinnedTrayItems.includes(x.id))
                                     }
 
                                     TrayItem {
+                                        anchorContainer: background
                                         parentWindow: root
                                         iconSize: root.iconSize
+                                        pinned: false
 
                                         onActivated: {
                                             Windows.tryGetPopupsWindow(root.screen).closePopups()
@@ -259,23 +269,23 @@ PopupWindow {
                                 //     implicitWidth: root.iconSize
                                 //     color: "blue"
                                 // }
-                                Rectangle {
-                                    implicitHeight: root.iconSize
-                                    implicitWidth: root.iconSize
-                                    color: "orange"
-                                }
+                                // Rectangle {
+                                //     implicitHeight: root.iconSize
+                                //     implicitWidth: root.iconSize
+                                //     color: "orange"
+                                // }
                             }
                         }
                     }
                 }
             }
             Item {
-                implicitHeight: root._radius
-                implicitWidth: root._radius
+                implicitHeight: root.cornersRadius
+                implicitWidth: root.cornersRadius
                 Layout.alignment: Qt.AlignRight
 
                 Corner {
-                    size: Math.min(background.implicitWidth - root._radius, root._radius)
+                    size: Math.min(background.implicitWidth - root.cornersRadius, root.cornersRadius)
 
                     anchors.right: parent.right
                     anchors.top: parent.top

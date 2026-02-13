@@ -12,6 +12,8 @@ WrapperMouseArea {
 
     required property var parentWindow
     required property SystemTrayItem modelData
+    required property bool pinned
+    required property var anchorContainer
     property real iconSize
 
     signal activated();
@@ -48,9 +50,9 @@ WrapperMouseArea {
                         root.activated();
                     }
                     else if (root.modelData.hasMenu)
-                        Windows.tryGetPopupsWindow(root.parentWindow.screen).openTrayItemContextPopupAt(root, root.modelData.id, root.modelData.menu)
+                        Windows.tryGetPopupsWindow(root.parentWindow.screen).openTrayItemContextPopupAt(root.anchorContainer, root.modelData.id, root.modelData.menu, root.pinned)
                 } else if (root.modelData.hasMenu)
-                    Windows.tryGetPopupsWindow(root.parentWindow.screen).openTrayItemContextPopupAt(root, root.modelData.id, root.modelData.menu)
+                    Windows.tryGetPopupsWindow(root.parentWindow.screen).openTrayItemContextPopupAt(root.anchorContainer, root.modelData.id, root.modelData.menu, root.pinned)
             }
             onWheel: wheel => {
                 if (wheel.angleDelta.y > wheel.angleDelta.x){

@@ -11,21 +11,26 @@ import qs.widgets
 PopupWindow {
     id: root
 
-    required property var popupId
     required property var anchorItem
     required property var menu
+    property var popupId: ""
+    property bool submenu: false
+    property real rightMargin
+    property real topMargin
+    property bool pinned: false
 
     property real maxWidth: 200
     property real maxHeight: 250
 
-    property real popupPadding: 10
-    property real popupRadius: 24
-    property real popupItemHeight: Math.max((popupRadius - popupPadding) * 2, 16)
+    property real popupPadding: 8
+    property real popupRadius: 20
+    property real popupItemHeight: Math.max((popupRadius - popupPadding) * 2, 32)
     property real popupItemMargins: 3
     property real scrollBarThickness: 6
     property real scrollBarheight: 100
     property real scrollBarMargin: 4
 
+    signal triggered();
     signal shown();
     signal showing();
     signal hiding();
@@ -37,9 +42,12 @@ PopupWindow {
     implicitHeight: 1.25 * maxHeight
 
     anchor.item: anchorItem
-    anchor.edges: Edges.Left | Edges.Top
+    anchor.edges: Edges.Left | (pinned ? Edges.Bottom : Edges.Top)
     anchor.gravity: Edges.Left | Edges.Bottom
     anchor.adjustment: PopupAdjustment.Slide
+    anchor.margins.left: submenu? -popupPadding - 5 : -rightMargin
+    anchor.margins.top: submenu? -popupPadding : (pinned ? 0 : 1) * topMargin
+    anchor.margins.bottom: (pinned ? -1 : 0) * topMargin
     mask: Region {
         item: mainLay
     }
@@ -51,17 +59,51 @@ PopupWindow {
     function show() {
         hideAnimation.stop();
         showing();
-        mainLay.opacity = 1;
         showAnimation.start();
     }
     function hide() {
         showAnimation.stop();
         hiding();
-        mainLay.opacity = 0;
         hideAnimation.start();
+        hideSubmenu();
     }
     function finalizeHide() {
         console.log("popup", popupId, "hidden")
+    }
+
+    property var selectedEntry: null
+    property var submenuPopup: null
+    property int _submenuId: 0
+    function spawnSubmenu(parentEntry: var, menu: var) {
+        if (parentEntry === selectedEntry && submenuPopup !== null)
+            return;
+
+        hideSubmenu();
+
+        submenuPopup = Windows.tryGetPopupsWindow(root.screen)?.openTrayItemSubmenuAt(parentEntry, popupId + _submenuId.toString(), menu);
+        selectedEntry = parentEntry
+
+        _submenuId++;
+    }
+    function hideSubmenu() {
+        if (submenuPopup !== null)
+            submenuPopup.hide();
+
+        submenuPopup = null;
+    }
+    function toggleSubmenu(parentEntry: var, menu: var) {
+        if (submenuPopup !== null) {
+            hideSubmenu();
+        } else {
+            submenuPopup = Windows.tryGetPopupsWindow(root.screen)?.openTrayItemSubmenuAt(parentEntry, popupId + _submenuId.toString(), menu);
+            selectedEntry = parentEntry
+
+            _submenuId++;
+        }
+    }
+    function changeSelectedEntry(entry: var) {
+        hideSubmenu();
+        selectedEntry = entry;
     }
 
     ParallelAnimation {
@@ -84,6 +126,13 @@ PopupWindow {
             easing.period: 0.8
             easing.amplitude: 0.7
         }
+        NumberAnimation {
+           	target: mainLay
+           	property: "opacity"
+            to: 1
+            duration: 200
+            easing.type: Easing.OutCubic
+        }
 
         onFinished: {
             root.shown();
@@ -95,7 +144,7 @@ PopupWindow {
         NumberAnimation {
            	target: mainLay
            	property: "_heightFactor"
-            to: 0
+            to: root.submenu? 1 : 0
            	duration: 200
            	easing.type: Easing.OutCubic
         }
@@ -104,7 +153,14 @@ PopupWindow {
            	property: "_widthFactor"
             to: 0
            	duration: 200
-           	easing.type: Easing.OutQuint
+           	easing.type: Easing.OutCubic
+        }
+        NumberAnimation {
+           	target: mainLay
+           	property: "opacity"
+            to: 0
+            duration: 200
+            easing.type: Easing.OutQuint
         }
 
         onFinished: {
@@ -122,7 +178,7 @@ PopupWindow {
     Rectangle {
         id: mainLay
 
-        property real _heightFactor: 0
+        property real _heightFactor: root.submenu? 1 : 0
         property real _widthFactor: 0
 
         clip: true
@@ -134,13 +190,6 @@ PopupWindow {
 
         anchors.right: parent.right
         anchors.top: parent.top
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: 500
-                easing.type: Easing.OutCubic
-            }
-        }
 
         Rectangle {
             id: scrollTrough
@@ -170,6 +219,7 @@ PopupWindow {
                 onPressed: mouse => {
                     if (mouse.button === Qt.LeftButton) {
                         interacting = true;
+                        root.hideSubmenu()
 
                         if (mouse.y > scrollHandle.y && mouse.y < scrollHandle.y + scrollHandle.implicitHeight) {
                             pressPerc = mouse.y / (scrollTrough.implicitHeight - scrollHandle.implicitHeight)
@@ -288,19 +338,101 @@ PopupWindow {
                         delegate: Rectangle {
                             id: del
 
-                            required property var modelData
+                            required property QsMenuEntry modelData
+                            property bool selected: root.selectedEntry === del
 
                             Layout.alignment: Qt.AlignHCenter
 
-                            implicitHeight: modelData.isSeparator? 10 : root.popupItemHeight
-                            implicitWidth: modelData.isSeparator? 100 : flickable.implicitWidth
+                            color: selected? "magenta" : "green"
                             radius: root.popupRadius - root.popupPadding
+                            implicitHeight: modelData.isSeparator? 2 : root.popupItemHeight
+                            implicitWidth: modelData.isSeparator? 100 : flickable.implicitWidth
+                            enabled: modelData.enabled
 
                             MouseArea {
+                                enabled: del.modelData.enabled && !del.modelData.isSeparator
                                 anchors.fill: parent
-                                cursorShape: modelData.isSeparator ? Qt.ArrowCursor : Qt.PointingHandCursor
-                                enabled: del.modelData.enabled
+
+                                hoverEnabled: true
+                                cursorShape: del.modelData.isSeparator ? Qt.ArrowCursor : Qt.PointingHandCursor
+
+                                onContainsMouseChanged: {
+                                    if (containsMouse) {
+                                        if (del.modelData.hasChildren) {
+                                            root.spawnSubmenu(del, del.modelData);
+                                        } else {
+                                            root.changeSelectedEntry(del);
+                                        }
+                                    } else {
+                                    }
+                                }
+                                onClicked: mouse => {
+                                    if (mouse.button === Qt.LeftButton) {
+                                        if (del.modelData.hasChildren) {
+                                            root.toggleSubmenu(del, del.modelData);
+                                        } else {
+
+
+                                            root.triggered();
+                                            root.hide();
+                                        }
+                                    }
+                                }
                             }
+
+                            Text {
+                                visible: del.modelData.hasChildren
+                                text: "A"
+                                color: "black"
+                                font.bold: true
+                                anchors.top: del.top
+                                anchors.left: del.left
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        id: pinUnpin
+                        enabled: !root.submenu
+                        visible: enabled
+
+                        property bool selected: root.selectedEntry === pinUnpin
+
+                        Layout.alignment: Qt.AlignHCenter
+
+                        color: selected? "magenta" : "green"
+                        radius: root.popupRadius - root.popupPadding
+                        implicitHeight: root.popupItemHeight
+                        implicitWidth: flickable.implicitWidth
+
+                        MouseArea {
+                            anchors.fill: parent
+
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+
+                            onContainsMouseChanged: {
+                                if (containsMouse) {
+                                    root.changeSelectedEntry(pinUnpin);
+                                } else {
+                                }
+                            }
+                            onClicked: mouse => {
+                                if (root.pinned)
+                                    Config.trayUnpinItem(root.popupId)
+                                else
+                                    Config.trayPinItem(root.popupId)
+
+                                root.triggered();
+                                root.hide();
+                            }
+                        }
+
+                        Text {
+                            text: root.pinned? "U" : "P"
+                            color: "black"
+                            font.bold: true
+                            anchors.centerIn: pinUnpin
                         }
                     }
                 }
