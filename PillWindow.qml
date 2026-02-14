@@ -174,7 +174,7 @@ PanelWindow {
             WavyCircularScale {
                 id: leftCircularScale
 
-                visible: opacity > 0
+                // visible: opacity > 0
                 size: parent.implicitWidth
                 opacity: left.expanded ? 0 : 1
 
@@ -215,40 +215,6 @@ PanelWindow {
                     leftHideTimer.restart();
                 }
 
-                Timer {
-                    id: leftCircularScaleTimer
-
-                    interval: 1500
-
-                    onTriggered: {
-                        leftCircularScale.wavesAmplitude = 0
-                    }
-                }
-            }
-
-            SvgIcon {
-                iconName: Volume.inputMuted ? "mic-off-rounded" : Volume.inputVolume < 0.3 ? "mic-outline-rounded" : "mic-rounded"
-                fillColor: Color.changeOpacity(Volume.inputMuted ? Config.colors.secondary : Config.colors.primary, left.big || left.expanded || leftCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
-                strokeWidth: 0
-
-                x: (left.size - width) / 2
-                y: (left.size - height) / 2
-                width: left.expanded || left.big ? 33 : 23
-                height: width
-
-                Behavior on width {
-                    NumberAnimation {
-                        duration: 400
-                        easing.type: Easing.OutCubic
-                    }
-                }
-                Behavior on fillColor {
-                    ColorAnimation {
-                        duration: 300
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
@@ -260,6 +226,39 @@ PanelWindow {
                         Volume.inputVolume = Math.max(0, Math.min(1, Volume.inputVolume + wheel.angleDelta.y / 4000));
 
                         wheel.accepted = true;
+                    }
+                }
+
+                Timer {
+                    id: leftCircularScaleTimer
+
+                    interval: 1500
+
+                    onTriggered: {
+                        leftCircularScale.wavesAmplitude = 0
+                    }
+                }
+            }
+
+            Icon {
+                icon: Volume.inputMuted ? "\u0030" : Volume.inputVolume < 0.3 ? "\u002e" : "\u002f"
+                color: Color.changeOpacity(Volume.inputMuted ? Config.colors.secondary : Config.colors.primary, left.big || left.expanded || leftCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
+
+                x: (left.size - implicitWidth) / 2
+                y: (left.size - implicitHeight) / 2
+                implicitWidth: left.expanded || left.big ? 33 : 23
+                implicitHeight: implicitWidth
+
+                Behavior on implicitWidth {
+                    NumberAnimation {
+                        duration: 400
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: 300
+                        easing.type: Easing.OutCubic
                     }
                 }
             }
@@ -276,7 +275,7 @@ PanelWindow {
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: leftCircularScale.bottom
-                anchors.topMargin: parent.margins
+                anchors.topMargin: 2
 
                 Behavior on implicitHeight {
                     SpringAnimation {
@@ -468,7 +467,7 @@ PanelWindow {
             WavyCircularScale {
                 id: rightCircularScale
 
-                visible: opacity > 0
+                // visible: opacity > 0
                 size: parent.implicitWidth
                 opacity: right.expanded ? 0 : 1
 
@@ -509,6 +508,20 @@ PanelWindow {
                     rightHideTimer.restart();
                 }
 
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+
+                    onClicked: {
+                        Volume.outputMuted = !Volume.outputMuted;
+                    }
+                    onWheel: wheel => {
+                        Volume.outputVolume = Math.max(0, Math.min(1, Volume.outputVolume + wheel.angleDelta.y / 4000));
+
+                        wheel.accepted = true;
+                    }
+                }
+
                 Timer {
                     id: rightCircularScaleTimer
 
@@ -520,10 +533,9 @@ PanelWindow {
                 }
             }
 
-            SvgIcon {
-                iconName: Volume.outputMuted ? "volume-mute-outline-rounded" : Volume.outputVolume < 0.1 ? "volume-off-outline-rounded" : Volume.outputVolume < 0.5 ? "volume-down-outline-rounded" : "volume-up-outline-rounded"
-                fillColor: Color.changeOpacity(Volume.inputMuted ? Config.colors.secondary : Config.colors.primary, right.big || right.expanded || rightCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
-                strokeWidth: 0
+            Icon {
+                icon: Volume.outputMuted ? "\u003e" : Volume.outputVolume < 0.1 ? "\u003f" : Volume.outputVolume < 0.5 ? "\u003d" : "\u0040"
+                color: Color.changeOpacity(Volume.inputMuted ? Config.colors.secondary : Config.colors.primary, right.big || right.expanded || rightCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
 
                 x: (right.size - width) / 2
                 y: (right.size - height) / 2
@@ -536,24 +548,10 @@ PanelWindow {
                         easing.type: Easing.OutCubic
                     }
                 }
-                Behavior on fillColor {
+                Behavior on color {
                     ColorAnimation {
                         duration: 300
                         easing.type: Easing.OutCubic
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-
-                    onClicked: {
-                        Volume.outputMuted = !Volume.outputMuted;
-                    }
-                    onWheel: wheel => {
-                        Volume.outputVolume = Math.max(0, Math.min(1, Volume.outputVolume + wheel.angleDelta.y / 4000));
-
-                        wheel.accepted = true;
                     }
                 }
             }
@@ -570,7 +568,7 @@ PanelWindow {
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: rightCircularScale.bottom
-                anchors.topMargin: parent.margins
+                anchors.topMargin: 2
 
                 Behavior on implicitHeight {
                     SpringAnimation {

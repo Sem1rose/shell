@@ -14,8 +14,9 @@ Rectangle {
     property bool enabled: true
     property bool toggled: false
     property string text
-    property alias iconName: icon.iconName
+    property alias icon: icon.icon
     property real _radius: toggled ? tileMouseArea.containsMouse ? height / 3 + 3 : height / 3 : tileMouseArea.containsMouse ? height / 2 - 3 : height / 2
+    property real margins: 8
 
     signal toggle(bool state)
 
@@ -53,79 +54,78 @@ Rectangle {
         }
     }
 
-    RowLayout {
-        anchors.fill: parent
-        spacing: 5
+    Rectangle {
+        id: iconContainer
 
-        WrapperItem {
-            // WrapperMouseArea {
-            // id: tileIconMouseArea
+        color: root.toggled ? (tileMouseArea.containsMouse ? Color.modifyColor(Config.colors.primary, -0.05, -0.05, null) : Config.colors.primary) : "transparent"
+        radius: root.radius - root.margins
 
-            margin: 8
+        anchors.top: parent.top
+        anchors.topMargin: root.margins
+        anchors.left: parent.left
+        anchors.leftMargin: root.margins
+        anchors.rightMargin: root.margins
 
-            Layout.fillHeight: true
-            implicitWidth: height
+        implicitHeight: parent.height - 2 * root.margins
+        implicitWidth: implicitHeight
 
-            // hoverEnabled: true
-            // cursorShape: Qt.PointingHandCursor
-
-            Rectangle {
-                color: root.toggled ? (tileMouseArea.containsMouse ? Color.modifyColor(Config.colors.primary, -0.05, -0.05, null) : Config.colors.primary) : "transparent"
-                radius: root.radius - parent.margin
-
-                Behavior on color {
-                    ColorAnimation {
-                        duration: 200
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                SvgIcon {
-                    id: icon
-
-                    fillColor: root.toggled ? Config.colors.on_primary : (tileMouseArea.containsMouse ? Config.colors.on_secondary_container : Config.colors.secondary)
-                    strokeWidth: 0
-
-                    anchors.centerIn: parent
-                    height: parent.height / 1.75
-                    width: height
-
-                    Behavior on fillColor {
-                        ColorAnimation {
-                            duration: 200
-                            easing.type: Easing.OutCubic
-                        }
-                    }
-                }
+        Behavior on color {
+            ColorAnimation {
+                duration: 200
+                easing.type: Easing.OutCubic
             }
         }
 
-        Item {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+        Icon {
+            id: icon
 
-            Text {
-                text: root.text
+            color: root.toggled ? Config.colors.on_primary : (tileMouseArea.containsMouse ? Config.colors.on_secondary_container : Config.colors.secondary)
 
-                anchors.fill: parent
+            // anchors.centerIn: parent
+            y: (parent.implicitHeight - implicitHeight) / 2
+            x: (parent.implicitWidth - implicitWidth) / 2
+            implicitHeight: parent.implicitHeight / 1.75
+            implicitWidth: implicitHeight
 
-                verticalAlignment: Text.AlignVCenter
-                padding: 5
-                leftPadding: 0
-                rightPadding: 25
-                elide: Text.ElideRight
-                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+            Behavior on color {
+                ColorAnimation {
+                    duration: 200
+                    easing.type: Easing.OutCubic
+                }
+            }
+        }
+    }
 
-                font.weight: 600
-                font.pixelSize: 13
-                font.family: "Lexend"
-                color: root.toggled ? (tileMouseArea.containsMouse ? Config.colors.primary : Config.colors.secondary) : (tileMouseArea.containsMouse ? Config.colors.on_secondary_container : Config.colors.secondary)
+    Item {
+        anchors.left: iconContainer.right
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: parent.right
+        implicitHeight: text.contentHeight
 
-                Behavior on color {
-                    ColorAnimation {
-                        duration: 200
-                        easing.type: Easing.OutCubic
-                    }
+        anchors.leftMargin: root.margins
+
+        Text {
+            id: text
+
+            text: root.text
+            verticalAlignment: Text.AlignVCenter
+            padding: 5
+            leftPadding: 0
+            rightPadding: 20
+            elide: Text.ElideRight
+            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+
+            anchors.fill: parent
+
+            font.weight: 600
+            font.pixelSize: 13
+            font.family: "Lexend"
+            color: root.toggled ? (tileMouseArea.containsMouse ? Config.colors.primary : Config.colors.secondary) : (tileMouseArea.containsMouse ? Config.colors.on_secondary_container : Config.colors.secondary)
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: 200
+                    easing.type: Easing.OutCubic
                 }
             }
         }

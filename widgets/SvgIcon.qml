@@ -22,8 +22,16 @@ Item {
         preferredRendererType: Shape.CurveRenderer
         smooth: true
         antialiasing: true
+        // mipmap: true
 
         transform: Scale { xScale: root.width / root._scaleWidth; yScale: root.height / root._scaleHeight }
+
+        layer.enabled: false
+        layer.live: true
+        layer.smooth: true
+        layer.mipmap: true
+        layer.textureSize.height: 32
+        layer.textureSize.width: 32
 
         ShapePath {
             id: shapePath

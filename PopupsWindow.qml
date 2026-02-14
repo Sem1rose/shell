@@ -65,11 +65,11 @@ PanelWindow {
     }
     function openTrayItemContextPopupAt(item: Item, id: var, menu: var, pinned: bool) {
         if (contextMenus.some(x => x.id === id)) {
-            console.log("popup", id, "already opened")
+            // console.log("popup", id, "already opened")
             return;
         }
 
-        console.log("creating popup", id)
+        // console.log("creating popup", id)
         closeTrayContextPopups();
 
         contextMenus.push({"anchorItem": item, "submenu": false, "id": id, "menu": menu, "topMargin": pinned? 16 + 5 : 4, "rightMargin": pinned? 0 : 4, "pinned": pinned})

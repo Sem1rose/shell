@@ -8,6 +8,7 @@ Singleton {
     id: root
 
     readonly property alias colors: colors
+    readonly property alias iconFont: iconFontLoader.font
     property list<string> pinnedTrayItems: []
 
     function trayPinItem(item: var) {
@@ -28,19 +29,21 @@ Singleton {
         root.pinnedTrayItems = newPinnedTrayItems;
     }
 
-    // Timer {
-    //     interval: 1000
-    //     running: true
-    //     repeat: true
-    //     onTriggered: {
-    //         console.log(root.pinnedTrayItems)
-    //         if (root.pinnedTrayItems.length > 0)
-    //             root.trayUnpinItem("spotify")
-    //         else
-    //             root.trayPinItem("spotify")
-    //         console.log(root.pinnedTrayItems)
-    //     }
-    // }
+    FontLoader {
+        id: iconFontLoader
+
+        source: "../data/fonts/iconFont.ttf"
+    }
+
+    FileView {
+        path: Qt.resolvedUrl("../data/fonts/iconFont.ttf")
+
+        watchChanges: true
+        onFileChanged: {
+            iconFontLoader.source = ""
+            iconFontLoader.source = "../data/fonts/iconFont.ttf"
+        }
+    }
 
     FileView {
         path: Qt.resolvedUrl("../colors.json")

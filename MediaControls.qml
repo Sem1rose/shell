@@ -51,7 +51,7 @@ WrapperItem {
             console.log("downloading ", artworkUrl);
             artworkDownloader.running = true;
         } else {
-            artwork.source = "../data/icons/image-off.svg";
+            artwork.source = "../data/icons/11.svg";
         }
     }
 
@@ -65,7 +65,7 @@ WrapperItem {
                 artwork.source = "";
                 artwork.source = root.artworkPath;
             } else {
-                artwork.source = "../data/icons/image-off.svg";
+                artwork.source = "../data/icons/11.svg";
                 console.error("error downloading", root.artworkUrl, root.artworkPath);
             }
         }
@@ -89,7 +89,7 @@ WrapperItem {
                         root.downloadArtwork();
                 }
 
-                source: "../data/icons/image-off.svg"
+                source: "../data/icons/11.svg"
                 implicitHeight: 125
                 implicitWidth: 125
 
@@ -191,14 +191,13 @@ WrapperItem {
                     }
                 }
 
-                SvgIcon {
-                    iconName: root.modelData.isPlaying ? "pause-rounded" : "play-arrow-rounded"
-                    fillColor: root.modelData.isPlaying ? Config.colors.on_primary : (playPauseMouseArea.containsMouse ? Config.colors.primary : Config.colors.secondary)
-                    strokeWidth: 0
+                Icon {
+                    icon: root.modelData.isPlaying ? "\u0033" : "\u0034"
+                    color: root.modelData.isPlaying ? Config.colors.on_primary : (playPauseMouseArea.containsMouse ? Config.colors.primary : Config.colors.secondary)
 
-                    width: parent.width / 1.5
-                    height: parent.width / 1.5
                     anchors.centerIn: parent
+                    implicitWidth: parent.width / 1.7
+                    implicitHeight: parent.width / 1.7
                 }
             }
         }
@@ -225,14 +224,11 @@ WrapperItem {
                     }
                 }
 
-                SvgIcon {
-                    iconName: "skip-previous-rounded"
-                    fillColor: root.modelData.canGoPrevious ? Config.colors.secondary : Config.colors.surface_variant
-                    strokeWidth: 0
+                Icon {
+                    icon: "\u003a"
+                    color: root.modelData.canGoPrevious ? Config.colors.secondary : Config.colors.surface_variant
 
-                    width: parent.width
-                    height: parent.width
-                    anchors.centerIn: parent
+                    anchors.fill: parent
                 }
             }
 
@@ -262,15 +258,14 @@ WrapperItem {
                     }
                 }
 
-                SvgIcon {
-                    iconName: root.modelData.shuffle ? "arrows-shuffle" : "arrows-right"
-                    fillColor: "transparent"
-                    strokeColor: root.modelData.shuffleSupported ? (root.modelData.shuffle ? Config.colors.on_primary : Config.colors.surface_variant) : Config.colors.surface_container_highest
-                    strokeWidth: 2
+                Icon {
+                    icon: root.modelData.shuffle ? "\u0024" : "\u0023"
+                    color: root.modelData.shuffleSupported ? (root.modelData.shuffle ? Config.colors.on_primary : Config.colors.surface_variant) : Config.colors.surface_container_highest
 
-                    anchors.centerIn: parent
-                    width: parent.width / 1.25
-                    height: parent.width / 1.25
+                    y: (parent.implicitHeight - implicitHeight) / 2
+                    x: (parent.implicitWidth - implicitWidth) / 2
+                    implicitWidth: parent.width / 1.2
+                    implicitHeight: parent.width / 1.2
                 }
             }
             WavyScale {
@@ -357,14 +352,14 @@ WrapperItem {
                     }
                 }
 
-                SvgIcon {
-                    iconName: root.modelData.loopState === MprisLoopState.Track ? "repeat-one-rounded" : "repeat-rounded"
-                    fillColor: root.modelData.loopSupported ? (root.modelData.loopState !== MprisLoopState.None ? Config.colors.on_primary : Config.colors.surface_variant) : Config.colors.surface_container_highest
-                    strokeWidth: 0
+                Icon {
+                    icon: root.modelData.loopState === MprisLoopState.Track ? "\u0036" : "\u0037"
+                    color: root.modelData.loopSupported ? (root.modelData.loopState !== MprisLoopState.None ? Config.colors.on_primary : Config.colors.surface_variant) : Config.colors.surface_container_highest
 
-                    anchors.centerIn: parent
-                    width: parent.width / 1.25
-                    height: parent.width / 1.25
+                    y: (parent.implicitHeight - implicitHeight) / 2
+                    x: (parent.implicitWidth - implicitWidth) / 2
+                    implicitWidth: parent.width / 1.2
+                    implicitHeight: parent.width / 1.2
                 }
             }
             Rectangle {
@@ -385,14 +380,11 @@ WrapperItem {
                     }
                 }
 
-                SvgIcon {
-                    iconName: "skip-next-rounded"
-                    fillColor: root.modelData.canGoPrevious ? Config.colors.secondary : Config.colors.surface_variant
-                    strokeWidth: 0
+                Icon {
+                    icon: "\u0039"
+                    color: root.modelData.canGoPrevious ? Config.colors.secondary : Config.colors.surface_variant
 
-                    width: parent.width
-                    height: parent.width
-                    anchors.centerIn: parent
+                    anchors.fill: parent
                 }
             }
         }

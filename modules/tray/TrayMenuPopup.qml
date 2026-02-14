@@ -19,7 +19,7 @@ PopupWindow {
     readonly property int maxColumns: 2
     readonly property alias canOpen: flexLay.hasChildren
 
-    property real cornersRadius: 24
+    property real cornersRadius: 18
     property real containerRadius: iconRadius + containerPadding + trayPadding
     property real maxHeight: maxRows * iconSize + (maxRows - 1) * trayPadding + 2 * trayPadding + containerPadding + containerRadius;
     property real maxWidth: maxColumns * iconSize + (maxColumns - 1) * trayPadding + 2 * (trayPadding + containerPadding) + containerRadius;

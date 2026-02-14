@@ -177,21 +177,20 @@ Rectangle {
                             cursorShape: Qt.PointingHandCursor
                         }
 
-                        SvgIcon {
-                            iconName: rect.modelData.identity.toLowerCase().includes("spotify") ? "spotify" : rect.modelData.identity.toLowerCase().includes("firefox") ? "firefox" : "play-arrow-rounded"
-                            fillColor: stack.selectedIndex == rect.index ? Config.colors.on_primary_container : Config.colors.surface_container_highest
-                            strokeWidth: 0
+                        Icon {
+                            icon: rect.modelData.identity.toLowerCase().includes("spotify") ? "\u003b" : rect.modelData.identity.toLowerCase().includes("firefox") ? "\u002a" : "\u0034"
+                            color: stack.selectedIndex == rect.index ? Config.colors.on_primary_container : Config.colors.surface_container_highest
 
-                            Behavior on fillColor {
+                            Behavior on color {
                                 ColorAnimation {
                                     duration: 200
                                     easing.type: Easing.OutCubic
                                 }
                             }
 
-                            width: parent.width / 1.1
-                            height: parent.width / 1.1
-                            anchors.centerIn: parent
+                            anchors.fill: parent
+                            // implicitWidth: parent.implicitWidth / 1.1
+                            // implicitHeight: parent.implicitHeight / 1.1
                         }
                     }
                 }

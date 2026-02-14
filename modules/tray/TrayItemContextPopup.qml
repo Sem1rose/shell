@@ -22,8 +22,8 @@ PopupWindow {
     property real maxWidth: 200
     property real maxHeight: 250
 
-    property real popupPadding: 8
-    property real popupRadius: 20
+    property real popupPadding: 10
+    property real popupRadius: 26
     property real popupItemHeight: Math.max((popupRadius - popupPadding) * 2, 32)
     property real popupItemMargins: 3
     property real scrollBarThickness: 6
@@ -68,7 +68,7 @@ PopupWindow {
         hideSubmenu();
     }
     function finalizeHide() {
-        console.log("popup", popupId, "hidden")
+        // console.log("popup", popupId, "hidden")
     }
 
     property var selectedEntry: null
@@ -183,6 +183,7 @@ PopupWindow {
 
         clip: true
         radius: root.popupRadius
+        topRightRadius: root.pinned || root.submenu? undefined : 14
         opacity: 0
         color: "red"
         implicitWidth: _widthFactor * root.maxWidth

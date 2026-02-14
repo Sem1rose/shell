@@ -29,7 +29,7 @@ Item {
                 id: dndTile
 
                 text: "Do not disturb"
-                iconName: "do-not-disturb-on-rounded"
+                icon: "\u0028"
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -39,37 +39,46 @@ Item {
                 id: caffeineTile
 
                 text: "Caffeine"
-                iconName: "coffee-rounded"
+                icon: "\u0026"
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
+                toggled: Caffeine.inhibiting
+
                 onToggle: state => {
-                    toggleProcess.startDetached();
+                    if (toggled)
+                        Caffeine.overdose("caffein-tile")
+                    else
+                        Caffeine.goInsane("caffein-tile")
                 }
 
-                Timer {
-                    interval: 1000
-                    running: true
-                    repeat: true
+                // onToggle: state => {
+                //     toggleProcess.startDetached();
+                // }
 
-                    onTriggered: {
-                        hypridlePollProcess.running = true;
-                    }
-                }
-                Process {
-                    id: hypridlePollProcess
-                    command: ["pidof", "hypridle"]
-                    running: true
+                // Timer {
+                //     interval: 1000
+                //     running: true
+                //     repeat: true
 
-                    onExited: code => {
-                        caffeineTile.toggled = code !== 0;
-                    }
-                }
-                Process {
-                    id: toggleProcess
-                    command: ["sh", "-c", "pkill hypridle || hypridle"]
-                }
+                //     onTriggered: {
+                //         hypridlePollProcess.running = true;
+                //     }
+                // }
+                // Process {
+                //     id: hypridlePollProcess
+                //     command: ["pidof", "hypridle"]
+                //     running: true
+
+                //     onExited: code => {
+                //         caffeineTile.toggled = code !== 0;
+                //     }
+                // }
+                // Process {
+                //     id: toggleProcess
+                //     command: ["sh", "-c", "pkill hypridle || hypridle"]
+                // }
             }
         }
     }

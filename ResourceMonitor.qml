@@ -44,14 +44,13 @@ Item {
                     }
                 }
 
-                SvgIcon {
-                    iconName: "cpu"
-                    strokeWidth: 0
-                    fillColor: Config.colors.on_primary_container
+                Icon {
+                    icon: "\u0027"
+                    color: Config.colors.secondary
 
                     anchors.centerIn: parent
-                    width: parent.width - 15
-                    height: width
+                    implicitWidth: parent.implicitWidth - 15
+                    implicitHeight: implicitWidth
                 }
             }
 
@@ -87,14 +86,13 @@ Item {
                     }
                 }
 
-                SvgIcon {
-                    iconName: "memory-alt-outline-rounded"
-                    strokeWidth: 0
-                    fillColor: Config.colors.on_primary_container
+                Icon {
+                    icon: "\u002d"
+                    color: Config.colors.secondary
 
                     anchors.centerIn: parent
-                    width: parent.width - 20
-                    height: width
+                    implicitWidth: parent.implicitWidth - 20
+                    implicitHeight: implicitWidth
                 }
             }
 
@@ -130,14 +128,13 @@ Item {
                     }
                 }
 
-                SvgIcon {
-                    iconName: "hard-disk-rounded"
-                    strokeWidth: 0
-                    fillColor: Config.colors.on_primary_container
+                Icon {
+                    icon: "\u002b"
+                    color: Config.colors.secondary
 
                     anchors.centerIn: parent
-                    width: parent.width - 20
-                    height: width
+                    implicitWidth: parent.implicitWidth - 20
+                    implicitHeight: implicitWidth
                 }
             }
         }

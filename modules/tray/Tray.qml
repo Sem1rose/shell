@@ -20,7 +20,7 @@ Item {
     property bool trayPopupOpened: Windows.tryGetPopupsWindow(parentWindow.screen)?.trayMenuVisiblity > 1 || false
     property bool trayPopupCanOpen: Windows.tryGetPopupsWindow(parentWindow.screen)?.trayMenuVisiblity > -1 || false
 
-    width: mainContainer.implicitWidth
+    implicitWidth: mainContainer.implicitWidth
 
     Rectangle {
         id: mainContainer
@@ -28,7 +28,7 @@ Item {
         color: Config.colors.primary_container
         radius: root.iconRadius + root.containerPadding + root.trayPadding
         implicitHeight: rowLay.implicitHeight + root.containerPadding * 2
-        implicitWidth: rowLay.implicitWidth + root.containerPadding * 2
+        implicitWidth: rowLay.implicitWidth + root.containerPadding
 
         anchors.verticalCenter: parent.verticalCenter
 
@@ -37,7 +37,6 @@ Item {
 
             spacing: 0
             anchors.right: parent.right
-            anchors.rightMargin: root.containerPadding
             layoutDirection: Qt.RightToLeft
             anchors.verticalCenter: parent.verticalCenter
 
@@ -48,10 +47,11 @@ Item {
                 color: root.trayPopupOpened? Config.colors.primary : Color.changeOpacity(Config.colors.background, 0.8)
 
                 radius: root.iconRadius + root.containerPadding
-                implicitHeight: root.iconSize + root.containerPadding * 2
-                implicitWidth: implicitHeight
+                implicitWidth: root.iconSize + root.containerPadding * 2
+                implicitHeight: implicitWidth
 
-                Layout.rightMargin: root.containerPadding
+                Layout.rightMargin: 2 * root.containerPadding
+                Layout.leftMargin: root.containerPadding
 
                 Behavior on color {
                     ColorAnimation {
@@ -60,13 +60,12 @@ Item {
                     }
                 }
 
-                SvgIcon {
+                Icon {
                     id: icon
 
                     scale: 1.3
-                    strokeWidth: 0
-                    fillColor: root.trayPopupOpened? Config.colors.on_primary : Config.colors.primary
-                    iconName: "arrow-drop-down-rounded"
+                    icon: "\u0022"
+                    color: root.trayPopupOpened? Config.colors.on_primary : Config.colors.primary
 
                     anchors.fill: parent
                     rotation: root.trayPopupOpened ? 180 : 0
@@ -77,7 +76,7 @@ Item {
                            	easing.type: Easing.OutBack
                         }
                     }
-                    Behavior on fillColor {
+                    Behavior on color {
                         ColorAnimation {
                            	duration: 200
                            	easing.type: Easing.OutQuad
@@ -103,7 +102,7 @@ Item {
                 implicitHeight: root.iconSize + 2 * root.trayPadding
                 implicitWidth: trayLay.children.length > 1 ? trayLay.implicitWidth + 2 * root.trayPadding : 0
 
-                Layout.rightMargin: trayLay.children.length > 1 ? 2 * root.containerPadding : 0
+                Layout.rightMargin: trayLay.children.length > 1 ? root.containerPadding : 0
 
                 Behavior on opacity {
                     NumberAnimation {

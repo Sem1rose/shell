@@ -105,13 +105,12 @@ WrapperMouseArea {
                     }
                 }
 
-                Text {
+                Icon {
                     anchors.centerIn: parent
+                    implicitWidth: parent.implicitWidth / 1.5
+                    implicitHeight: parent.implicitHeight / 1.5
 
-                    text: "&#xef8e;"
-                    textFormat: Text.MarkdownText
-                    font.family: "tabler-icons"
-                    font.pixelSize: parent.width
+                    icon: "\u0035"
                     color: root.selectedAction === 0 ? Config.colors.on_secondary : Config.colors.on_primary_container
 
                     Behavior on color {
@@ -170,13 +169,12 @@ WrapperMouseArea {
                     }
                 }
 
-                Text {
+                Icon {
                     anchors.centerIn: parent
+                    implicitWidth: parent.implicitWidth / 1.5
+                    implicitHeight: parent.implicitHeight / 1.5
 
-                    text: "&#xef8e;"
-                    textFormat: Text.MarkdownText
-                    font.family: "tabler-icons"
-                    font.pixelSize: parent.width
+                    icon: "\u0035"
                     color: root.selectedAction === 1 ? Config.colors.on_secondary : Config.colors.on_primary_container
 
                     Behavior on color {
@@ -235,14 +233,13 @@ WrapperMouseArea {
                     }
                 }
 
-                Text {
+                Icon {
                     anchors.centerIn: parent
+                    implicitWidth: parent.implicitWidth / 1.5
+                    implicitHeight: parent.implicitHeight / 1.5
 
-                    text: "&#xef8e;"
-                    textFormat: Text.MarkdownText
-                    font.family: "tabler-icons"
-                    font.pixelSize: parent.width
-                    color: root.selectedAction === 2 ? Config.colors.on_secondary : Config.colors.on_primary_container
+                    icon: "\u0035"
+                    color: root.selectedAction === 1 ? Config.colors.on_secondary : Config.colors.on_primary_container
 
                     Behavior on color {
                         ColorAnimation {
@@ -299,14 +296,13 @@ WrapperMouseArea {
                     }
                 }
 
-                Text {
+                Icon {
                     anchors.centerIn: parent
+                    implicitWidth: parent.implicitWidth / 1.5
+                    implicitHeight: parent.implicitHeight / 1.5
 
-                    text: "&#xef8e;"
-                    textFormat: Text.MarkdownText
-                    font.family: "tabler-icons"
-                    font.pixelSize: parent.width
-                    color: root.selectedAction === 3 ? Config.colors.on_secondary : Config.colors.on_primary_container
+                    icon: "\u0035"
+                    color: root.selectedAction === 1 ? Config.colors.on_secondary : Config.colors.on_primary_container
 
                     Behavior on color {
                         ColorAnimation {

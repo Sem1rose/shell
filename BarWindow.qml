@@ -17,8 +17,12 @@ PanelWindow {
     property double barItemRadius: barRadius - barPadding
     property double widgetHeight: barHeight - barPadding * 2
 
+    color: "transparent"
+    implicitHeight: barHeight
+
     mask: Region {
         item: leftSection
+
         Region {
             item: rightSection
         }
@@ -28,110 +32,139 @@ PanelWindow {
         top: true
         right: true
     }
-    implicitHeight: barHeight
-
-    color: "transparent"
 
     RowLayout {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
 
-        BarSection {
+        Rectangle {
             id: leftSection
 
-            alignment: Qt.AlignLeft
-            Layout.alignment: Qt.AlignLeft
-            barHeight: root.barHeight
-            barRadius: root.barRadius
-            padding: root.barPadding
+            implicitHeight: root.barHeight
+            color: Config.colors.background
+            bottomRightRadius: root.barRadius
+            implicitWidth: leftContent.implicitWidth + root.barPadding * 2
 
-            children: [
+            Layout.alignment: Qt.AlignLeft
+
+            RowLayout {
+                id: leftContent
+
+                spacing: root.barPadding
+
+                anchors.top: parent.top
+                anchors.topMargin: root.barPadding
+                anchors.left: parent.left
+                anchors.leftMargin: root.barPadding
+
                 Rectangle {
                     color: Config.colors.primary_container
                     radius: root.barItemRadius
 
-                    height: root.widgetHeight
-                    width: workspaces.buttonsWidth + workspaces.margin * 2
+                    implicitHeight: root.widgetHeight
+                    implicitWidth: workspaces.buttonsWidth + workspaces.margin * 2
 
                     Workspaces {
                         id: workspaces
                     }
-                },
-                WrapperMouseArea {
-                    width: 20
-                    height: root.widgetHeight
+                }
 
-                    topMargin: (height - width) / 2
-                    bottomMargin: (height - width) / 2
+                Rectangle {
+                    implicitWidth: 20
+                    implicitHeight: implicitWidth
+                    radius: implicitWidth / 3
+                    color: Config.colors.primary_container
 
-                    onClicked: {
-                        Niri.nextKeyboardLayout();
+                    Text {
+                        anchors.centerIn: parent
+                        text: Niri.activeKeyboardLayout
+
+                        font.family: "Lexend"
+                        font.pixelSize: 11
+                        font.weight: 600
+                        color: Config.colors.on_primary_container
                     }
-                    cursorShape: Qt.PointingHandCursor
 
-                    Rectangle {
-                        color: Config.colors.primary_container
-                        radius: parent.width / 3
+                    MouseArea {
+                        anchors.fill: parent
 
-                        Text {
-                            anchors.centerIn: parent
-                            text: Niri.activeKeyboardLayout
-
-                            font.family: "Lexend"
-                            font.pixelSize: 11
-                            font.weight: 600
-                            color: Config.colors.on_primary_container
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            Niri.nextKeyboardLayout();
                         }
                     }
-                },
+                }
+
                 RoundedImage {
                     source: "/home/semirose/.config/wallpaper/.current-wallpaper"
                     radius: root.barItemRadius
-                    height: root.widgetHeight
-                    width: root.widgetHeight * 16 / 9
+                    implicitHeight: root.widgetHeight
+                    implicitWidth: root.widgetHeight * 16 / 9
                     watchSourceChange: true
                 }
-            ]
+            }
+
+            Corner {
+                color: Config.colors.background
+                size: leftSection.height - root.barRadius + 5
+
+                orientation: "top-left";
+                anchors.left: leftContent.right
+                anchors.leftMargin: root.barPadding
+            }
         }
 
-        BarSection {
+        Rectangle {
             id: rightSection
 
-            alignment: Qt.AlignRight
-            Layout.alignment: Qt.AlignRight
-            barHeight: root.barHeight
-            barRadius: root.widgetHeight / 2 + root.barPadding
-            padding: root.barPadding
+            implicitHeight: root.barHeight
+            color: Config.colors.background
+            bottomLeftRadius: implicitHeight / 2
+            implicitWidth: rightContent.implicitWidth + root.barPadding * 2
 
-            children: [
+            Layout.alignment: Qt.AlignRight
+
+            RowLayout {
+                id: rightContent
+
+                spacing: root.barPadding
+                layoutDirection: Qt.RightToLeft
+
+                anchors.top: parent.top
+                anchors.topMargin: root.barPadding
+                anchors.right: parent.right
+                anchors.rightMargin: root.barPadding
+
                 Tray {
                     parentWindow: root
 
-                    height: root.widgetHeight
-                },
+                    implicitHeight: root.widgetHeight
+                }
+
                 Rectangle {
                     color: Config.colors.primary_container
                     radius: root.widgetHeight / 2
 
-                    height: root.widgetHeight
-                    width: resourceMonitor.implicitWidth
+                    implicitHeight: root.widgetHeight
+                    implicitWidth: resourceMonitor.implicitWidth
 
                     ResourceMonitor {
                         id: resourceMonitor
                     }
-                },
+                }
+
                 Rectangle {
                     color: Config.colors.primary_container
                     radius: root.widgetHeight / 2
 
-                    height: root.widgetHeight
-                    width: networkMonitor.implicitWidth
-                    Behavior on width {
-                        SpringAnimation {
-                            spring: 5
-                            damping: 0.2
-                            mass: 1
+                    implicitHeight: root.widgetHeight
+                    implicitWidth: networkMonitor.implicitWidth
+
+                    Behavior on implicitWidth {
+                        NumberAnimation {
+                           	duration: 300
+                           	easing.type: Easing.OutBack
                         }
                     }
 
@@ -150,17 +183,14 @@ PanelWindow {
                                 color: Network.connected ? Config.colors.on_primary : Config.colors.surface_container_highest
                                 radius: height / 2
 
-                                SvgIcon {
+                                Icon {
                                     id: downloadIcon
-
                                     anchors.centerIn: parent
-                                    width: parent.width / 1.8
-                                    height: parent.height / 1.8
+                                    implicitWidth: parent.width / 1.6
+                                    implicitHeight: parent.height / 1.6
 
-                                    iconName: "arrow-cool-down-rounded"
-                                    fillColor: Config.colors.secondary
-                                    strokeColor: Config.colors.secondary
-                                    strokeWidth: 1
+                                    icon: "\u0021"
+                                    color: Config.colors.secondary
 
                                     Behavior on rotation {
                                         SpringAnimation {
@@ -193,8 +223,17 @@ PanelWindow {
                             }
                         }
                     }
-                },
-            ]
+                }
+            }
+
+            Corner {
+                color: Config.colors.background
+                size: rightSection.height / 2 + 5
+
+                orientation: "top-right";
+                anchors.right: rightContent.left
+                anchors.rightMargin: root.barPadding
+            }
         }
     }
 }
