@@ -5,18 +5,19 @@ import sys
 sfdFile = sys.argv[1]
 directory = sys.argv[2]
 
-svg_files = [f for f in os.listdir(directory) if f.endswith(".svg")]
-remaining_files = [f for f in svg_files if not f[:-4].isdigit()]
+fontFile = "../fonts/iconFont.ttf"
+svgFiles = [f for f in os.listdir(directory) if f.endswith(".svg")]
+remainingFiles = [f for f in svgFiles if not f[:-4].isdigit()]
 
 lastIndex = -1
-for f in svg_files:
-    name_part = f[:-4]
-    if name_part.isdigit():
-        lastIndex = max(lastIndex, int(name_part))
+for f in svgFiles:
+    name = f[:-4]
+    if name.isdigit():
+        lastIndex = max(lastIndex, int(name))
 
 index = lastIndex
-if len(remaining_files) > 0:
-    for filename in remaining_files:
+if len(remainingFiles) > 0:
+    for filename in remainingFiles:
         index += 1
 
         try:
@@ -40,5 +41,6 @@ for i in range(index + 1):
     glyph.round()
 
 font.save(sfdFile)
+font.generate(fontFile, flags=("round"))
 
-subprocess.run(["xdg-open", sfdFile])
+subprocess.run(["fontforge", fontFile])

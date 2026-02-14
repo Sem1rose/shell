@@ -5,8 +5,9 @@ import Quickshell.Services.SystemTray
 import QtQuick
 import QtQuick.Layouts
 
-import qs.services
 import qs.widgets
+import qs.services
+import qs.helpers
 
 PopupWindow {
     id: root
@@ -22,10 +23,10 @@ PopupWindow {
     property real maxWidth: 200
     property real maxHeight: 250
 
-    property real popupPadding: 10
-    property real popupRadius: 26
+    property real popupPadding: 8
+    property real popupRadius: 24
     property real popupItemHeight: Math.max((popupRadius - popupPadding) * 2, 32)
-    property real popupItemMargins: 3
+    property real popupItemMargins: 5
     property real scrollBarThickness: 6
     property real scrollBarheight: 100
     property real scrollBarMargin: 4
@@ -45,9 +46,9 @@ PopupWindow {
     anchor.edges: Edges.Left | (pinned ? Edges.Bottom : Edges.Top)
     anchor.gravity: Edges.Left | Edges.Bottom
     anchor.adjustment: PopupAdjustment.Slide
-    anchor.margins.left: submenu? -popupPadding - 5 : -rightMargin
-    anchor.margins.top: submenu? -popupPadding : (pinned ? 0 : 1) * topMargin
-    anchor.margins.bottom: (pinned ? -1 : 0) * topMargin
+    // anchor.margins.left: submenu? -popupPadding - 5 : -rightMargin
+    anchor.margins.top: submenu? -popupPadding : 0
+    // anchor.margins.bottom: (pinned ? -1 : 0) * topMargin
     mask: Region {
         item: mainLay
     }
@@ -80,8 +81,8 @@ PopupWindow {
 
         hideSubmenu();
 
-        submenuPopup = Windows.tryGetPopupsWindow(root.screen)?.openTrayItemSubmenuAt(parentEntry, popupId + _submenuId.toString(), menu);
         selectedEntry = parentEntry
+        submenuPopup = Windows.tryGetPopupsWindow(root.screen)?.openTrayItemSubmenuAt(parentEntry, popupId + _submenuId.toString(), menu);
 
         _submenuId++;
     }
@@ -95,15 +96,15 @@ PopupWindow {
         if (submenuPopup !== null) {
             hideSubmenu();
         } else {
-            submenuPopup = Windows.tryGetPopupsWindow(root.screen)?.openTrayItemSubmenuAt(parentEntry, popupId + _submenuId.toString(), menu);
             selectedEntry = parentEntry
+            submenuPopup = Windows.tryGetPopupsWindow(root.screen)?.openTrayItemSubmenuAt(parentEntry, popupId + _submenuId.toString(), menu);
 
             _submenuId++;
         }
     }
     function changeSelectedEntry(entry: var) {
-        hideSubmenu();
         selectedEntry = entry;
+        hideSubmenu();
     }
 
     ParallelAnimation {
@@ -181,21 +182,72 @@ PopupWindow {
         property real _heightFactor: root.submenu? 1 : 0
         property real _widthFactor: 0
 
-        clip: true
         radius: root.popupRadius
         topRightRadius: root.pinned || root.submenu? undefined : 14
         opacity: 0
-        color: "red"
+        color: Config.colors.background
         implicitWidth: _widthFactor * root.maxWidth
         implicitHeight: _heightFactor * (clippingContainer.implicitHeight + 2 * root.popupPadding)
 
         anchors.right: parent.right
+        anchors.rightMargin: submenu? popupPadding + 5 : rightMargin
         anchors.top: parent.top
+        anchors.topMargin: submenu? 0 : topMargin
+
+
+        // Icon {
+        //     id: pinUnpin
+        //     visible: !root.submenu
+
+        //     z: 1
+        //     radius: 6
+        //     scale: 0.8
+        //     icon: root.pinned? "\u0045" : "\u0046"
+        //     foregroundColor: pinUnpinMouseArea.containsMouse? Config.colors.primary : (root.pinned ? Config.colors.on_primary : Config.colors.primary)
+        //     backgroundColor: pinUnpinMouseArea.containsMouse? Config.colors.inverse_primary : (root.pinned ? Config.colors.primary : Config.colors.surface_container_highest)
+        //     implicitWidth: 20
+        //     implicitHeight: 20
+
+        //     anchors.right: parent.right
+
+        //     Behavior on foregroundColor {
+        //         ColorAnimation {
+        //            	duration: 300
+        //             easing.type: Easing.OutExpo
+        //         }
+        //     }
+        //     Behavior on backgroundColor {
+        //         ColorAnimation {
+        //            	duration: 300
+        //             easing.type: Easing.OutExpo
+        //         }
+        //     }
+
+        //     MouseArea {
+        //         id: pinUnpinMouseArea
+        //         anchors.fill: parent
+
+        //         hoverEnabled: true
+        //         cursorShape: Qt.PointingHandCursor
+
+        //         onClicked: mouse => {
+        //             if (root.pinned)
+        //                 Config.trayUnpinItem(root.popupId)
+        //             else
+        //                 Config.trayPinItem(root.popupId)
+
+        //             root.triggered();
+        //             root.hide();
+        //         }
+        //     }
+        // }
 
         Rectangle {
             id: scrollTrough
             visible: flickable.addScrollBar
+            clip: true
 
+            color: Config.colors.surface_bright
             radius: implicitWidth / 2
             implicitWidth: root.scrollBarThickness
             implicitHeight: parent.implicitHeight - 3 * root.popupRadius
@@ -203,7 +255,6 @@ PopupWindow {
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: clippingContainer.right
             anchors.leftMargin: root.scrollBarMargin
-            clip: true
 
             MouseArea {
                 anchors.fill: parent
@@ -257,7 +308,7 @@ PopupWindow {
                 id: scrollHandle
 
                 enabled: false
-                color: "orange"
+                color: Config.colors.secondary
                 radius: implicitWidth / 2
                 implicitWidth: parent.implicitWidth
                 implicitHeight: root.scrollBarheight
@@ -342,13 +393,166 @@ PopupWindow {
                             required property QsMenuEntry modelData
                             property bool selected: root.selectedEntry === del
 
-                            Layout.alignment: Qt.AlignHCenter
-
-                            color: selected? "magenta" : "green"
+                            color: modelData.isSeparator? Config.colors.surface_bright : selected? Config.colors.primary : modelData.enabled? Config.colors.surface_container : "transparent"
                             radius: root.popupRadius - root.popupPadding
-                            implicitHeight: modelData.isSeparator? 2 : root.popupItemHeight
+                            implicitHeight: modelData.isSeparator? 2 : modelData.enabled? root.popupItemHeight : text.contentHeight * 1.5
                             implicitWidth: modelData.isSeparator? 100 : flickable.implicitWidth
                             enabled: modelData.enabled
+
+                            Layout.alignment: Qt.AlignHCenter
+                            Layout.topMargin: modelData.isSeparator? 2 : 0
+                            Layout.bottomMargin: modelData.isSeparator? 2 : 0
+
+
+                            Behavior on color {
+                                ColorAnimation {
+                                   	duration: 300
+                                    easing.type: Easing.OutExpo
+                                }
+                            }
+
+                            RowLayout {
+                                id: miscContainer
+
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.left: parent.left
+                                anchors.leftMargin: del.radius / 2
+
+                                Icon {
+                                    id: chevronIcon
+                                    visible: del.modelData.hasChildren
+
+                                    foregroundColor: del.selected? Config.colors.primary : modelData.enabled? Config.colors.on_surface : Config.colors.background
+                                    backgroundColor: del.selected? Config.colors.primary_container : modelData.enabled? Config.colors.surface_bright : Config.colors.surface_container_highest
+                                    radius: implicitHeight / 2
+                                    scale: 1.5
+
+                                    icon: "\u0042"
+                                    implicitWidth: del.radius
+                                    implicitHeight: implicitWidth
+
+                                    Behavior on foregroundColor {
+                                        ColorAnimation {
+                                           	duration: 200
+                                            easing.type: Easing.OutCubic
+                                        }
+                                    }
+                                    Behavior on rotation {
+                                        NumberAnimation {
+                                           	duration: 400
+                                            easing.type: Easing.OutBack
+                                        }
+                                    }
+
+                                    Connections {
+                                        target: root
+
+                                        function onSubmenuPopupChanged() {
+                                            if (del.selected)
+                                                chevronIcon.rotation += root.submenuPopup !== null ? 180 : -180;
+                                            else
+                                                chevronIcon.rotation = 0;
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    id: checkBox
+                                    visible: del.modelData.buttonType !== 0
+
+                                    property bool isCheckBox: del.modelData.buttonType === 1
+                                    property bool checked: del.modelData.checkState === 2
+
+                                    implicitWidth: del.radius
+                                    implicitHeight: implicitWidth
+                                    radius: isCheckBox ? implicitHeight / 3 : implicitHeight
+                                    color: !isCheckBox? "transparent" : (checkBox.checked? (del.selected? Config.colors.on_primary : modelData.enabled ? Config.colors.primary : Color.modifyValue(Config.colors.surface_bright, 0.3)) : "transparent")
+
+                                    border {
+                                        color: del.selected? Config.colors.background : modelData.enabled? Config.colors.on_surface : (isCheckBox? Config.colors.surface_bright : Color.modifyValue(Config.colors.surface_bright, 0.3))
+                                        width: checked && isCheckBox? 0 : 2
+                                    }
+
+                                    Behavior on color {
+                                        ColorAnimation {
+                                           	duration: 200
+                                            easing.type: Easing.OutCubic
+                                        }
+                                    }
+                                    Behavior on border.color {
+                                        ColorAnimation {
+                                           	duration: 200
+                                            easing.type: Easing.OutCubic
+                                        }
+                                    }
+
+                                    Icon {
+                                        icon: "\u0044"
+                                        foregroundColor: checkBox.isCheckBox && checkBox.checked? (del.selected? Config.colors.primary : modelData.enabled ? Config.colors.on_primary : Config.colors.background) : "transparent"
+                                        backgroundColor: !checkBox.isCheckBox && checkBox.checked? (del.selected? Config.colors.on_primary : modelData.enabled ? Config.colors.primary : Color.modifyValue(Config.colors.surface_bright, 0.3)) : "transparent"
+
+                                        scale: 1.4
+                                        y: (parent.implicitHeight - implicitHeight) / 2
+                                        x: (parent.implicitWidth - implicitWidth) / 2
+                                        radius: checkBox.radius
+                                        implicitHeight: parent.implicitHeight - (checkBox.isCheckBox ? 0 : 8)
+                                        implicitWidth: parent.implicitWidth - (checkBox.isCheckBox ? 0 : 8)
+
+                                        Behavior on backgroundColor {
+                                            ColorAnimation {
+                                               	duration: 200
+                                                easing.type: Easing.OutCubic
+                                            }
+                                        }
+                                        Behavior on foregroundColor {
+                                            ColorAnimation {
+                                               	duration: 200
+                                                easing.type: Easing.OutCubic
+                                            }
+                                        }
+                                    }
+
+                                }
+
+                                RoundedImage {
+                                    id: icon
+                                    visible: del.modelData.icon !== null && del.modelData.icon !== ""
+
+                                    source: del.modelData.icon
+
+                                    radius: implicitHeight / 3
+                                    implicitWidth: del.radius
+                                    implicitHeight: implicitWidth
+                                }
+                            }
+
+                            Text {
+                                id: text
+                                visible: !del.modelData.isSeparator
+
+                                text: del.modelData.text
+                                color: del.selected? Config.colors.on_primary : modelData.enabled? Config.colors.on_surface : Color.modifyValue(Config.colors.surface_container_highest, 0.5)
+
+                                font.family: "Lexend"
+                                font.pixelSize: 12
+                                font.weight: 600
+                                horizontalAlignment: modelData.enabled? Text.AlignLeft : Text.AlignHCenter
+                                elide: Text.ElideRight
+
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.left: miscContainer.right
+                                anchors.leftMargin: del.radius / 2
+                                anchors.right: parent.right
+                                anchors.rightMargin: del.radius
+                                anchors.margins: del.radius
+
+                                Behavior on color {
+                                    ColorAnimation {
+                                       	duration: 200
+                                        easing.type: Easing.OutCubic
+                                    }
+                                }
+                            }
 
                             MouseArea {
                                 enabled: del.modelData.enabled && !del.modelData.isSeparator
@@ -364,7 +568,6 @@ PopupWindow {
                                         } else {
                                             root.changeSelectedEntry(del);
                                         }
-                                    } else {
                                     }
                                 }
                                 onClicked: mouse => {
@@ -372,22 +575,13 @@ PopupWindow {
                                         if (del.modelData.hasChildren) {
                                             root.toggleSubmenu(del, del.modelData);
                                         } else {
-
+                                            del.modelData.triggered();
 
                                             root.triggered();
                                             root.hide();
                                         }
                                     }
                                 }
-                            }
-
-                            Text {
-                                visible: del.modelData.hasChildren
-                                text: "A"
-                                color: "black"
-                                font.bold: true
-                                anchors.top: del.top
-                                anchors.left: del.left
                             }
                         }
                     }
@@ -401,12 +595,20 @@ PopupWindow {
 
                         Layout.alignment: Qt.AlignHCenter
 
-                        color: selected? "magenta" : "green"
-                        radius: root.popupRadius - root.popupPadding
-                        implicitHeight: root.popupItemHeight
-                        implicitWidth: flickable.implicitWidth
+                        radius: 6
+                        implicitHeight: 20
+                        implicitWidth: implicitHeight
+                        color: pinUnpinMouseArea.containsMouse? Config.colors.inverse_primary : (root.pinned ? Config.colors.primary : Config.colors.surface_container_highest)
+
+                        Behavior on color {
+                            ColorAnimation {
+                               	duration: 300
+                                easing.type: Easing.OutExpo
+                            }
+                        }
 
                         MouseArea {
+                            id: pinUnpinMouseArea
                             anchors.fill: parent
 
                             hoverEnabled: true
@@ -429,11 +631,20 @@ PopupWindow {
                             }
                         }
 
-                        Text {
-                            text: root.pinned? "U" : "P"
-                            color: "black"
-                            font.bold: true
-                            anchors.centerIn: pinUnpin
+                        Icon {
+                            scale: 0.8
+                            icon: root.pinned? "\u0045" : "\u0046"
+                            foregroundColor: pinUnpinMouseArea.containsMouse? Config.colors.primary : (root.pinned ? Config.colors.on_primary : Config.colors.primary)
+
+                            implicitHeight: parent.implicitHeight
+                            implicitWidth: implicitHeight
+
+                            Behavior on backgroundColor {
+                                ColorAnimation {
+                                   	duration: 300
+                                    easing.type: Easing.OutExpo
+                                }
+                            }
                         }
                     }
                 }

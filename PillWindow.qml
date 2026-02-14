@@ -242,7 +242,7 @@ PanelWindow {
 
             Icon {
                 icon: Volume.inputMuted ? "\u0030" : Volume.inputVolume < 0.3 ? "\u002e" : "\u002f"
-                color: Color.changeOpacity(Volume.inputMuted ? Config.colors.secondary : Config.colors.primary, left.big || left.expanded || leftCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
+                foregroundColor: Color.changeOpacity(Volume.inputMuted ? Config.colors.secondary : Config.colors.primary, left.big || left.expanded || leftCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
 
                 x: (left.size - implicitWidth) / 2
                 y: (left.size - implicitHeight) / 2
@@ -255,7 +255,7 @@ PanelWindow {
                         easing.type: Easing.OutCubic
                     }
                 }
-                Behavior on color {
+                Behavior on foregroundColor {
                     ColorAnimation {
                         duration: 300
                         easing.type: Easing.OutCubic
@@ -535,7 +535,7 @@ PanelWindow {
 
             Icon {
                 icon: Volume.outputMuted ? "\u003e" : Volume.outputVolume < 0.1 ? "\u003f" : Volume.outputVolume < 0.5 ? "\u003d" : "\u0040"
-                color: Color.changeOpacity(Volume.inputMuted ? Config.colors.secondary : Config.colors.primary, right.big || right.expanded || rightCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
+                foregroundColor: Color.changeOpacity(Volume.inputMuted ? Config.colors.secondary : Config.colors.primary, right.big || right.expanded || rightCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
 
                 x: (right.size - width) / 2
                 y: (right.size - height) / 2
@@ -548,7 +548,7 @@ PanelWindow {
                         easing.type: Easing.OutCubic
                     }
                 }
-                Behavior on color {
+                Behavior on foregroundColor {
                     ColorAnimation {
                         duration: 300
                         easing.type: Easing.OutCubic

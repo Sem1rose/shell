@@ -33,6 +33,8 @@ Singleton {
         id: iconFontLoader
 
         source: "../data/fonts/iconFont.ttf"
+
+        onStatusChanged: if (iconFontLoader.status == FontLoader.Error) {console.log('Error while loading font file, retrying..'); iconFontErrorReloadTimer.running = true}
     }
 
     FileView {
@@ -40,6 +42,18 @@ Singleton {
 
         watchChanges: true
         onFileChanged: {
+            iconFontLoader.source = ""
+            iconFontLoader.source = "../data/fonts/iconFont.ttf"
+        }
+    }
+
+    Timer {
+        id: iconFontErrorReloadTimer
+
+        interval: 1000
+        running: iconFontLoader.status == FontLoader.Error
+
+        onTriggered: {
             iconFontLoader.source = ""
             iconFontLoader.source = "../data/fonts/iconFont.ttf"
         }

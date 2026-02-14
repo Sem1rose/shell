@@ -111,9 +111,9 @@ WrapperMouseArea {
                     implicitHeight: parent.implicitHeight / 1.5
 
                     icon: "\u0035"
-                    color: root.selectedAction === 0 ? Config.colors.on_secondary : Config.colors.on_primary_container
+                    foregroundColor: root.selectedAction === 0 ? Config.colors.on_secondary : Config.colors.on_primary_container
 
-                    Behavior on color {
+                    Behavior on foregroundColor {
                         ColorAnimation {
                             duration: 300
                             easing.type: Easing.OutCubic
@@ -175,9 +175,9 @@ WrapperMouseArea {
                     implicitHeight: parent.implicitHeight / 1.5
 
                     icon: "\u0035"
-                    color: root.selectedAction === 1 ? Config.colors.on_secondary : Config.colors.on_primary_container
+                    foregroundColor: root.selectedAction === 1 ? Config.colors.on_secondary : Config.colors.on_primary_container
 
-                    Behavior on color {
+                    Behavior on foregroundColor {
                         ColorAnimation {
                             duration: 300
                             easing.type: Easing.OutCubic
@@ -239,9 +239,9 @@ WrapperMouseArea {
                     implicitHeight: parent.implicitHeight / 1.5
 
                     icon: "\u0035"
-                    color: root.selectedAction === 1 ? Config.colors.on_secondary : Config.colors.on_primary_container
+                    foregroundColor: root.selectedAction === 1 ? Config.colors.on_secondary : Config.colors.on_primary_container
 
-                    Behavior on color {
+                    Behavior on foregroundColor {
                         ColorAnimation {
                             duration: 300
                             easing.type: Easing.OutCubic
@@ -302,9 +302,9 @@ WrapperMouseArea {
                     implicitHeight: parent.implicitHeight / 1.5
 
                     icon: "\u0035"
-                    color: root.selectedAction === 1 ? Config.colors.on_secondary : Config.colors.on_primary_container
+                    foregroundColor: root.selectedAction === 1 ? Config.colors.on_secondary : Config.colors.on_primary_container
 
-                    Behavior on color {
+                    Behavior on foregroundColor {
                         ColorAnimation {
                             duration: 300
                             easing.type: Easing.OutCubic

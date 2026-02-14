@@ -46,7 +46,7 @@ Item {
 
                 Icon {
                     icon: "\u0027"
-                    color: Config.colors.secondary
+                    foregroundColor: Config.colors.secondary
 
                     anchors.centerIn: parent
                     implicitWidth: parent.implicitWidth - 15
@@ -88,7 +88,7 @@ Item {
 
                 Icon {
                     icon: "\u002d"
-                    color: Config.colors.secondary
+                    foregroundColor: Config.colors.secondary
 
                     anchors.centerIn: parent
                     implicitWidth: parent.implicitWidth - 20
@@ -130,7 +130,7 @@ Item {
 
                 Icon {
                     icon: "\u002b"
-                    color: Config.colors.secondary
+                    foregroundColor: Config.colors.secondary
 
                     anchors.centerIn: parent
                     implicitWidth: parent.implicitWidth - 20

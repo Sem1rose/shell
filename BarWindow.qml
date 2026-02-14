@@ -190,7 +190,7 @@ PanelWindow {
                                     implicitHeight: parent.height / 1.6
 
                                     icon: "\u0021"
-                                    color: Config.colors.secondary
+                                    foregroundColor: Config.colors.secondary
 
                                     Behavior on rotation {
                                         SpringAnimation {

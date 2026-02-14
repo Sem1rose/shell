@@ -72,7 +72,7 @@ PanelWindow {
         // console.log("creating popup", id)
         closeTrayContextPopups();
 
-        contextMenus.push({"anchorItem": item, "submenu": false, "id": id, "menu": menu, "topMargin": pinned? 16 + 5 : 4, "rightMargin": pinned? 0 : 4, "pinned": pinned})
+        contextMenus.push({"anchorItem": item, "submenu": false, "id": id, "menu": menu, "topMargin": pinned? 14 + 4 : 4, "rightMargin": pinned? 0 : 4, "pinned": pinned})
 
         closeCallbacks.trayContextPopup = id
     }
@@ -114,7 +114,8 @@ PanelWindow {
                 root.destroyTrayItemContextPopup(contextPopup.popupId)
             }
             onTriggered: {
-                root.closeTrayContextPopups()
+                // root.closeTrayContextPopups()
+                root.closePopups()
             }
         }
     }

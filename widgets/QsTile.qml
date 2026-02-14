@@ -79,7 +79,7 @@ Rectangle {
         Icon {
             id: icon
 
-            color: root.toggled ? Config.colors.on_primary : (tileMouseArea.containsMouse ? Config.colors.on_secondary_container : Config.colors.secondary)
+            foregroundColor: root.toggled ? Config.colors.on_primary : (tileMouseArea.containsMouse ? Config.colors.on_secondary_container : Config.colors.secondary)
 
             // anchors.centerIn: parent
             y: (parent.implicitHeight - implicitHeight) / 2
@@ -87,7 +87,7 @@ Rectangle {
             implicitHeight: parent.implicitHeight / 1.75
             implicitWidth: implicitHeight
 
-            Behavior on color {
+            Behavior on foregroundColor {
                 ColorAnimation {
                     duration: 200
                     easing.type: Easing.OutCubic

@@ -40,47 +40,59 @@ Item {
             layoutDirection: Qt.RightToLeft
             anchors.verticalCenter: parent.verticalCenter
 
-            Rectangle {
+            Icon {
                 id: expandButton
 
+                visible: implicitWidth > 0
                 enabled: root.trayPopupCanOpen
-                color: root.trayPopupOpened? Config.colors.primary : Color.changeOpacity(Config.colors.background, 0.8)
 
+                scale: 1.3
+                icon: "\u0022"
+                foregroundColor: !enabled? Color.modifyValue(Config.colors.surface_bright, 0.3) : root.trayPopupOpened? Config.colors.on_primary : Config.colors.primary
+                backgroundColor: root.trayPopupOpened? Config.colors.primary : Color.changeOpacity(Config.colors.background, 0.8)
+                rotation: root.trayPopupOpened ? 180 : 0
                 radius: root.iconRadius + root.containerPadding
-                implicitWidth: root.iconSize + root.containerPadding * 2
-                implicitHeight: implicitWidth
+                implicitWidth: enabled ? root.iconSize + root.containerPadding * 2 : 0
+                implicitHeight: root.iconSize + root.containerPadding * 2
+                vAlignIcon: true
 
-                Layout.rightMargin: 2 * root.containerPadding
-                Layout.leftMargin: root.containerPadding
+                Layout.rightMargin: enabled ? 2 * root.containerPadding : 0
+                Layout.leftMargin: enabled ? root.containerPadding : 0
 
-                Behavior on color {
+                Behavior on backgroundColor {
                     ColorAnimation {
                        	duration: 200
                        	easing.type: Easing.OutQuad
                     }
                 }
-
-                Icon {
-                    id: icon
-
-                    scale: 1.3
-                    icon: "\u0022"
-                    color: root.trayPopupOpened? Config.colors.on_primary : Config.colors.primary
-
-                    anchors.fill: parent
-                    rotation: root.trayPopupOpened ? 180 : 0
-
-                    Behavior on rotation {
-                        NumberAnimation {
-                           	duration: 300
-                           	easing.type: Easing.OutBack
-                        }
+                Behavior on foregroundColor {
+                    ColorAnimation {
+                       	duration: 200
+                       	easing.type: Easing.OutQuad
                     }
-                    Behavior on color {
-                        ColorAnimation {
-                           	duration: 200
-                           	easing.type: Easing.OutQuad
-                        }
+                }
+                Behavior on implicitWidth {
+                    NumberAnimation {
+                       	duration: 300
+                       	easing.type: Easing.OutBack
+                    }
+                }
+                Behavior on Layout.rightMargin {
+                    NumberAnimation {
+                       	duration: 300
+                       	easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on Layout.leftMargin {
+                    NumberAnimation {
+                       	duration: 300
+                       	easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on rotation {
+                    NumberAnimation {
+                       	duration: 300
+                       	easing.type: Easing.OutBack
                     }
                 }
 

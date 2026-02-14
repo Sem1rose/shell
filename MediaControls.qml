@@ -193,7 +193,7 @@ WrapperItem {
 
                 Icon {
                     icon: root.modelData.isPlaying ? "\u0033" : "\u0034"
-                    color: root.modelData.isPlaying ? Config.colors.on_primary : (playPauseMouseArea.containsMouse ? Config.colors.primary : Config.colors.secondary)
+                    foregroundColor: root.modelData.isPlaying ? Config.colors.on_primary : (playPauseMouseArea.containsMouse ? Config.colors.primary : Config.colors.secondary)
 
                     anchors.centerIn: parent
                     implicitWidth: parent.width / 1.7
@@ -226,7 +226,7 @@ WrapperItem {
 
                 Icon {
                     icon: "\u003a"
-                    color: root.modelData.canGoPrevious ? Config.colors.secondary : Config.colors.surface_variant
+                    foregroundColor: root.modelData.canGoPrevious ? Config.colors.secondary : Config.colors.surface_variant
 
                     anchors.fill: parent
                 }
@@ -260,7 +260,7 @@ WrapperItem {
 
                 Icon {
                     icon: root.modelData.shuffle ? "\u0024" : "\u0023"
-                    color: root.modelData.shuffleSupported ? (root.modelData.shuffle ? Config.colors.on_primary : Config.colors.surface_variant) : Config.colors.surface_container_highest
+                    foregroundColor: root.modelData.shuffleSupported ? (root.modelData.shuffle ? Config.colors.on_primary : Config.colors.surface_variant) : Config.colors.surface_container_highest
 
                     y: (parent.implicitHeight - implicitHeight) / 2
                     x: (parent.implicitWidth - implicitWidth) / 2
@@ -354,7 +354,7 @@ WrapperItem {
 
                 Icon {
                     icon: root.modelData.loopState === MprisLoopState.Track ? "\u0036" : "\u0037"
-                    color: root.modelData.loopSupported ? (root.modelData.loopState !== MprisLoopState.None ? Config.colors.on_primary : Config.colors.surface_variant) : Config.colors.surface_container_highest
+                    foregroundColor: root.modelData.loopSupported ? (root.modelData.loopState !== MprisLoopState.None ? Config.colors.on_primary : Config.colors.surface_variant) : Config.colors.surface_container_highest
 
                     y: (parent.implicitHeight - implicitHeight) / 2
                     x: (parent.implicitWidth - implicitWidth) / 2
@@ -382,7 +382,7 @@ WrapperItem {
 
                 Icon {
                     icon: "\u0039"
-                    color: root.modelData.canGoPrevious ? Config.colors.secondary : Config.colors.surface_variant
+                    foregroundColor: root.modelData.canGoPrevious ? Config.colors.secondary : Config.colors.surface_variant
 
                     anchors.fill: parent
                 }
