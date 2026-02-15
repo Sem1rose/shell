@@ -371,23 +371,8 @@ PanelWindow {
                         children[current].show();
                     }
 
-                    // Timer {
-                    //     interval: 2000
-                    //     running: true
-                    //     repeat: true
-
-                    //     property int zby: 1
-
-                    //     onTriggered: {
-                    //         var x = stackLayout.selectedIndex;
-                    //         x += zby
-                    //         if (x >= stackLayout.children.length || x < 0) {
-                    //             zby *= -1
-                    //             x += 2 * zby
-                    //         }
-
-                    //         stackLayout.selectedIndex = x;
-                    //     }
+                    // Component.onCompleted: {
+                    //     selectedIndex = 1
                     // }
 
                     children: [

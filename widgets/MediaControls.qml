@@ -9,15 +9,15 @@ import qs.services
 import qs.widgets
 import qs.widgets.progress
 
-WrapperItem {
+Item {
     id: root
 
     required property MprisPlayer modelData
     property string artworkUrl
     property string artworkPath
+    property real margins: 15
 
-    margin: 15
-    implicitHeight: columnLay.implicitHeight + margin
+    implicitHeight: columnLay.implicitHeight + margins
 
     Component.onCompleted: {
         loadArtwork();
@@ -77,9 +77,16 @@ WrapperItem {
         id: columnLay
         spacing: 10
 
+        anchors.top: parent.top
+        anchors.topMargin: root.margins
+        anchors.left: parent.left
+        anchors.leftMargin: root.margins
+
+        implicitWidth: root.implicitWidth - root.margins * 2
+
         RowLayout {
             spacing: 10
-            Layout.preferredWidth: root.implicitWidth
+            Layout.preferredWidth: parent.implicitWidth
 
             RoundedImage {
                 id: artwork
@@ -203,7 +210,7 @@ WrapperItem {
         }
 
         RowLayout {
-            Layout.preferredWidth: root.implicitWidth
+            Layout.preferredWidth: parent.implicitWidth
             spacing: 10
 
             Rectangle {

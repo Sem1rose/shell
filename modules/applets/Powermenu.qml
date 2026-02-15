@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 
 import qs.services
+import qs.helpers
 import qs.widgets
 
 WrapperMouseArea {
@@ -13,14 +14,24 @@ WrapperMouseArea {
     bottomMargin: 0
 
     readonly property real buttonsSize: 110
-    readonly property real confirmationRadius: 30
+    readonly property real confirmationRadius: 40
     readonly property real topLeftRadius: (selectedAction === 0 ? buttonsSize / 3 : buttonsSize / 2) + margin
     readonly property real topRightRadius: (selectedAction === 3 ? buttonsSize / 3 : buttonsSize / 2) + margin
     readonly property real bottomLeftRadius: (showConfirmation ? confirmationRadius : (selectedAction === 0 ? buttonsSize / 3 : buttonsSize / 2)) + margin
     readonly property real bottomRightRadius: (showConfirmation ? confirmationRadius : (selectedAction === 3 ? buttonsSize / 3 : buttonsSize / 2)) + margin
 
-    property bool showConfirmation: false
+    property color buttonColor: Config.colors.surface_container_high
+    property color buttonHighlightedColor: Config.colors.primary
+    property real iconSize: 2
+    property color iconColor: Color.modifyValue(Config.colors.surface_bright, 0.4)
+    property color iconHighlightedColor: Config.colors.on_primary
+
     property int selectedAction: 0
+    property bool showConfirmation: false
+
+    onSelectedActionChanged: {
+        console.log(selectedAction)
+    }
 
     onShowConfirmationChanged: {
         if (showConfirmation) {
@@ -59,314 +70,119 @@ WrapperMouseArea {
             spacing: root.margin
             Layout.bottomMargin: root.margin
 
-            Rectangle {
-                color: root.selectedAction === 0 ? Config.colors.primary : Config.colors.inverse_primary
-                radius: root.selectedAction === 0 ? implicitHeight / 3 : implicitHeight / 2
-                implicitWidth: root.buttonsSize
-                implicitHeight: root.buttonsSize
+            Repeater {
+                model: 4
 
-                KeyNavigation.right: parent.children[1]
-                KeyNavigation.tab: parent.children[1]
-                KeyNavigation.backtab: parent.children[3]
+                Rectangle {
+                    required property int index
+                    property bool selected: root.selectedAction === index
 
-                Keys.onPressed: event => {
-                    if (event.key === Qt.Key_Return) {
-                        root.executeAction();
+                    color: selected ? root.buttonHighlightedColor : root.buttonColor
+                    radius: selected ? implicitHeight / 3 : implicitHeight / 2
+                    implicitWidth: root.buttonsSize
+                    implicitHeight: root.buttonsSize
 
-                        event.accepted = true;
+                    // for some reason this doesn't work with Repeater
+                    // KeyNavigation.right: index === 3 ? parent.children[index] : parent.children[index + 1]
+                    // KeyNavigation.tab: parent.children[index === 3 ? 0 : index + 1]
+                    // KeyNavigation.left: index === 0 ? parent.children[index] : parent.children[index - 1]
+                    // KeyNavigation.backtab: parent.children[index === 0 ? 3 : index - 1]
+
+                    Keys.onPressed: event => {
+                        switch (event.key) {
+                            case Qt.Key_Return:
+                                if (index === 0)
+                                    root.executeAction()
+                                else {
+                                    root.selectedAction = index;
+                                    root.showConfirmation = true;
+                                }
+
+                                event.accepted = true;
+                            break;
+                            case Qt.Key_Right:
+                                root.selectedAction = Math.min(3, index + 1);
+
+                                event.accepted = true;
+                            break;
+                            case Qt.Key_Left:
+                                root.selectedAction = Math.max(0, index - 1);
+
+                                event.accepted = true;
+                            break;
+                            case Qt.Key_Tab:
+                                root.selectedAction = index === 3 ? 0 : index + 1;
+
+                                event.accepted = true;
+                            break;
+                            case Qt.Key_Backtab:
+                                root.selectedAction = index === 0 ? 3 : index - 1;
+
+                                event.accepted = true;
+                            default:
+                            break;
+                        }
                     }
-                }
-                onFocusChanged: {
-                    if (focus)
-                        root.selectedAction = 0;
-                }
-
-                Behavior on radius {
-                    NumberAnimation {
-                        duration: 200
-                        easing.type: Easing.OutCubic
+                    onSelectedChanged: {
+                        if (selected)
+                            focus = true;
                     }
-                }
-                Behavior on color {
-                    ColorAnimation {
-                        duration: 300
-                        easing.type: Easing.OutCubic
-                    }
-                }
 
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-
-                    onClicked: {
-                        root.selectedAction = 0;
-                        root.executeAction();
-                    }
-                }
-
-                Icon {
-                    anchors.centerIn: parent
-                    implicitWidth: parent.implicitWidth / 1.5
-                    implicitHeight: parent.implicitHeight / 1.5
-
-                    icon: "\u0035"
-                    foregroundColor: root.selectedAction === 0 ? Config.colors.on_secondary : Config.colors.on_primary_container
-
-                    Behavior on foregroundColor {
-                        ColorAnimation {
-                            duration: 300
+                    Behavior on radius {
+                        NumberAnimation {
+                            duration: 200
                             easing.type: Easing.OutCubic
                         }
                     }
-                }
-            }
-            Rectangle {
-                color: root.selectedAction === 1 ? Config.colors.primary : Config.colors.inverse_primary
-                radius: root.selectedAction === 1 ? implicitHeight / 3 : implicitHeight / 2
-                implicitWidth: root.buttonsSize
-                implicitHeight: root.buttonsSize
-
-                KeyNavigation.right: parent.children[2]
-                KeyNavigation.tab: parent.children[2]
-                KeyNavigation.left: parent.children[0]
-                KeyNavigation.backtab: parent.children[0]
-
-                Keys.onPressed: event => {
-                    if (event.key === Qt.Key_Return) {
-                        root.selectedAction = 1;
-                        root.showConfirmation = true;
-
-                        event.accepted = true;
-                    }
-                }
-                onFocusChanged: {
-                    if (focus)
-                        root.selectedAction = 1;
-                }
-
-                Behavior on radius {
-                    NumberAnimation {
-                        duration: 200
-                        easing.type: Easing.OutCubic
-                    }
-                }
-                Behavior on color {
-                    ColorAnimation {
-                        duration: 300
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-
-                    onClicked: {
-                        root.selectedAction = 1;
-                        root.showConfirmation = true;
-                    }
-                }
-
-                Icon {
-                    anchors.centerIn: parent
-                    implicitWidth: parent.implicitWidth / 1.5
-                    implicitHeight: parent.implicitHeight / 1.5
-
-                    icon: "\u0035"
-                    foregroundColor: root.selectedAction === 1 ? Config.colors.on_secondary : Config.colors.on_primary_container
-
-                    Behavior on foregroundColor {
+                    Behavior on color {
                         ColorAnimation {
-                            duration: 300
+                            duration: 200
                             easing.type: Easing.OutCubic
                         }
                     }
-                }
-            }
-            Rectangle {
-                color: root.selectedAction === 2 ? Config.colors.primary : Config.colors.inverse_primary
-                radius: root.selectedAction === 2 ? implicitHeight / 3 : implicitHeight / 2
-                implicitWidth: root.buttonsSize
-                implicitHeight: root.buttonsSize
 
-                KeyNavigation.right: parent.children[3]
-                KeyNavigation.tab: parent.children[3]
-                KeyNavigation.backtab: parent.children[1]
-                KeyNavigation.left: parent.children[1]
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
 
-                Keys.onPressed: event => {
-                    if (event.key === Qt.Key_Return) {
-                        root.selectedAction = 2;
-                        root.showConfirmation = true;
+                        onClicked: {
+                            root.selectedAction = parent.index;
 
-                        event.accepted = true;
-                    }
-                }
-                onFocusChanged: {
-                    if (focus)
-                        root.selectedAction = 2;
-                }
-
-                Behavior on radius {
-                    NumberAnimation {
-                        duration: 200
-                        easing.type: Easing.OutCubic
-                    }
-                }
-                Behavior on color {
-                    ColorAnimation {
-                        duration: 300
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-
-                    onClicked: {
-                        root.selectedAction = 2;
-                        root.showConfirmation = true;
-                    }
-                }
-
-                Icon {
-                    anchors.centerIn: parent
-                    implicitWidth: parent.implicitWidth / 1.5
-                    implicitHeight: parent.implicitHeight / 1.5
-
-                    icon: "\u0035"
-                    foregroundColor: root.selectedAction === 1 ? Config.colors.on_secondary : Config.colors.on_primary_container
-
-                    Behavior on foregroundColor {
-                        ColorAnimation {
-                            duration: 300
-                            easing.type: Easing.OutCubic
+                            if (parent.index === 0)
+                                root.executeAction();
+                            else
+                                root.showConfirmation = true;
                         }
                     }
-                }
-            }
-            Rectangle {
-                color: root.selectedAction === 3 ? Config.colors.primary : Config.colors.inverse_primary
-                radius: root.selectedAction === 3 ? implicitHeight / 3 : implicitHeight / 2
-                implicitWidth: root.buttonsSize
-                implicitHeight: root.buttonsSize
 
-                KeyNavigation.tab: parent.children[0]
-                KeyNavigation.left: parent.children[2]
-                KeyNavigation.backtab: parent.children[2]
+                    Icon {
+                        anchors.centerIn: parent
+                        implicitWidth: parent.implicitWidth / root.iconSize
+                        implicitHeight: parent.implicitHeight / root.iconSize
 
-                Keys.onPressed: event => {
-                    if (event.key === Qt.Key_Return) {
-                        root.selectedAction = 3;
-                        root.showConfirmation = true;
+                        icon: parent.index === 0 ? "\u0049" : parent.index === 1 ? "\u0048" : parent.index === 2 ? "\u004a" : "\u0035"
+                        foregroundColor: parent.selected ? root.iconHighlightedColor : root.iconColor
 
-                        event.accepted = true;
-                    }
-                }
-                onFocusChanged: {
-                    if (focus)
-                        root.selectedAction = 3;
-                }
-
-                Behavior on radius {
-                    NumberAnimation {
-                        duration: 200
-                        easing.type: Easing.OutCubic
-                    }
-                }
-                Behavior on color {
-                    ColorAnimation {
-                        duration: 300
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-
-                    onClicked: {
-                        root.selectedAction = 3;
-                        root.showConfirmation = true;
-                    }
-                }
-
-                Icon {
-                    anchors.centerIn: parent
-                    implicitWidth: parent.implicitWidth / 1.5
-                    implicitHeight: parent.implicitHeight / 1.5
-
-                    icon: "\u0035"
-                    foregroundColor: root.selectedAction === 1 ? Config.colors.on_secondary : Config.colors.on_primary_container
-
-                    Behavior on foregroundColor {
-                        ColorAnimation {
-                            duration: 300
-                            easing.type: Easing.OutCubic
+                        Behavior on foregroundColor {
+                            ColorAnimation {
+                                duration: 200
+                                easing.type: Easing.OutCubic
+                            }
                         }
                     }
                 }
             }
         }
 
-        Item {
+        Revealer {
             id: confirmation
 
             Layout.fillWidth: true
-            clip: true
+            childVisible: root.showConfirmation
+            topMargin: root.margin
 
-            states: [
-                State {
-                    name: "visible"
-                    when: root.showConfirmation
-                    PropertyChanges {
-                        target: confirmation
-                        implicitHeight: children[0].implicitHeight + root.margin
-                    }
-                },
-                State {
-                    name: "hidden"
-                    when: !root.showConfirmation
-                    PropertyChanges {
-                        target: confirmation
-                        implicitHeight: 0
-                    }
-                }
-            ]
-
-            transitions: [
-                Transition {
-                    from: "hidden"
-                    to: "visible"
-
-                    SpringAnimation {
-                        property: "implicitHeight"
-
-                        spring: 10
-                        damping: 0.7
-                        mass: 2
-                    }
-                },
-                Transition {
-                    from: "visible"
-                    to: "hidden"
-                    reversible: true
-
-                    NumberAnimation {
-                        property: "implicitHeight"
-
-                        duration: 200
-                        easing.type: Easing.OutCubic
-                    }
-                }
-            ]
-
-            Rectangle {
+            child: Rectangle {
                 id: confirmationContainer
 
                 color: Config.colors.on_secondary
@@ -386,14 +202,14 @@ WrapperMouseArea {
                 }
 
                 Rectangle {
-                    color: focus ? "red" : Config.colors.red_container
+                    color: focus ? Config.colors.primary : Config.colors.primary_container
                     implicitHeight: 40
-                    implicitWidth: 60
-                    radius: parent.radius - anchors.margins
+                    implicitWidth: confirmText.contentWidth + 30
+                    radius: implicitHeight / 2
 
                     anchors.bottom: parent.bottom
                     anchors.right: parent.right
-                    anchors.margins: 15
+                    anchors.margins: parent.radius - radius
 
                     KeyNavigation.tab: parent.children[1]
                     KeyNavigation.backtab: parent.children[1]
@@ -425,16 +241,28 @@ WrapperMouseArea {
                             root.executeAction();
                         }
                     }
+
+                    Text {
+                        id: confirmText
+                        text: "Confirm"
+                        anchors.centerIn: parent
+
+                        font.pixelSize: 15
+                        font.weight: 900
+                        font.family: "Lexend"
+                        color: parent.focus ? Config.colors.on_primary : Config.colors.on_primary_container
+                    }
                 }
                 Rectangle {
-                    color: focus ? "green" : Config.colors.green_container
+                    color: focus ? Config.colors.tertiary : Config.colors.tertiary_container
                     implicitHeight: 40
-                    implicitWidth: 100
-                    radius: parent.radius - anchors.margins
+                    implicitWidth: cancelText.contentWidth + 30
+                    radius: implicitHeight / 2
 
                     anchors.bottom: parent.bottom
                     anchors.right: parent.children[0].left
-                    anchors.margins: 15
+                    anchors.margins: parent.radius - radius
+                    anchors.rightMargin: 10
 
                     KeyNavigation.tab: parent.children[0]
                     KeyNavigation.backtab: parent.children[0]
@@ -464,19 +292,31 @@ WrapperMouseArea {
                             root.showConfirmation = false;
                         }
                     }
+
+                    Text {
+                        id: cancelText
+                        text: "Cancel"
+                        anchors.centerIn: parent
+
+                        font.pixelSize: 15
+                        font.weight: 900
+                        font.family: "Lexend"
+                        color: parent.focus ? Config.colors.on_tertiary : Config.colors.on_tertiary_container
+                    }
                 }
 
                 Text {
-                    text: "Confirmation"
+                    text: root.selectedAction === 1? "Sleep" : root.selectedAction === 2? "Reboot" : "Shutdown"
 
-                    anchors.margins: 20
+                    anchors.margins: 30
                     anchors.top: parent.top
                     anchors.left: parent.left
+                    anchors.right: parent.right
 
-                    font.pointSize: 20
+                    font.pixelSize: 25
                     font.weight: 600
                     font.family: "Lexend"
-                    color: Config.colors.on_primary_container
+                    color: Config.colors.secondary
                 }
             }
         }

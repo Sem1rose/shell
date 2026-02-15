@@ -20,8 +20,6 @@ Rectangle {
 
     signal toggle(bool state)
 
-    clip: true
-
     color: toggled ? (tileMouseArea.containsMouse ? Config.colors.on_secondary : Color.modifyColor(Config.colors.on_secondary, -0.1, -0.05, null)) : (tileMouseArea.containsMouse ? Config.colors.surface_container_high : Config.colors.surface_container)
     radius: _radius
 

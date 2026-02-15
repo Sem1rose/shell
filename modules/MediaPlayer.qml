@@ -13,7 +13,7 @@ Rectangle {
     property var players: ({})
 
     color: Config.colors.surface_container_high
-    implicitWidth: parent.width
+    implicitWidth: parent.implicitWidth
     implicitHeight: mainContainer.implicitHeight
 
     anchors.bottom: parent.bottom
