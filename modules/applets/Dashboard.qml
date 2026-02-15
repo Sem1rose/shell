@@ -5,6 +5,8 @@ import QtQuick
 import QtQuick.Layouts
 
 import qs.services
+import qs.modules
+import qs.modules.quickglance
 
 WrapperMouseArea {
     id: root

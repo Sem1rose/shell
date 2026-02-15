@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import QtQuick
 
 import qs.services
+import qs.modules.applets
 import qs.widgets
 import qs.widgets.progress
 import qs.helpers

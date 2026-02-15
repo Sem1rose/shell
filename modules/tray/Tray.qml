@@ -150,7 +150,7 @@ Item {
                         }
 
                         TrayItem {
-                            anchorContainer: expandButton
+                            anchorContainer: mainContainer
                             parentWindow: root.parentWindow
                             iconSize: root.iconSize
                             pinned: true

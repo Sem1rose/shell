@@ -6,6 +6,7 @@ import QtQuick.Layouts
 
 import qs.services
 import qs.widgets
+import qs.modules
 import qs.modules.tray
 
 PanelWindow {
@@ -189,7 +190,7 @@ PanelWindow {
                                     implicitWidth: parent.width / 1.6
                                     implicitHeight: parent.height / 1.6
 
-                                    icon: "\u0021"
+                                    icon: Network.connected? "\u0021" : "\u0047"
                                     foregroundColor: Config.colors.secondary
 
                                     Behavior on rotation {

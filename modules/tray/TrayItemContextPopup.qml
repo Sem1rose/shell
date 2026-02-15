@@ -43,12 +43,12 @@ PopupWindow {
     implicitHeight: 1.25 * maxHeight
 
     anchor.item: anchorItem
-    anchor.edges: Edges.Left | (pinned ? Edges.Bottom : Edges.Top)
+    anchor.edges: pinned ? Edges.Right | Edges.Bottom : Edges.Left | Edges.Top
     anchor.gravity: Edges.Left | Edges.Bottom
-    anchor.adjustment: PopupAdjustment.Slide
-    // anchor.margins.left: submenu? -popupPadding - 5 : -rightMargin
+    anchor.adjustment: PopupAdjustment.SlideY
+    anchor.margins.right: pinned && !submenu? -6 : 0
+    anchor.margins.left: submenu? -popupPadding : 0
     anchor.margins.top: submenu? -popupPadding : 0
-    // anchor.margins.bottom: (pinned ? -1 : 0) * topMargin
     mask: Region {
         item: mainLay
     }
@@ -183,64 +183,16 @@ PopupWindow {
         property real _widthFactor: 0
 
         radius: root.popupRadius
-        topRightRadius: root.pinned || root.submenu? undefined : 14
+        topRightRadius: root.submenu? undefined : 14
         opacity: 0
         color: Config.colors.background
         implicitWidth: _widthFactor * root.maxWidth
         implicitHeight: _heightFactor * (clippingContainer.implicitHeight + 2 * root.popupPadding)
 
         anchors.right: parent.right
-        anchors.rightMargin: submenu? popupPadding + 5 : rightMargin
+        anchors.rightMargin: root.rightMargin
         anchors.top: parent.top
-        anchors.topMargin: submenu? 0 : topMargin
-
-
-        // Icon {
-        //     id: pinUnpin
-        //     visible: !root.submenu
-
-        //     z: 1
-        //     radius: 6
-        //     scale: 0.8
-        //     icon: root.pinned? "\u0045" : "\u0046"
-        //     foregroundColor: pinUnpinMouseArea.containsMouse? Config.colors.primary : (root.pinned ? Config.colors.on_primary : Config.colors.primary)
-        //     backgroundColor: pinUnpinMouseArea.containsMouse? Config.colors.inverse_primary : (root.pinned ? Config.colors.primary : Config.colors.surface_container_highest)
-        //     implicitWidth: 20
-        //     implicitHeight: 20
-
-        //     anchors.right: parent.right
-
-        //     Behavior on foregroundColor {
-        //         ColorAnimation {
-        //            	duration: 300
-        //             easing.type: Easing.OutExpo
-        //         }
-        //     }
-        //     Behavior on backgroundColor {
-        //         ColorAnimation {
-        //            	duration: 300
-        //             easing.type: Easing.OutExpo
-        //         }
-        //     }
-
-        //     MouseArea {
-        //         id: pinUnpinMouseArea
-        //         anchors.fill: parent
-
-        //         hoverEnabled: true
-        //         cursorShape: Qt.PointingHandCursor
-
-        //         onClicked: mouse => {
-        //             if (root.pinned)
-        //                 Config.trayUnpinItem(root.popupId)
-        //             else
-        //                 Config.trayPinItem(root.popupId)
-
-        //             root.triggered();
-        //             root.hide();
-        //         }
-        //     }
-        // }
+        anchors.topMargin: root.topMargin
 
         Rectangle {
             id: scrollTrough

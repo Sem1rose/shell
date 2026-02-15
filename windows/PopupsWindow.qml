@@ -72,12 +72,12 @@ PanelWindow {
         // console.log("creating popup", id)
         closeTrayContextPopups();
 
-        contextMenus.push({"anchorItem": item, "submenu": false, "id": id, "menu": menu, "topMargin": pinned? 14 + 4 : 4, "rightMargin": pinned? 0 : 4, "pinned": pinned})
+        contextMenus.push({"anchorItem": item, "submenu": false, "id": id, "menu": menu, "topMargin": pinned? 10 + 4 : 4, "rightMargin": 4, "pinned": pinned})
 
         closeCallbacks.trayContextPopup = id
     }
     function openTrayItemSubmenuAt(item: Item, id: var, menu: var): var {
-        contextMenus.push({"anchorItem": item, "submenu": true, "id": id, "menu": menu, "topMargin": 0, "rightMargin": 0, "pinned": false})
+        contextMenus.push({"anchorItem": item, "submenu": true, "id": id, "menu": menu, "topMargin": 0, "rightMargin": 4, "pinned": false})
 
         return contextMenusVariants.instances[contextMenusVariants.instances.length - 1]
     }

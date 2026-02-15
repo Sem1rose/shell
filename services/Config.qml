@@ -36,7 +36,6 @@ Singleton {
 
         onStatusChanged: if (iconFontLoader.status == FontLoader.Error) {console.log('Error while loading font file, retrying..'); iconFontErrorReloadTimer.running = true}
     }
-
     FileView {
         path: Qt.resolvedUrl("../data/fonts/iconFont.ttf")
 
@@ -60,7 +59,7 @@ Singleton {
     }
 
     FileView {
-        path: Qt.resolvedUrl("../colors.json")
+        path: Qt.resolvedUrl("../data/colors.json")
 
         watchChanges: true
         onFileChanged: reload()
