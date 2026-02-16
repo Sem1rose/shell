@@ -32,7 +32,7 @@ Singleton {
         if (inhibitors.length > 0 && !inhibiting)
             _startInhibitor();
         else if (inhibitors.length == 0) {
-            inhibitionService.signal(15)
+            inhibitionService.running = false;
             inhibiting = false;
         }
     }

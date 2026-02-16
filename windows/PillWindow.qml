@@ -105,16 +105,6 @@ PanelWindow {
             }
         }
 
-        // Timer {
-        //     interval: 1000
-        //     running: true
-        //     repeat: true
-
-        //     onTriggered: {
-        //         mainContainer.hidden = !mainContainer.hidden
-        //     }
-        // }
-
         Rectangle {
             id: left
 
@@ -179,17 +169,19 @@ PanelWindow {
                 size: parent.implicitWidth
                 opacity: left.expanded ? 0 : 1
 
-                handleLength: 0
-                handleMargin: 2
-                emptySpace: 0.2
+                emptySpace: 0.15
+                acceptsInput: false
+                thickness: left.big ? 5 : 4
+                progress: Volume.inputVolume
+
+                wavy: wavesAmplitude > 0
                 wavesAmplitude: 0
                 wavesFrequency: 10
                 wavesPhaseSpeed: 2
-                acceptsInput: false
-                wavy: wavesAmplitude > 0
-                thickness: left.big ? 5 : 4
-                progress: Volume.inputVolume
-                handleThickness: thickness + 1
+
+                handleThickness: left.big ? 3.5 : 3
+                handleLength: left.big ? 12 : 10
+                handleMargin: 2
                 troughColor: Config.colors.secondary_container
 
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -247,7 +239,7 @@ PanelWindow {
 
                 x: (left.size - implicitWidth) / 2
                 y: (left.size - implicitHeight) / 2
-                implicitWidth: left.expanded || left.big ? 33 : 23
+                implicitWidth: left.expanded? 30 : left.big ? 27 : 23
                 implicitHeight: implicitWidth
 
                 Behavior on implicitWidth {
@@ -457,17 +449,19 @@ PanelWindow {
                 size: parent.implicitWidth
                 opacity: right.expanded ? 0 : 1
 
-                handleLength: 0
-                handleMargin: 2
-                emptySpace: 0.2
+                emptySpace: 0.15
+                acceptsInput: false
+                thickness: left.big ? 5 : 4
+                progress: Volume.outputVolume
+
+                wavy: wavesAmplitude > 0
                 wavesAmplitude: 0
                 wavesFrequency: 10
                 wavesPhaseSpeed: 2
-                acceptsInput: false
-                wavy: wavesAmplitude > 0
-                thickness: right.big ? 5 : 4
-                progress: Volume.outputVolume
-                handleThickness: thickness + 1
+
+                handleThickness: left.big ? 3.5 : 3
+                handleLength: left.big ? 12 : 10
+                handleMargin: 2
                 troughColor: Config.colors.secondary_container
 
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -525,7 +519,7 @@ PanelWindow {
 
                 x: (right.size - width) / 2
                 y: (right.size - height) / 2
-                width: right.expanded || right.big ? 33 : 23
+                width: right.expanded ? 35 : right.big ? 30 : 23
                 height: width
 
                 Behavior on width {

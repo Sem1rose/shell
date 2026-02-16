@@ -13,7 +13,7 @@ Rectangle {
     property var players: ({})
 
     color: Config.colors.surface_container_high
-    implicitWidth: parent.implicitWidth
+    implicitWidth: parent.width
     implicitHeight: mainContainer.implicitHeight
 
     anchors.bottom: parent.bottom
@@ -39,14 +39,12 @@ Rectangle {
                 x: -_selectedIndex * root.implicitWidth
 
                 onNumChildrenChanged: {
-                    // var c = 0;
                     var diff = 0;
                     for (const [id, child] of stack.children.entries()) {
                         if (!child.modelData) {
                             diff++;
                             continue;
                         }
-                        // c ++;
 
                         const name = child.modelData.identity;
                         if (name in root.players) {
@@ -87,7 +85,6 @@ Rectangle {
                         }
                     }
 
-                    // console.log(numChildren, c, diff)
                     if (numChildren > 0) {
                         if (!selectedPlayer) {
                             selectedPlayer = Object.keys(root.players).find(key => root.players[key] === 0);
@@ -188,9 +185,10 @@ Rectangle {
                                 }
                             }
 
-                            anchors.fill: parent
-                            // implicitWidth: parent.implicitWidth / 1.1
-                            // implicitHeight: parent.implicitHeight / 1.1
+                            // anchors.fill: parent
+                            anchors.centerIn: parent
+                            implicitWidth: parent.implicitWidth / 1.1
+                            implicitHeight: parent.implicitHeight / 1.1
                         }
                     }
                 }

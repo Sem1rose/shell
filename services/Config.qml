@@ -9,6 +9,7 @@ Singleton {
 
     readonly property alias colors: colors
     readonly property alias iconFont: iconFontLoader.font
+    property var superSecretStuff: ({})
     property list<string> pinnedTrayItems: []
 
     function trayPinItem(item: var) {
@@ -34,7 +35,7 @@ Singleton {
 
         source: "../data/fonts/iconFont.ttf"
 
-        onStatusChanged: if (iconFontLoader.status == FontLoader.Error) {console.log('Error while loading font file, retrying..'); iconFontErrorReloadTimer.running = true}
+        onStatusChanged: if (iconFontLoader.status === FontLoader.Error) {console.log('Error while loading font file, retrying..'); iconFontErrorReloadTimer.running = true}
     }
     FileView {
         path: Qt.resolvedUrl("../data/fonts/iconFont.ttf")
@@ -55,6 +56,24 @@ Singleton {
         onTriggered: {
             iconFontLoader.source = ""
             iconFontLoader.source = "../data/fonts/iconFont.ttf"
+        }
+    }
+
+    FileView {
+        path: Qt.resolvedUrl("../data/super-secret-stuff")
+
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+
+        onLoaded: {
+            root.superSecretStuff = JSON.parse(data());
+        }
+
+        onLoadFailed: error => {
+            console.warn("Unable to read the super secret stuff:", FileViewError.toString(error))
+
+            Quickshell.execDetached(['sh', '-c', `echo "{}" > '${path.substring(7)}'`])
         }
     }
 

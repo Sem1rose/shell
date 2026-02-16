@@ -39,20 +39,22 @@ WrapperMouseArea {
             return root.height / 2;
     }
     property real bottomLeftRadius: {
-        if (payload.hasPlayers && (root.expanded || root.hovered))
-            return payload.bottomLeftRadius + root.margins
-        else if (!payload.hasPlayers && root.expanded)
-            return quickSettings.bottomLeftRadius + root.margins
-        else
-            return root.height + root.margins;
+        for (var i = contentContainer.children.length - 1; i > 0; i--) {
+            const revealer = contentContainer.children[i];
+            if (revealer.childVisible)
+                return revealer.child.bottomLeftRadius + root.margins;
+        }
+
+        return root.height + root.margins;
     }
     property real bottomRightRadius: {
-        if (payload.hasPlayers && (root.expanded || root.hovered))
-            return payload.bottomRightRadius + root.margins
-        else if (!payload.hasPlayers && root.expanded)
-            return quickSettings.bottomRightRadius + root.margins
-        else
-            return root.height + root.margins;
+        for (var i = contentContainer.children.length - 1; i > 0; i--) {
+            const revealer = contentContainer.children[i];
+            if (revealer.childVisible)
+                return revealer.child.bottomRightRadius + root.margins;
+        }
+
+        return root.height + root.margins;
     }
 
     Behavior on _margins {
@@ -189,13 +191,48 @@ WrapperMouseArea {
             }
 
             revealAnimation: NumberAnimation {
-                duration: 500
+                duration: 650
                 easing.type: Easing.OutElastic
                 easing.period: 0.9
             }
             Behavior on implicitWidth {
                 NumberAnimation {
-                    duration: 500
+                    duration: 650
+                    easing.type: Easing.OutElastic
+                    easing.period: 0.9
+                }
+            }
+        }
+
+        Revealer {
+            id: prayerTimesContainer
+
+            topMargin: root.margins
+            childVisible: root.expanded && prayers.canShow
+            implicitWidth: (root.hovered && payload.hasPlayers) || childVisible ? root.pillExpandedWidth : root.pillItemWidth * 3
+
+            Layout.topMargin: 0
+            Layout.bottomMargin: 0
+            Layout.margins: root.margins
+
+            child: Prayers {
+                id: prayers
+
+                // canShow: true
+                radius: root.pillExpandedRadius - root.margins
+
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: root.margins
+            }
+
+            revealAnimation: NumberAnimation {
+                duration: 650
+                easing.type: Easing.OutElastic
+                easing.period: 0.9
+            }
+            Behavior on implicitWidth {
+                NumberAnimation {
+                    duration: 650
                     easing.type: Easing.OutElastic
                     easing.period: 0.9
                 }
@@ -224,13 +261,13 @@ WrapperMouseArea {
             }
 
             revealAnimation: NumberAnimation {
-                duration: 500
+                duration: 650
                 easing.type: Easing.OutElastic
                 easing.period: 0.9
             }
             Behavior on implicitWidth {
                 NumberAnimation {
-                    duration: 500
+                    duration: 650
                     easing.type: Easing.OutElastic
                     easing.period: 0.9
                 }
