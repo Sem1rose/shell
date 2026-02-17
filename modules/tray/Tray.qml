@@ -145,8 +145,8 @@ Item {
                     Repeater {
                         id: itemsRepeater
 
-                        model: {
-                            return SystemTray.items.values.filter(x => Config.pinnedTrayItems.includes(x.id))
+                        model: ScriptModel {
+                            values: SystemTray.items.values.filter(x => Config.pinnedTrayItems.includes(x.id))
                         }
 
                         TrayItem {

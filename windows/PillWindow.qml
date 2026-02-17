@@ -56,6 +56,10 @@ PanelWindow {
         function toggleVolumeMute(): void {
             Volume.outputMuted = !Volume.outputMuted;
         }
+        function toggleHide(): bool {
+            root.toggleHide();
+            return mainContainer.hidden;
+        }
     }
 
     function hide() {
@@ -363,9 +367,9 @@ PanelWindow {
                         children[current].show();
                     }
 
-                    // Component.onCompleted: {
-                    //     selectedIndex = 1
-                    // }
+                    Component.onCompleted: {
+                        stackLayout.selectedIndex = 2
+                    }
 
                     children: [
                         Dashboard {
@@ -375,6 +379,13 @@ PanelWindow {
                         },
                         Powermenu {
                             id: powermenu
+
+                            onClose: {
+                                stackLayout.selectedIndex = 0;
+                            }
+                        },
+                        Applauncher {
+                            id: applauncher
 
                             onClose: {
                                 stackLayout.selectedIndex = 0;

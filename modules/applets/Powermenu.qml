@@ -10,6 +10,7 @@ import qs.widgets
 
 WrapperMouseArea {
     id: root
+
     margin: 15
     bottomMargin: 0
 
@@ -51,7 +52,7 @@ WrapperMouseArea {
         showConfirmation = false;
     }
 
-    signal close
+    signal close();
 
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Escape) {

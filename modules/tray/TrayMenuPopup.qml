@@ -222,7 +222,7 @@ PopupWindow {
 
                                 property int numRows: Math.ceil(children.length / root.maxColumns)
                                 property int numColumns: numRows > 1? root.maxColumns : children.length
-                                property bool hasChildren: itemsRepeater.model.length > 0
+                                property bool hasChildren: itemsRepeater.model.values.length > 0
 
                                 onChildrenChanged: {
                                     numRows = Math.ceil((children.length - 1) / root.maxColumns)
@@ -238,8 +238,8 @@ PopupWindow {
                                 Repeater {
                                     id: itemsRepeater
 
-                                    model: {
-                                        return SystemTray.items.values.filter(x => !Config.pinnedTrayItems.includes(x.id))
+                                    model: ScriptModel {
+                                        values: SystemTray.items.values.filter(x => !Config.pinnedTrayItems.includes(x.id))
                                     }
 
                                     TrayItem {
