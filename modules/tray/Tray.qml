@@ -17,8 +17,8 @@ Item {
     property real iconRadius: 6
     property real containerPadding: 2
     property real trayPadding: 4
-    property bool trayPopupOpened: Windows.tryGetPopupsWindow(parentWindow.screen)?.trayMenuVisiblity > 1 || false
-    property bool trayPopupCanOpen: Windows.tryGetPopupsWindow(parentWindow.screen)?.trayMenuVisiblity > -1 || false
+    property bool trayPopupOpened: Windows.tryGetPopupsWindow(parentWindow.screen)?.trayMenuVisibility > 1 || false
+    property bool trayPopupCanOpen: Windows.tryGetPopupsWindow(parentWindow.screen)?.trayMenuVisibility > -1 || false
 
     implicitWidth: mainContainer.implicitWidth
 

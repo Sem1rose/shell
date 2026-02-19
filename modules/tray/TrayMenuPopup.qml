@@ -31,6 +31,9 @@ PopupWindow {
 
     color: "transparent"
     visible: mainLay.opacity !== 0
+    implicitWidth: 1.5 * maxWidth
+    implicitHeight: 1.5 * maxHeight
+
     mask: Region {
         item: rowLay.children[1]
 
@@ -47,8 +50,6 @@ PopupWindow {
     anchor.margins.right: -6
     anchor.margins.bottom: -10
 
-    implicitWidth: 1.5 * maxWidth
-    implicitHeight: 1.5 * maxHeight
 
     function open(item: var) {
         anchor.item = item

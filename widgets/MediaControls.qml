@@ -51,7 +51,7 @@ Item {
             console.log("downloading ", artworkUrl);
             artworkDownloader.running = true;
         } else {
-            artwork.source = "../data/icons/11.svg";
+            artwork.source = "";
         }
     }
 
@@ -65,7 +65,7 @@ Item {
                 artwork.source = "";
                 artwork.source = root.artworkPath;
             } else {
-                artwork.source = "../data/icons/11.svg";
+                artwork.source = "";
                 console.error("error downloading", root.artworkUrl, root.artworkPath);
             }
         }
@@ -88,19 +88,26 @@ Item {
             spacing: 10
             Layout.preferredWidth: parent.implicitWidth
 
-            RoundedImage {
-                id: artwork
-
-                onImageLoaded: {
-                    if (status !== Image.Ready)
-                        root.downloadArtwork();
-                }
-
-                source: "../data/icons/11.svg"
+            Icon {
                 implicitHeight: 125
                 implicitWidth: 125
-
                 radius: 20
+                icon: "\u002c"
+                scale: 0.5
+                backgroundColor: artwork.source === "" ? Config.colors.surface_bright : "transparent"
+                foregroundColor: artwork.source === "" ? Config.colors.tertiary : "transparent"
+
+                RoundedImage {
+                    id: artwork
+
+                    radius: parent.radius
+                    anchors.fill: parent
+
+                    onImageLoaded: {
+                        if (status !== Image.Ready)
+                            root.downloadArtwork();
+                    }
+                }
             }
 
             Item {

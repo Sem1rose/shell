@@ -8,6 +8,10 @@ import qs.services
 import qs.windows
 
 ShellRoot {
+    Component.onCompleted: {
+        IPCHandler.enabled = true
+    }
+
     Variants {
         model: Quickshell.screens
 

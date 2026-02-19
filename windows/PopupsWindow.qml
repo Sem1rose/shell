@@ -12,8 +12,8 @@ import qs.modules.tray
 PanelWindow {
     id: root
 
-    property bool popupVisible: trayMenuVisiblity > 1 || contextMenus.length > 0
-    property int trayMenuVisiblity: 0
+    property bool popupVisible: trayMenuVisibility > 1 || contextMenus.length > 0
+    property int trayMenuVisibility: 0
     property list<var> contextMenus
     property var closeCallbacks: {
         "trayMenu": null,
@@ -138,22 +138,22 @@ PanelWindow {
         anchor.window: root
 
         onHidden: {
-            root.trayMenuVisiblity = canOpen? 0 : -1
+            root.trayMenuVisibility = canOpen? 0 : -1
         }
         onHiding: {
-            root.trayMenuVisiblity = 1
+            root.trayMenuVisibility = 1
         }
         onShowing: {
-            root.trayMenuVisiblity = 2
+            root.trayMenuVisibility = 2
         }
         onShown: {
-            root.trayMenuVisiblity = 3
+            root.trayMenuVisibility = 3
         }
         onCanOpenChanged: {
             if (canOpen)
-                root.trayMenuVisiblity = 0
+                root.trayMenuVisibility = 0
             else
-                root.trayMenuVisiblity = -1
+                root.trayMenuVisibility = -1
         }
     }
 }

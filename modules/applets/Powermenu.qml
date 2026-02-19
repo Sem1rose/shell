@@ -30,10 +30,6 @@ WrapperMouseArea {
     property int selectedAction: 0
     property bool showConfirmation: false
 
-    onSelectedActionChanged: {
-        console.log(selectedAction)
-    }
-
     onShowConfirmationChanged: {
         if (showConfirmation) {
             confirmationContainer.children[0].forceActiveFocus();

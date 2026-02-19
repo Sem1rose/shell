@@ -35,33 +35,6 @@ PanelWindow {
         }
     }
 
-    IpcHandler {
-        target: "pill"
-
-        function dashboard(): void {
-            Windows.tryGetPopupsWindow(root.screen)?.closePopups()
-            stackLayout.selectedIndex = 0;
-            dashboard.toggleExpanded(false);
-        }
-        function powerMenu(): void {
-            Windows.tryGetPopupsWindow(root.screen)?.closePopups()
-            stackLayout.selectedIndex = 1;
-        }
-        function incVolume(): void {
-            Volume.outputVolume = Math.min(1, Volume.outputVolume + 0.05);
-        }
-        function decVolume(): void {
-            Volume.outputVolume = Math.max(0, Volume.outputVolume - 0.05);
-        }
-        function toggleVolumeMute(): void {
-            Volume.outputMuted = !Volume.outputMuted;
-        }
-        function toggleHide(): bool {
-            root.toggleHide();
-            return mainContainer.hidden;
-        }
-    }
-
     function hide() {
         mainContainer.hidden = true;
         unexpand();
@@ -72,12 +45,18 @@ PanelWindow {
     function toggleHide() {
         mainContainer.hidden = !mainContainer.hidden;
         unexpand();
+        return mainContainer.hidden;
     }
     function unexpand() {
         if (stackLayout.selectedIndex == 0)
             dashboard.unexpand();
         else
             stackLayout.selectedIndex = 0;
+    }
+    function changeApplet(applet) {
+        stackLayout.selectedIndex = applet;
+        if (applet === 0)
+            dashboard.toggleExpanded(false);
     }
 
     MouseArea {
@@ -325,7 +304,6 @@ PanelWindow {
                 id: pillContainer
 
                 color: Config.colors.background
-
                 implicitHeight: stackLayout.implicitHeight
                 implicitWidth: stackLayout.implicitWidth
 
@@ -367,9 +345,9 @@ PanelWindow {
                         children[current].show();
                     }
 
-                    Component.onCompleted: {
-                        stackLayout.selectedIndex = 2
-                    }
+                    // Component.onCompleted: {
+                    //     stackLayout.selectedIndex = 2
+                    // }
 
                     children: [
                         Dashboard {
@@ -381,14 +359,14 @@ PanelWindow {
                             id: powermenu
 
                             onClose: {
-                                stackLayout.selectedIndex = 0;
+                                root.unexpand();
                             }
                         },
                         Applauncher {
                             id: applauncher
 
                             onClose: {
-                                stackLayout.selectedIndex = 0;
+                                root.unexpand();
                             }
                         }
                     ]
