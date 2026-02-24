@@ -41,7 +41,7 @@ Stack {
     children: [
         WrapperItem {
             implicitHeight: root.pillItemHeight + 2 * root.margins
-            Layout.preferredWidth: parent.parent.width
+            Layout.preferredWidth: root.width
 
             Behavior on Layout.preferredWidth {
                 NumberAnimation {

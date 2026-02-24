@@ -6,7 +6,7 @@ import QtQuick.Layouts
 
 import qs.services
 import qs.widgets
-import qs.helpers
+import "../helpers/color.js" as Color
 
 Rectangle {
     id: root

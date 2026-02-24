@@ -6,7 +6,7 @@ import QtQuick
 Singleton {
     id: root
 
-    readonly property var now: clock.date;
+    readonly property alias now: clock.date;
 
     readonly property string date: {
         return Qt.formatDateTime(clock.date, "MMM d");
@@ -26,12 +26,22 @@ Singleton {
         }
     }
 
-    function format(format: var): var {
-        return Qt.formatDateTime(clock.date, format);
+    function format(format: var, dateTime = 3): var {
+        switch (dateTime) {
+        case 3:
+            return Qt.formatDateTime(clock.date, format);
+        case 2:
+            return Qt.formatTime(clock.date, format);
+        case 1:
+            return Qt.formatDate(clock.date, format);
+        default:
+            console.error("dateTime should be between 1 and 3")
+        }
     }
 
     SystemClock {
         id: clock
-        precision: SystemClock.Minutes
+
+        precision: SystemClock.Seconds
     }
 }

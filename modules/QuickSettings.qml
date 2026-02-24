@@ -14,7 +14,6 @@ Item {
     property real rowHeight: 70
     property real margins: 10
 
-    anchors.bottom: parent.bottom
     implicitWidth: parent.width
     implicitHeight: (rowHeight + margins) * children[0].children.length - margins
 

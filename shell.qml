@@ -1,5 +1,3 @@
-//@ pragma UseQApplication
-
 import Quickshell
 
 import QtQuick
@@ -9,7 +7,8 @@ import qs.windows
 
 ShellRoot {
     Component.onCompleted: {
-        IPCHandler.enabled = true
+        IPCHandler.enabled = true;
+        NotificationService;
     }
 
     Variants {
@@ -27,7 +26,7 @@ ShellRoot {
                 screen: barWindowLoader.modelData
 
                 Component.onCompleted: {
-                    Windows.registerBarWindow(screen, barWindow)
+                    Windows.registerBarWindow(screen, barWindow);
                 }
             }
         }
@@ -47,7 +46,7 @@ ShellRoot {
                 screen: pillWindowLoader.modelData
 
                 Component.onCompleted: {
-                    Windows.registerPillWindow(screen, pillWindow)
+                    Windows.registerPillWindow(screen, pillWindow);
                 }
             }
         }
@@ -81,7 +80,7 @@ ShellRoot {
                 screen: popupsWindowLoader.modelData
 
                 Component.onCompleted: {
-                    Windows.registerPopupsWindow(modelData, popupsWindow)
+                    Windows.registerPopupsWindow(modelData, popupsWindow);
                 }
             }
         }

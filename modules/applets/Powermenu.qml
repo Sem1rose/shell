@@ -5,7 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 
 import qs.services
-import qs.helpers
+import "../../helpers/color.js" as Color
 import qs.widgets
 
 WrapperMouseArea {
@@ -175,11 +175,12 @@ WrapperMouseArea {
         Revealer {
             id: confirmation
 
+            margin: root.margin
             Layout.fillWidth: true
+            slideDirection: "bottom"
             childVisible: root.showConfirmation
-            topMargin: root.margin
 
-            child: Rectangle {
+            Rectangle {
                 id: confirmationContainer
 
                 color: Config.colors.on_secondary
@@ -187,8 +188,8 @@ WrapperMouseArea {
                 implicitHeight: 150
                 radius: root.confirmationRadius
 
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: root.margin
+                // anchors.bottom: parent.bottom
+                // anchors.bottomMargin: root.margin
 
                 Keys.onPressed: event => {
                     if (event.key === Qt.Key_Escape) {

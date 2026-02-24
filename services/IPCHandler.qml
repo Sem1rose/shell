@@ -23,7 +23,7 @@ Singleton {
         function applauncher(): void {
             Object.values(Windows.pillWindows).forEach(x => x.changeApplet(2))
         }
-        function togglePillHide() {
+        function toggleHide() {
             Object.values(Windows.pillWindows).forEach(x => x.toggleHide());
         }
     }

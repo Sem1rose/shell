@@ -39,6 +39,7 @@ Item {
     }
     Behavior on implicitHeight {
         enabled: root.enableAnimations
+
         SpringAnimation {
             spring: 7
             damping: 0.4
@@ -101,7 +102,6 @@ Item {
         if (children.length === 0) return;
 
         const index = Math.min(children.length - 1, selectedIndex)
-        // const fraction = _index - index;
         const fraction = _index - Math.trunc(_index);
         var y = 0;
         if (selectedIndex < 0) {
@@ -109,21 +109,14 @@ Item {
 
             y += fraction * children[index].implicitHeight;
         } else {
-            for (var i = 0; i < children.length; i++) {
+            for (var i = 0; i < children.length; i++)
                 children[i].visible = i < _index + 1;
-            }
 
-            var i;
-            for (i = 0; i < Math.trunc(_index); i++) {
-            // for (var i = 0; i < index; i++) {
-                // y -= children[i].implicitHeight
-                // y -= spacing
-
+            var i = 0;
+            for (; i < Math.trunc(_index); i++)
                 children[i].visible = false;
-            }
             children[index].visible = true;
 
-            // y -= fraction * children[index].implicitHeight;
             y -= fraction * (children[i].implicitHeight + spacing);
         }
 

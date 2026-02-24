@@ -7,7 +7,7 @@ import QtQuick.Layouts
 
 import qs.widgets
 import qs.services
-import qs.helpers
+import "../../helpers/color.js" as Color
 
 Item {
     id: root

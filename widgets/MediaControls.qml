@@ -1,5 +1,5 @@
+import Quickshell
 import Quickshell.Io
-import Quickshell.Widgets
 import Quickshell.Services.Mpris
 
 import QtQuick
@@ -38,7 +38,7 @@ Item {
         }
 
         if (artworkUrl.startsWith("file://")) {
-            artworkPath = artworkUrl.replace("file://", "");
+            artworkPath = artworkUrl
             artworkUrl = "";
         } else
             artworkPath = "/home/semirose/.cache/artworks/" + artworkUrl.split("/")[artworkUrl.split("/").length - 1];
@@ -62,6 +62,7 @@ Item {
         onExited: status => {
             if (status === 0) {
                 console.log("downloaded", root.artworkUrl, "successfully!", root.artworkPath);
+
                 artwork.source = "";
                 artwork.source = root.artworkPath;
             } else {
@@ -298,13 +299,13 @@ Item {
                 cursorShape: root.modelData.canSeek ? Qt.PointingHandCursor : Qt.ForbiddenCursor
 
                 wavy: wavesAmplitude > 0
-                wavesAmplitude: root.modelData.isPlaying? 2 : 0
+                wavesAmplitude: root.modelData.isPlaying ? 2 : 0
                 wavesFrequency: 12
 
                 Behavior on wavesAmplitude {
                     NumberAnimation {
-                       	duration: 200
-                       	easing.type: Easing.OutQuad
+                        duration: 200
+                        easing.type: Easing.OutQuad
                     }
                 }
 

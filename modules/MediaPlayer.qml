@@ -16,8 +16,6 @@ Rectangle {
     implicitWidth: parent.width
     implicitHeight: mainContainer.implicitHeight
 
-    anchors.bottom: parent.bottom
-
     ColumnLayout {
         id: mainContainer
         spacing: 0
@@ -175,7 +173,7 @@ Rectangle {
                         }
 
                         Icon {
-                            icon: rect.modelData.identity.toLowerCase().includes("spotify") ? "\u003b" : rect.modelData.identity.toLowerCase().includes("firefox") ? "\u002a" : "\u0034"
+                            icon: rect.modelData.identity.toLowerCase().includes("spotify") ? "\u003b" : rect.modelData.identity.toLowerCase().includes("firefox") ? "\u002a" : "\u004b"
                             foregroundColor: stack.selectedIndex == rect.index ? Config.colors.on_primary_container : Config.colors.surface_container_highest
 
                             Behavior on foregroundColor {

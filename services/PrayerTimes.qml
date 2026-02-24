@@ -26,7 +26,7 @@ Singleton {
     property bool _ready: false
     signal ready();
     signal prayerTimeNow(prayer: var);
-    signal prayerReminderNow(prayer: var, deltaTime: var);
+    signal prayerReminderNow(prayer: var, reminderTime: var);
 
     function recacheTimings() {
         api.url = `https://api.aladhan.com/v1/calendar/${Time.format("yyyy")}/${Time.format("M")}`;
@@ -96,11 +96,11 @@ Singleton {
             currentPrayerDeltaTime = "now"
             prayerTimeNow(currentPrayer);
         } else {
-            currentPrayerDeltaTime = `${deltaMinutes >= 0 ? "+" : "-"}${Math.abs(deltaMinutes)}m`
+            currentPrayerDeltaTime = `${deltaMinutes >= 0 ? "+" : "-"}${Math.round(Math.abs(deltaMinutes))}m`
 
             if (deltaMinutes > 0)
                 if (deltaMinutes === prayerReminderDelta[currentPrayer])
-                    prayerReminderNow(currentPrayer, deltaMinutes)
+                    prayerReminderNow(currentPrayer, prayerReminderDelta[currentPrayer])
         }
     }
 
@@ -121,7 +121,9 @@ Singleton {
         query: {
             "latitude": Config.superSecretStuff.latitude,
             "longitude": Config.superSecretStuff.longitude,
-            "method": Config.superSecretStuff.method
+            "method": Config.superSecretStuff.method,
+            "calendarMethod": Config.superSecretStuff.calendarMethod,
+            "adjustment": Config.superSecretStuff.adjustment
         }
 
         onPolled: output => {
@@ -142,7 +144,7 @@ Singleton {
     FileView {
         id: cachedTimes
 
-        path: Qt.resolvedUrl("../data/prayer-times.cache")
+        path: Qt.resolvedUrl("../data/prayer-times-cache")
         preload: true
         printErrors: false
         onFileChanged: reload()

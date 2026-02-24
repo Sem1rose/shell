@@ -4,8 +4,6 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-import qs.services
-
 Singleton {
     id: root
 
@@ -14,18 +12,18 @@ Singleton {
 
     function overdose(name: var) {
         if (inhibitors.includes(name)) {
-            console.log("inhibitor", name, "already registered")
-            return
+            console.log("inhibitor", name, "already registered");
+            return;
         }
 
-        inhibitors.push(name)
+        inhibitors.push(name);
         if (inhibitors.length > 0)
             _startInhibitor();
     }
     function goInsane(name: var) {
         if (!inhibitors.includes(name)) {
-            console.log("inhibitor", name, "not registered")
-            return
+            console.log("inhibitor", name, "not registered");
+            return;
         }
 
         inhibitors.splice(inhibitors.indexOf(name), 1);
@@ -38,8 +36,8 @@ Singleton {
     }
 
     function _startInhibitor() {
-        inhibitionService.command = ["systemd-inhibit", "--what=idle", "--why=Idle inhibition", "--mode=block", "sleep", "infinity"]
-        inhibitionService.running = true
+        inhibitionService.command = ["systemd-inhibit", "--what=idle", "--why=Idle inhibition", "--mode=block", "sleep", "infinity"];
+        inhibitionService.running = true;
     }
 
     Process {

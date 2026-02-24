@@ -8,7 +8,7 @@ import QtQuick.Layouts
 import qs.widgets
 import qs.widgets.scrollview
 import qs.services
-import qs.helpers
+import "../../helpers/color.js" as Color
 
 PopupWindow {
     id: root

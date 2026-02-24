@@ -3,9 +3,11 @@ import QtQuick
 Item {
     id: root
 
-    required property Item child
-    property bool childVisible: false
-    property real topMargin: 1
+    default property Item child
+    property var slideDirection
+    property bool childVisible
+    property real margin: 0
+    property bool marginReversed: false
     property var revealAnimation: NumberAnimation {
         duration: 300
         easing.type: Easing.OutQuint
@@ -18,20 +20,47 @@ Item {
     visible: implicitHeight > 0
     clip: true
 
-    implicitHeight: 0
+    property real _revealPerc
+    implicitHeight: slideDirection === "top" || slideDirection === "bottom" ? _revealPerc * (child.implicitHeight + margin) : child.implicitHeight
+    implicitWidth: slideDirection === "right" || slideDirection === "left" ? _revealPerc * (child.implicitWidth + margin) : child.implicitWidth
+
     Component.onCompleted: {
-        revealAnimation.target = root
-        hideAnimation.target = root
-        revealAnimation.property = "implicitHeight"
-        hideAnimation.property = "implicitHeight"
-        revealAnimation.to = Qt.binding(() => {return root.child.implicitHeight + root.topMargin;})
-        hideAnimation.to = 0
+        _revealPerc = childVisible ? 1 : 0;
+        revealAnimation.target = root;
+        hideAnimation.target = root;
+        revealAnimation.property = "_revealPerc";
+        hideAnimation.property = "_revealPerc";
+        revealAnimation.to = 1;
+        hideAnimation.to = 0;
+
+        switch (slideDirection) {
+        case "bottom":
+            child.anchors.bottom = Qt.binding(() => root.bottom);
+            if (!root.marginReversed)
+                child.anchors.bottomMargin = Qt.binding(() => root.margin);
+            break;
+        case "top":
+            child.anchors.top = Qt.binding(() => root.top);
+            if (!root.marginReversed)
+                child.anchors.topMargin = Qt.binding(() => root.margin);
+            break;
+        case "left":
+            child.anchors.left = Qt.binding(() => root.left);
+            if (!root.marginReversed)
+                child.anchors.leftMargin = Qt.binding(() => root.margin);
+            break;
+        case "right":
+            child.anchors.right = Qt.binding(() => root.right);
+            if (!root.marginReversed)
+                child.anchors.rightMargin = Qt.binding(() => root.margin);
+            break;
+        }
     }
 
     property bool _previousChildVisible: false
     onChildVisibleChanged: {
-        if (_previousChildVisible === childVisible) return
-
+        if (_previousChildVisible === childVisible)
+            return;
         if (childVisible) {
             hideAnimation.stop();
             revealAnimation.start();
@@ -40,7 +69,7 @@ Item {
             hideAnimation.start();
         }
 
-        _previousChildVisible = childVisible
+        _previousChildVisible = childVisible;
     }
 
     children: child

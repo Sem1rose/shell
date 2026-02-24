@@ -6,7 +6,7 @@ import QtQuick.Layouts
 
 import qs.widgets.scrollview
 import qs.services
-import qs.helpers
+import "../../helpers/color.js" as Color
 
 Item {
     id: root
@@ -30,7 +30,9 @@ Item {
 
     function show() {
         textInput.focus = true;
-        textInput.text = ""
+        textInput.text = "";
+        selectedIndex = 0;
+        flow.filterEntries();
     }
     function hide() {
     }
@@ -56,11 +58,11 @@ Item {
     }
 
     implicitHeight: mainLay.height + 2 * margins
-    implicitWidth: mainLay.width + 2 * margins
+    implicitWidth: 650
 
     Behavior on implicitHeight {
         NumberAnimation {
-            duration: 600
+            duration: 500
             easing.type: Easing.OutElastic
             easing.period: 0.9
         }
@@ -73,7 +75,7 @@ Item {
         const maxViewboxPos = minViewboxPos + scrollview.height - root.itemHeight - root.maxRows * flow.spacing
 
         const selectedRow = Math.floor(root.selectedIndex / root.maxColumns)
-        const selectedViewboxPos = root.itemHeight * selectedRow + flow.spacing * selectedRow + scrollview.originY
+        const selectedViewboxPos = root.itemHeight * selectedRow + flow.spacing * selectedRow
 
         if (selectedViewboxPos < minViewboxPos) {
             scrollviewContentYAnimation.stop();
@@ -106,6 +108,10 @@ Item {
 
         printErrors: false
 
+        watchChanges: true
+        onFileChanged: {
+            root.launcherHistory = JSON.parse(data());
+        }
         onLoaded: {
             root.launcherHistory = JSON.parse(data());
         }
@@ -145,11 +151,10 @@ Item {
     ColumnLayout {
         id: mainLay
 
-        width: 650
         anchors.top: parent.top
-        anchors.topMargin: root.margins
         anchors.left: parent.left
-        anchors.leftMargin: root.margins
+        anchors.right: parent.right
+        anchors.margins: root.margins
 
         spacing: 0
 
@@ -266,6 +271,26 @@ Item {
                 move: Transition {
                     enabled: true
                     NumberAnimation { properties: "x,y"; duration: 300; easing.type: Easing.OutQuint }
+                }
+
+                function filterEntries() {
+                    entriesRepeater.model.values = Qt.binding(() => {
+                        return [...DesktopEntries.applications.values]
+                            .sort((a, b) => {
+                                const aScore = root.launcherHistory[a.id];
+                                const bScore = root.launcherHistory[b.id];
+
+                                if (aScore > bScore || (aScore && !bScore))
+                                    return -1;
+                                else if (bScore > aScore || (bScore && !aScore))
+                                    return 1;
+                                else
+                                    return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+                            })
+                            .filter(entry => textInput.text === "" ? true : (entry.name.toLowerCase() + entry.genericName.toLowerCase() + entry.id + entry.keywords.map(x => x.toLowerCase()).join(" ") + entry.categories.map(x => x.toLowerCase()).join(" ")).includes(textInput.text.toLowerCase()))
+                    })
+
+                    root.selectedIndex = Math.max(0, Math.min(entriesRepeater.model.values.length - 1, root.selectedIndex))
                 }
 
                 Repeater {
