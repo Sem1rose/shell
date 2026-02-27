@@ -13,6 +13,7 @@ WrapperMouseArea {
     id: root
 
     property var parentWindow
+    readonly property string name: "dashboard"
     readonly property real pillExpandedWidth: 400
     readonly property real pillExpandedRadius: 50
     readonly property real margins: root.hovered ? 15 : 10

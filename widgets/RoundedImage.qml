@@ -3,8 +3,6 @@ import Quickshell.Widgets
 
 import QtQuick
 
-import qs.services
-
 ClippingRectangle {
     id: root
 
@@ -12,6 +10,7 @@ ClippingRectangle {
     property alias status: image.status
     property alias rotation: image.rotation
     property bool watchSourceChange: false
+    property bool cache: true
 
     signal imageLoaded
 
@@ -20,15 +19,17 @@ ClippingRectangle {
     Image {
         id: image
 
-        cache: false
+        cache: root.cache
         source: root.source
         anchors.fill: parent
         fillMode: Image.PreserveAspectCrop
         sourceSize: Qt.size(width, height)
         retainWhileLoading: true
 
-        onStatusChanged: if (status !== Image.Loading && status !== Image.Null)
-            root.imageLoaded()
+        onStatusChanged: {
+            if (status !== Image.Loading && status !== Image.Null)
+                root.imageLoaded()
+        }
     }
 
     FileView {

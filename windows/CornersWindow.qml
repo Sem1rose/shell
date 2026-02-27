@@ -16,7 +16,7 @@ PanelWindow {
     }
     color: "transparent"
 
-    property double cornerSize: 14
+    property double cornerSize: 18
 
     mask: Region {}
 

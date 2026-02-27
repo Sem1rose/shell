@@ -25,7 +25,7 @@ WrapperMouseArea {
         // console.log(modelData.id, "-", modelData.title, "-", modelData.tooltipDescription, "-", modelData.tooltipTitle)
     }
 
-    RoundedImage {
+    Image {
         id: trayItem
 
         property var icon: root.modelData.icon.includes("path=") ? root.modelData.icon.split("path=")[1] + root.modelData.icon.split("icon")[1].split("?")[0] : root.modelData.icon
@@ -50,9 +50,9 @@ WrapperMouseArea {
                         root.activated();
                     }
                     else if (root.modelData.hasMenu)
-                        Windows.tryGetPopupsWindow(root.parentWindow.screen).openTrayItemContextPopupAt(root.anchorContainer, root.modelData.id, root.modelData.menu, root.pinned)
+                        Windows.tryGetPopupsWindow(root.parentWindow.screen).openTrayItemPopupAt(root.anchorContainer, root.modelData.id, root.modelData.menu, root.pinned)
                 } else if (root.modelData.hasMenu)
-                    Windows.tryGetPopupsWindow(root.parentWindow.screen).openTrayItemContextPopupAt(root.anchorContainer, root.modelData.id, root.modelData.menu, root.pinned)
+                    Windows.tryGetPopupsWindow(root.parentWindow.screen).openTrayItemPopupAt(root.anchorContainer, root.modelData.id, root.modelData.menu, root.pinned)
             }
             onWheel: wheel => {
                 if (wheel.angleDelta.y > wheel.angleDelta.x){

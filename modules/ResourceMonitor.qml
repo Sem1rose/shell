@@ -45,7 +45,7 @@ Item {
                 }
 
                 Icon {
-                    icon: "\u0027"
+                    icon: "processor"
                     foregroundColor: Config.colors.secondary
 
                     anchors.centerIn: parent
@@ -87,7 +87,7 @@ Item {
                 }
 
                 Icon {
-                    icon: "\u002d"
+                    icon: "memory"
                     foregroundColor: Config.colors.secondary
 
                     anchors.centerIn: parent
@@ -129,7 +129,7 @@ Item {
                 }
 
                 Icon {
-                    icon: "\u002b"
+                    icon: "disk"
                     foregroundColor: Config.colors.secondary
 
                     anchors.centerIn: parent

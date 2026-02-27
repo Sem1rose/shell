@@ -87,7 +87,7 @@ Singleton {
         else if (Time.now - times[Object.keys(times)[currentPrayerIndex + 1]] >= -1 * 1000 * 60 * 30) {
             currentPrayer = Object.keys(times)[currentPrayerIndex + 1];
             deltaMinutes = (Time.now - times[currentPrayer]) / 60000
-        } else if (Time.now - times[currentPrayer] <= 1000 * 60 * 30)
+        } else if (Time.now - times[currentPrayer] > 0 && Time.now - times[currentPrayer] <= 1000 * 60 * 30)
             deltaMinutes = (Time.now - times[currentPrayer]) / 60000
 
         if (deltaMinutes === null)

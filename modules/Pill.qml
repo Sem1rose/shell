@@ -10,13 +10,21 @@ Revealer {
 
     required property var parentWindow
 
-    property bool expanded: selectedIndex > 0 || dashboard.expanded
+    property bool expanded: selectedApplet !== "dashboard" || dashboard.expanded
+    property string selectedApplet: stackLayout.children[selectedIndex].name
     property alias selectedIndex: stackLayout.selectedIndex
     property alias dashboard: dashboard
     property alias powermenu: powermenu
     property alias applauncher: applauncher
 
-    slideDirection: "top"
+    function selectApplet(name) {
+        const index = stackLayout.children.findIndex(x => x.name === name)
+        if (index > -1)
+            stackLayout.selectedIndex = index
+    }
+
+    slideDirection: "bottom"
+    marginReversed: true
     opacity: childVisible ? 1 : 0
     Behavior on opacity {
         NumberAnimation {
@@ -71,11 +79,19 @@ Revealer {
                 children[current].show();
             }
 
+            selectedIndex: 1
             // Component.onCompleted: {
             //     stackLayout.selectedIndex = 1
             // }
 
             children: [
+                Applauncher {
+                    id: applauncher
+
+                    onClose: {
+                        parentWindow.unexpand();
+                    }
+                },
                 Dashboard {
                     id: dashboard
 
@@ -88,13 +104,6 @@ Revealer {
                         parentWindow.unexpand();
                     }
                 },
-                Applauncher {
-                    id: applauncher
-
-                    onClose: {
-                        parentWindow.unexpand();
-                    }
-                }
             ]
         }
     }

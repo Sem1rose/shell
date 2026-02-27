@@ -28,7 +28,7 @@ Item {
                 id: dndTile
 
                 text: "Do not disturb"
-                icon: "\u0028"
+                icon: "do-not-disturb"
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -38,7 +38,7 @@ Item {
                 id: caffeineTile
 
                 text: "Caffeine"
-                icon: "\u0026"
+                icon: "caffeine"
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true

@@ -33,8 +33,8 @@ Item {
 
     Behavior on _index {
         NumberAnimation {
-           	duration: 400
-           	easing.type: Easing.OutCubic
+           	duration: 300
+           	easing.type: Easing.OutQuint
         }
     }
     Behavior on implicitHeight {

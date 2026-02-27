@@ -8,7 +8,7 @@ import qs.services
 Item {
     id: root
 
-    property alias icon: iconText.text
+    property string icon
     property alias foregroundColor: iconText.color
     property alias backgroundColor: background.color
     property alias radius: background.radius
@@ -28,12 +28,13 @@ Item {
     Text {
         id: iconText
 
-        anchors.verticalCenter: root.vAlignIcon? parent.verticalCenter : undefined
-
+        text: Config.tryGetIcon(root.icon)
+        // z: 1
         font.family: Config.iconFont.family
         font.pixelSize: parent.width
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        z: 1
+
+        anchors.verticalCenter: root.vAlignIcon? parent.verticalCenter : undefined
     }
 }

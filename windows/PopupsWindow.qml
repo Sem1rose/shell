@@ -12,17 +12,18 @@ import qs.modules.tray
 PanelWindow {
     id: root
 
-    property bool popupVisible: trayMenuVisibility > 1 || contextMenus.length > 0
+    property bool popupVisible: trayMenuVisibility > 1 || trayContextMenus.length > 0
     property int trayMenuVisibility: 0
+    property list<var> trayContextMenus
     property list<var> contextMenus
     property var closeCallbacks: {
         "trayMenu": null,
-        "trayContextPopup": null,
+        "contextPopup": null,
     }
 
     anchors.top: true
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: WlrLayer.Top
+    WlrLayershell.layer: WlrLayer.Overlay
 
     color: "transparent"
     implicitWidth: 1920
@@ -33,88 +34,83 @@ PanelWindow {
     }
 
     function closeCurrentPopup() {
-        if (closeCallbacks.trayContextPopup !== null) {
-            const index = contextMenusVariants.instances.findIndex(x => x.popupId === closeCallbacks.trayContextPopup);
-            if (index > -1){
-                const callback = contextMenusVariants.instances[index].hide;
-                callback();
-                closeCallbacks.trayContextPopup = null;
-            }
-        } else if (closeCallbacks.trayMenu !== null) {
-            const callback = closeCallbacks.trayMenu;
-            callback();
+        if (closeCallbacks.contextPopup) {
+            closeCallbacks.contextPopup();
+            closeCallbacks.contextPopup = null;
+        } else if (closeCallbacks.trayMenu) {
+            closeCallbacks.trayMenu();
             closeCallbacks.trayMenu = null;
-        } else {
+        } else
             closePopups();
-        }
     }
     function closePopups() {
         trayMenuPopup.hide();
-        closeTrayContextPopups();
+        closeCallbacks.trayMenu = null;
+        closeContextPopups();
     }
-    function closeTrayContextPopups() {
-        for (var i = 0; i < contextMenusVariants.instances.length; i++)
-            contextMenusVariants.instances[i].hide();
+    function closeContextPopups() {
+        for (var i = 0; i < trayContextMenusVariants.instances.length; i++)
+            trayContextMenusVariants.instances[i].hide();
 
-        closeCallbacks.trayContextPopup = null;
+        closeCallbacks.contextPopup = null;
     }
     function openTrayMenuAt(item: Item) {
         trayMenuPopup.open(item);
 
         closeCallbacks.trayMenu = trayMenuPopup.hide
     }
-    function openTrayItemContextPopupAt(item: Item, id: var, menu: var, pinned: bool) {
-        if (contextMenus.some(x => x.id === id)) {
-            // console.log("popup", id, "already opened")
-            return;
+    function openTrayItemPopupAt(item: Item, id: var, menu: var, pinned: bool, submenu = false): var {
+        if (!submenu) {
+            if (trayContextMenus.some(x => x.id === id))
+                // console.log("popup", id, "already opened")
+                return;
+
+            closeContextPopups();
         }
 
         // console.log("creating popup", id)
-        closeTrayContextPopups();
+        trayContextMenus.push({"anchorItem": item, "isSubmenu": submenu, "id": id, "menu": menu, "pinned": pinned, "verticalMargin": submenu ? 0 : pinned ? 10 + 4 : 4, "horizontalMargin": pinned ? 6 - 4 : -4})
 
-        contextMenus.push({"anchorItem": item, "submenu": false, "id": id, "menu": menu, "topMargin": pinned? 10 + 4 : 4, "rightMargin": 4, "pinned": pinned})
+        if (!submenu)
+            closeCallbacks.contextPopup = trayContextMenusVariants.instances[trayContextMenusVariants.instances.length - 1].hide
 
-        closeCallbacks.trayContextPopup = id
+        return trayContextMenusVariants.instances[trayContextMenusVariants.instances.length - 1]
     }
-    function openTrayItemSubmenuAt(item: Item, id: var, menu: var): var {
-        contextMenus.push({"anchorItem": item, "submenu": true, "id": id, "menu": menu, "topMargin": 0, "rightMargin": 4, "pinned": false})
+    function destroyTrayItemPopup(id: var) {
+        var newtrayContextMenus = []
+        for (var i = 0; i < trayContextMenus.length; i++)
+            if (trayContextMenus[i].id !== id)
+                newtrayContextMenus.push(trayContextMenus[i])
 
-        return contextMenusVariants.instances[contextMenusVariants.instances.length - 1]
-    }
-    function destroyTrayItemContextPopup(id: var) {
-        var newContextMenus = []
-        for (var i = 0; i < contextMenus.length; i++)
-            if (contextMenus[i].id !== id)
-                newContextMenus.push(contextMenus[i])
+        trayContextMenus = newtrayContextMenus;
 
-        contextMenus = newContextMenus;
-
-        if (id === closeCallbacks.trayContextPopup ?? "")
-            closeCallbacks.trayContextPopup = null
+        if (id === closeCallbacks.contextPopup ?? "")
+            closeCallbacks.contextPopup = null
     }
 
     Variants {
-        id: contextMenusVariants
-        model: root.contextMenus
+        id: trayContextMenusVariants
+        model: root.trayContextMenus
 
-        delegate: TrayItemContextPopup {
+        delegate: TrayItemPopup {
             id: contextPopup
 
             required property var modelData
 
-            popupId: modelData.id
-            anchorItem: modelData.anchorItem
+            parentWindow: root
             menu: modelData.menu
-            submenu: modelData.submenu
-            topMargin: modelData.topMargin
-            rightMargin: modelData.rightMargin
+            popupId: modelData.id
             pinned: modelData.pinned
+            isSubmenu: modelData.isSubmenu
+            anchorItem: modelData.anchorItem
+            verticalMargin: modelData.verticalMargin
+            horizontalMargin: modelData.horizontalMargin
 
             onHidden: {
-                root.destroyTrayItemContextPopup(contextPopup.popupId)
+                root.destroyTrayItemPopup(contextPopup.popupId)
             }
             onTriggered: {
-                // root.closeTrayContextPopups()
+                // root.closeContextPopups()
                 root.closePopups()
             }
         }
@@ -135,7 +131,7 @@ PanelWindow {
     TrayMenuPopup {
         id: trayMenuPopup
 
-        anchor.window: root
+        parentWindow: root
 
         onHidden: {
             root.trayMenuVisibility = canOpen? 0 : -1

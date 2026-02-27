@@ -13,6 +13,7 @@ Item {
 
     property var launcherHistory: ({})
 
+    readonly property string name: "applauncher"
     property real margins: 14
     property real itemHeight: 110
     property real itemWidth: (mainLay.width - (maxColumns - 1) * flow.spacing) / maxColumns
@@ -348,7 +349,7 @@ Item {
 
                             onClicked: mouse => {
                                 if (mouse.button === Qt.RightButton) {
-                                    Object.values(Windows.popupsWindows)[0].openTrayItemContextPopupAt(del, "ass", null, false)
+                                    // Object.values(Windows.popupsWindows)[0].openTrayItemPopupAt(del, "f", null, false)
 
                                     return
                                 }

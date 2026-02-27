@@ -12,8 +12,54 @@ Singleton {
 
     property var notifications: ListModel {}
 
+    function createNotification(context) {
+        class Notif {
+            constructor(context) {
+                this.body = context.body ?? "";
+                this.summary = context.summary ?? "";
+                this.appName = context.appName ?? "Quickshell";
+                this.appIcon = context.appIcon ?? "dialog-information";
+                this.urgency = context.urgency ?? 1;
+                this.transient = context.transient ?? false;
+                this.image = context.image ?? "";
+                this.hints = context.hints ?? {};
+                this.expireTimeout = context.expireTimeout ?? -1;
+                this.hasInlineReply = false;
+                this.inlineReplyPlaceholder = "";
+                this.actions = [];
+                this.id = -1;
+                this.noWatcher = true;
+                this.dismissFn = null;
+
+                this.closed = {
+                    "connect": (fn) => {
+                        this.dismissFn = fn;
+                    }
+                };
+                this.dismiss = () => {
+                    if (this.dismissFn !== null)
+                        this.dismissFn();
+                };
+                this.expire = () => {
+                    if (this.dismissFn !== null)
+                        this.dismissFn();
+                };
+            }
+        }
+        const notification = new Notif(context);
+
+        var notifObject = {}
+        root._populateNotifObject(notifObject, notification)
+        if (root._checkSpam(notifObject.uid))
+            return;
+        if (!notification.transient)
+            notificationHistory.addNotifToDate(Time.format(Qt.ISODate, 1), notifObject)
+
+        root._prepareNotifObject(notifObject, notification)
+        root.notifications.insert(0, notifObject)
+    }
     function dismissNotification(uid) {
-        const index = findIndexByUid(uid)
+        const index = _findIndexByUid(uid)
         if (index === -1) {
             console.error("Notification", uid, "not found")
             return;
@@ -21,102 +67,34 @@ Singleton {
 
         notifications.remove(index)
     }
-    function findIndexByUid(uid) {
+
+    function _findIndexByUid(uid) {
         for (var i = 0; i < notifications.count; i++)
             if (notifications.get(i).uid === uid)
                 return i;
 
         return -1;
     }
-    function addNotification(notifObject, notification) {
-        notifObject.notification = notification;
-        notifObject.actions = notification.actions.map(x => {
-            return {
-                "icon": notification.hasActionIcons ? x.identifier : "",
-                "text": x.text,
-                "action": x,
-            }
-        });
-        notifObject.timeout = notification.expireTimeout === -1 ? (notification.urgency === NotificationUrgency.Low ? 3 : notification.urgency === NotificationUrgency.Normal ? 5 : 0) : notification.expireTimeout
-        notifObject.spam = 1;
-        // for (var hint of Object.keys(notification.hints))
-        //     console.log(hint, notification.hints[hint]);
+    function _updateNotification(uid, notification) {
+        const notifIndex = _findIndexByUid(uid)
+        if (notifIndex < 0) return;
 
-        notification.summaryChanged.connect(() => {
-            // console.error("summaryChanged")
-            root.updateNotification(notifObject.uid, notification)
-        })
-        notification.bodyChanged.connect(() => {
-            // console.error("bodyChanged")
-            root.updateNotification(notifObject.uid, notification)
-        })
-        notification.imageChanged.connect(() => {
-            // console.error("imageChanged")
-            root.updateNotification(notifObject.uid, notification)
-        })
-        // notification.hintsChanged.connect(() => {
-        //     console.error("hintsChanged")
-        //     root.updateNotification(notifObject.uid, notification)
-        // })
-        notification.appIconChanged.connect(() => {
-            // console.error("appIconChanged")
-            root.updateNotification(notifObject.uid, notification)
-        })
-        notification.appNameChanged.connect(() => {
-            // console.error("appNameChanged")
-            root.updateNotification(notifObject.uid, notification)
-        })
-        notification.actionsChanged.connect(() => {
-            // console.error("actionsChanged")
-            root.updateNotification(notifObject.uid, notification)
-        })
+        var notifObject;
+        if (!notification.transient) {
+            notifObject = notificationHistory.popUid(uid);
+            _populateNotifObject(notifObject, notification)
+            notificationHistory.addNotifToDate(Time.format(Qt.ISODate, 1), notifObject)
+        } else {
+            notifObject = notifications.get(notifIndex)
+            _populateNotifObject(notifObject, notification)
+        }
 
-        notifications.insert(0, notifObject)
+        _prepareNotifObject(notifObject, notification)
+        notifications.set(notifIndex, notifObject)
+        notifications.move(notifIndex, 0, 1)
     }
-    function updateNotification(uid, notification) {
-        var notifObject = notificationHistory.popUid(uid);
-
-        notifObject.appName = notification.appName
-        notifObject.appIcon = notification.appIcon
-        notifObject.summary = notification.summary
-        notifObject.body = notification.body
-        notifObject.image = notification.image
-        notifObject.inlineReply = { "hasInlineReply" : notification.hasInlineReply, "placeholderText": notification.inlineReplyPlaceholder}
-        notifObject.hints = notification.hints
-        notifObject.urgency = notification.urgency
-        delete notifObject.hints["sender-pid"]
-        notifObject.actions = notification.actions.map(x => {
-            return {
-                "icon": notification.hasActionIcons ? x.identifier : "",
-                "text": x.text
-            }
-        })
-        delete notifObject.uid
-        delete notifObject.id
-        delete notifObject.time
-
-        notifObject.uid = Qt.md5(JSON.stringify(notifObject));
-        notifObject.id = notification.id;
-        notifObject.time = Time.format(Qt.ISODate, 2);
-
-        notificationHistory.addNotifToDate(Time.format(Qt.ISODate, 1), notifObject)
-
-        var notifIndex = findIndexByUid(uid)
-        notifications.set(notifIndex, {
-            "spam": 1,
-            "timeout": notification.expireTimeout === -1 ? (notification.urgency === NotificationUrgency.Low ? 3 : notification.urgency === NotificationUrgency.Normal ? 5 : 0) : notification.expireTimeout,
-            "actions": notification.actions.map(x => {
-                return {
-                    "icon": notification.hasActionIcons ? x.identifier : "",
-                    "text": x.text,
-                    "action": x,
-                }
-            })
-        })
-        notifications.move(notifIndex, 0)
-    }
-    function checkSpam(uid): bool {
-        const index = findIndexByUid(uid)
+    function _checkSpam(uid): bool {
+        const index = _findIndexByUid(uid)
         if (index === -1)
             return false;
 
@@ -124,111 +102,185 @@ Singleton {
         notifications.setProperty(index, "spam", notifications.get(index).spam + 1);
         return true;
     }
+    function _populateNotifObject(notifObject, notification) {
+        notifObject["body"] = notification.body
+        notifObject["summary"] = notification.summary
+        notifObject["appName"] = notification.appName
+        notifObject["appIcon"] = notification.appIcon
+        notifObject["urgency"] = notification.urgency
+        notifObject["image"] = notification.image
+        notifObject["inlineReply"] = { "hasInlineReply" : notification.hasInlineReply, "placeholderText": notification.inlineReplyPlaceholder}
+        notifObject["hints"] = notification.hints
+        notifObject["actions"] = notification.actions.map(x => {
+            return {
+                "icon": notification.hasActionIcons ? x.identifier : "",
+                "text": x.text
+            }
+        });
+
+        delete notifObject["id"]
+        delete notifObject["uid"]
+        delete notifObject["time"]
+        delete notifObject["spam"]
+        delete notifObject["timeout"]
+        delete notifObject["notification"]
+        delete notifObject["changeWatcher"];
+        delete notifObject["hints"]["sender-pid"]
+
+        notifObject["uid"] = Qt.md5(JSON.stringify(notifObject));
+        notifObject["id"] = notification.id
+        notifObject["time"] = Time.format(Qt.ISODate, 2);
+    }
+    function _prepareNotifObject(notifObject, notification) {
+        notifObject["spam"] = 1;
+        notifObject["notification"] = notification;
+        notifObject["actions"] = notification.actions.map(x => {
+            return {
+                "icon": notification.hasActionIcons ? x.identifier : "",
+                "text": x.text,
+                "action": x
+            }
+        })
+        notifObject["timeout"] = notification.expireTimeout === -1 ? (notification.urgency === NotificationUrgency.Low ? 3 : notification.urgency === NotificationUrgency.Normal ? 5 : 0) : notification.expireTimeout
+        if (!notification.noWatcher)
+            notifObject["changeWatcher"] = notificationChangeWatcher.createObject(null, {
+                "uid": notifObject["uid"],
+                "notification": notification,
+            })
+    }
+
+    QtObject {
+        id: notificationHistory
+
+        property var dates: ({})
+
+        function addNotifToDate(date, notifObject) {
+            if (date in dates) {}
+            else
+                dates[date] = []
+
+            var cloned = Object.assign({}, notifObject);
+            dates[date].splice(0, 0, cloned);
+
+            notificationHistoryFileView.setText(JSON.stringify(dates));
+        }
+        function checkUidExists(uid): bool {
+            for (var i = 0; i >= -1; i--) {
+                var d = Time.now;
+                d.setDate(d.getDate() + i)
+                const date = Qt.formatDate(d, Qt.ISODate)
+                if (date in dates)
+                    if (dates[date].some(x => x.uid === uid))
+                        return true
+            }
+
+            return false;
+        }
+        function popUid(uid): var {
+            for (var i = 0; i >= -1; i--) {
+                var d = Time.now;
+                d.setDate(d.getDate() + i)
+                const date = Qt.formatDate(d, Qt.ISODate)
+                if (date in dates) {
+                    const index = dates[date].findIndex(x => x.uid === uid);
+                    if (index > -1) {
+                        const ret = dates[date].splice(index, 1)[0];
+                        notificationHistoryFileView.setText(JSON.stringify(dates));
+
+                        return ret;
+                    }
+                }
+            }
+
+            return null;
+        }
+    }
+
+    Component {
+        id: notificationChangeWatcher
+
+        Connections {
+            property var notification
+            property var uid
+
+            target: notification
+
+            function onSummaryChanged() {
+                // console.error("summaryChanged")
+                root._updateNotification(uid, notification)
+            }
+            function onBodyChanged() {
+                // console.error("bodyChanged")
+                root._updateNotification(uid, notification)
+            }
+            function onImageChanged() {
+                // console.error("imageChanged")
+                root._updateNotification(uid, notification)
+            }
+            // function onhintsChanged() {
+            //     console.error("hintsChanged")
+            //     root.updateNotification(uid, notification)
+            // }
+            function onAppIconChanged() {
+                // console.error("appIconChanged")
+                root._updateNotification(uid, notification)
+            }
+            function onAppNameChanged() {
+                // console.error("appNameChanged")
+                root._updateNotification(uid, notification)
+            }
+            function onActionsChanged() {
+                // console.error("actionsChanged")
+                root._updateNotification(uid, notification)
+            }
+        }
+    }
 
     NotificationServer {
         id: notificationServer
 
-        bodyHyperlinksSupported: true
+        bodySupported: true
+        imageSupported: true
+        actionsSupported: true
         bodyMarkupSupported: true
         bodyImagesSupported: false
         actionIconsSupported: true
         inlineReplySupported: true
-        bodySupported: true
-        imageSupported: true
-        actionsSupported: true
+        bodyHyperlinksSupported: true
 
         onNotification: notification => {
             // console.log(notification.id)
+            // console.log(notification.transient)
+            // console.log(notification.resident)
 
-            var notifObject = {
-                "appName": notification.appName,
-                "appIcon": notification.appIcon,
-                "summary": notification.summary,
-                "body": notification.body,
-                "image": notification.image,
-                "inlineReply": { "hasInlineReply" : notification.hasInlineReply, "placeholderText": notification.inlineReplyPlaceholder},
-                "urgency": notification.urgency,
-                "actions": notification.actions.map(x => {
-                    return {
-                        "icon": notification.hasActionIcons ? x.identifier : "",
-                        "text": x.text
-                    }
-                }),
-                "hints": notification.hints,
-            }
-            delete notifObject.hints["sender-pid"]
-            notifObject.uid = Qt.md5(JSON.stringify(notifObject));
-            if (root.checkSpam(notifObject.uid))
+            var notifObject = {}
+            root._populateNotifObject(notifObject, notification)
+            if (root._checkSpam(notifObject.uid))
                 return;
-            notifObject.id = notification.id;
-            notifObject.time = Time.format(Qt.ISODate, 2);
+            if (!(notification.lastGeneration || notification.transient))
+                notificationHistory.addNotifToDate(Time.format(Qt.ISODate, 1), notifObject)
 
-            notificationHistory.addNotifToDate(Time.format(Qt.ISODate, 1), notifObject)
-
-            root.addNotification(notifObject, notification)
-            // console.log("image:", notification.image, "-", "inlineReplyPlaceholder:", notification.inlineReplyPlaceholder, "-", "appIcon:", notification.appIcon, "-", "desktopEntry:", notification.desktopEntry, "-", "id:", notification.id, "-", "transient:", notification.transient, "-", "appName:", notification.appName, "-", "expireTimeout:", notification.expireTimeout);
+            root._prepareNotifObject(notifObject, notification)
+            // for (var hint of Object.keys(notification.hints))
+            //     console.log(hint, notification.hints[hint]);
+            root.notifications.insert(0, notifObject)
 
             notification.tracked = true;
         }
     }
 
     FileView {
+        id: notificationHistoryFileView
         path: Qt.resolvedUrl("../data/notification-history")
 
         printErrors: false
-        watchChanges: true
-        onFileChanged: reload()
-        onAdapterUpdated: writeAdapter()
+        onLoaded: {
+            notificationHistory.dates = JSON.parse(data())
+        }
         onLoadFailed: error => {
             console.warn("Unable to read the notification history:", FileViewError.toString(error))
 
             Quickshell.execDetached(['sh', '-c', `echo "{}" > '${path.substring(7)}'`])
-        }
-
-        JsonAdapter {
-            id: notificationHistory
-
-            property var dates: ({})
-
-            function addNotifToDate(date, notifObject) {
-                if (date in dates) {}
-                else
-                    dates[date] = []
-
-                dates[date].splice(0, 0, notifObject);
-
-                adapterUpdated();
-            }
-            function checkUidExists(uid): bool {
-                for (var i = 0; i >= -1; i--) {
-                    var d = Time.now;
-                    d.setDate(d.getDate() + i)
-                    const date = Qt.formatDate(d, Qt.ISODate)
-                    if (date in dates)
-                        if (dates[date].some(x => x.uid === uid))
-                            return true
-                }
-
-                return false;
-            }
-            function popUid(uid): var {
-                for (var i = 0; i >= -1; i--) {
-                    var d = Time.now;
-                    d.setDate(d.getDate() + i)
-                    const date = Qt.formatDate(d, Qt.ISODate)
-                    if (date in dates) {
-                        const index = dates[date].findIndex(x => x.uid === uid);
-                        if (index > -1) {
-                            const ret = dates[date].splice(index, 1)[0];
-                            adapterUpdated();
-
-                            return ret;
-                        }
-                    }
-                }
-
-                return null;
-            }
         }
     }
 }

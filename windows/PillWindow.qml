@@ -3,7 +3,6 @@ import Quickshell.Services.Notifications
 import Quickshell.Wayland
 
 import QtQuick
-import QtQuick.Layouts
 
 import qs.services
 import qs.modules
@@ -15,11 +14,12 @@ PanelWindow {
     id: root
 
     property int margins: 5
+    property bool hidden: false
 
     anchors.top: true
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: pill.selectedIndex !== 0 || pill.expanded ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: pill.selectedApplet !== "dashboard" || pill.expanded ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     color: "transparent"
     implicitWidth: 1920
@@ -29,10 +29,10 @@ PanelWindow {
         item: pill.expanded ? full : pill
 
         Region {
-            item: pill.hidden && !left.unhide ? null : left
+            item: root.hidden && !left.unhide ? null : left
         }
         Region {
-            item: pill.hidden && !right.unhide ? null : right
+            item: root.hidden && !right.unhide ? null : right
         }
         Region {
             item: notificationLay
@@ -40,26 +40,27 @@ PanelWindow {
     }
 
     function hide() {
-        pill.hidden = true;
+        root.hidden = true;
         unexpand();
     }
     function unhide() {
-        pill.hidden = false;
+        root.hidden = false;
     }
     function toggleHide() {
-        pill.hidden = !pill.hidden;
+        root.hidden = !root.hidden;
         unexpand();
-        return pill.hidden;
+        return root.hidden;
     }
     function unexpand() {
-        if (pill.selectedIndex == 0)
+        if (pill.selectedApplet === "dashboard")
             pill.dashboard.unexpand();
         else
-            pill.selectedIndex = 0;
+            pill.selectApplet("dashboard");
     }
     function changeApplet(applet) {
-        pill.selectedIndex = applet;
-        if (applet === 0)
+        pill.selectApplet(applet)
+
+        if (applet === "dashboard")
             pill.dashboard.toggleExpanded(false);
     }
 
@@ -76,45 +77,26 @@ PanelWindow {
     Rectangle {
         id: left
 
-        property bool expanded: leftHoverArea.containsMouse || pill.expanded && pill.selectedIndex === 0
-        property bool big: pill.selectedIndex > 0 || pill.dashboard.hovered
         property real margins: 3
-        property real size: expanded ? 60 : big ? 50 : 20 + 10 * 2
         property bool unhide: false
+        property real size: expanded ? 60 : big ? 50 : 20 + 10 * 2
+        property bool big: pill.selectedApplet !== "dashboard" || pill.dashboard.hovered
+        property bool expanded: leftHoverArea.containsMouse || pill.expanded && pill.selectedApplet === "dashboard"
 
+        z: 1
         clip: true
         visible: opacity > 0
         radius: implicitHeight / 2
         color: Config.colors.background
-        opacity: pill.hidden && !unhide ? 0 : 1
+        opacity: !root.hidden || unhide || pill.unhide ? 1 : 0
 
         implicitWidth: size
         implicitHeight: size + leftVolumeScale.height + (expanded ? margins + 8 : 0)
 
         anchors.top: parent.top
+        anchors.right: root.hidden && !pill.unhide ? notificationLay.left : pill.left
         anchors.topMargin: root.margins
-        anchors.right: pill.hidden ? notificationLay.left : pill.left
         anchors.rightMargin: pill.spacing
-
-        // states: [
-        //     State {
-        //         name: "pill"
-        //         when: !pill.hidden
-        //     },
-        //     State {
-        //         name: "parent"
-        //         when: pill.hidden
-        //         AnchorChanges { target: left; anchors.right: parent.left }
-        //     },
-        // ]
-        // transitions: Transition {
-        //     AnchorAnimation {
-        //         duration: 300
-        //         easing.type: Easing.OutElastic
-        //         easing.period: 1.5
-        //         easing.amplitude: 2
-        //     }
-        // }
 
         Behavior on opacity {
             NumberAnimation {
@@ -224,7 +206,7 @@ PanelWindow {
         }
 
         Icon {
-            icon: Volume.inputMuted ? "\u0030" : Volume.inputVolume < 0.3 ? "\u002e" : "\u002f"
+            icon: Volume.inputMuted ? "mic-off" : Volume.inputVolume < 0.3 ? "mic-low" : "mic-high"
             foregroundColor: Color.changeOpacity(Volume.inputMuted ? Config.colors.secondary : Config.colors.primary, left.big || left.expanded || leftCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
 
             x: (left.size - implicitWidth) / 2
@@ -295,12 +277,12 @@ PanelWindow {
     Pill {
         id: pill
 
-        property bool hidden: false
+        property bool unhide: expanded || selectedApplet !== "dashboard"
         property real spacing: expanded ? 8 : 5
 
         parentWindow: root
         margin: root.margins
-        childVisible: !pill.hidden
+        childVisible: unhide || !root.hidden
         anchors.horizontalCenter: parent.horizontalCenter
 
         Behavior on spacing {
@@ -314,34 +296,36 @@ PanelWindow {
     Rectangle {
         id: right
 
-        property bool expanded: rightHoverArea.containsMouse || pill.expanded && pill.selectedIndex === 0
-        property bool big: pill.selectedIndex > 0 || pill.dashboard.hovered
         property real margins: 3
-        property real size: expanded ? 60 : big ? 50 : 20 + 10 * 2
         property bool unhide: false
+        property real size: expanded ? 60 : big ? 50 : 20 + 10 * 2
+        property bool big: pill.selectedApplet !== "dashboard" || pill.dashboard.hovered
+        property bool expanded: rightHoverArea.containsMouse || pill.expanded && pill.selectedApplet === "dashboard"
 
+        z: 1
         clip: true
         visible: opacity > 0
         radius: implicitHeight / 2
         color: Config.colors.background
-        opacity: pill.hidden && !unhide ? 0 : 1
+        opacity: !root.hidden || unhide || pill.unhide ? 1 : 0
 
         implicitWidth: size
         implicitHeight: size + rightVolumeScale.height + (expanded ? margins + 8 : 0)
 
         anchors.top: parent.top
+        anchors.left: root.hidden && !pill.unhide ? notificationLay.right : pill.right
         anchors.topMargin: root.margins
-        anchors.left: pill.hidden ? notificationLay.right : pill.right
         anchors.leftMargin: pill.spacing
+
 
         // states: [
         //     State {
         //         name: "pill"
-        //         when: !pill.hidden
+        //         when: !root.hidden
         //     },
         //     State {
         //         name: "parent"
-        //         when: pill.hidden
+        //         when: root.hidden
         //         AnchorChanges { target: right; anchors.left: parent.right }
         //     },
         // ]
@@ -353,6 +337,7 @@ PanelWindow {
         //         easing.amplitude: 2
         //     }
         // }
+
 
         Behavior on opacity {
             NumberAnimation {
@@ -393,7 +378,6 @@ PanelWindow {
         WavyCircularScale {
             id: rightCircularScale
 
-            // visible: opacity > 0
             size: parent.implicitWidth
             opacity: right.expanded ? 0 : 1
 
@@ -462,7 +446,7 @@ PanelWindow {
         }
 
         Icon {
-            icon: Volume.outputMuted ? "\u003e" : Volume.outputVolume < 0.1 ? "\u003f" : Volume.outputVolume < 0.5 ? "\u003d" : "\u0040"
+            icon: Volume.outputMuted ? "volume-off" : Volume.outputVolume < 0.1 ? "volume-low" : Volume.outputVolume < 0.5 ? "volume-medium" : "volume-high"
             foregroundColor: Color.changeOpacity(Volume.inputMuted ? Config.colors.secondary : Config.colors.primary, right.big || right.expanded || rightCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
 
             x: (right.size - width) / 2
@@ -530,57 +514,28 @@ PanelWindow {
         }
     }
 
-    ColumnLayout {
+    Flow {
         id: notificationLay
 
+        spacing: 0
+        flow: Flow.TopToBottom
         anchors.top: pill.bottom
         anchors.horizontalCenter: pill.horizontalCenter
-        spacing: 0
+
+        move: Transition {
+            NumberAnimation {
+                property: "y"
+                duration: 400
+                easing.type: Easing.OutElastic
+                easing.period: 1.2
+                easing.amplitude: 1.2
+            }
+        }
 
         Repeater {
             model: NotificationService.notifications
 
-            delegate: Rectangle {
-                id: del
-
-                required property var modelData
-
-                implicitHeight: 108
-                implicitWidth: 192
-                Layout.fillWidth: true
-                radius: 20
-
-                Behavior on implicitWidth {
-                    NumberAnimation {
-                        duration: 300
-                        easing.type: Easing.InOutQuad
-                    }
-                }
-
-                Component.onCompleted: {
-                    if (del.modelData.notification)
-                        del.modelData.notification.closed.connect(() => {
-                            NotificationService.dismissNotification(del.modelData.uid);
-                        })
-                }
-
-                Rectangle {
-                    color: "red"
-                    width: 30
-                    height: 30
-                    radius: 10
-                    anchors.centerIn: parent
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-
-                        onClicked: {
-                            del.modelData.notification.dismiss();
-                        }
-                    }
-                }
-            }
+            delegate: Notification { }
         }
     }
 }

@@ -13,10 +13,10 @@ Item {
     property bool reversed: false
     property real troughThickness: 20
     property real highlightThickness: 70
-    property real highlightRadius: 30
     property Item icon
     property bool liveChanges: true
     property var cursorShape: Qt.PointingHandCursor
+    property bool acceptsInput: true
 
     property color highlightColor: Config.colors.primary
     property color troughColor: Config.colors.surface_container_low
@@ -66,9 +66,12 @@ Item {
     }
 
     MouseArea {
-        anchors.fill: canvas
         property bool validPress: false
+
+        anchors.fill: canvas
         cursorShape: root.cursorShape
+        visible: root.acceptsInput
+        enabled: root.acceptsInput
 
         onWheel: wheel => {
             if (!root.interacting) {

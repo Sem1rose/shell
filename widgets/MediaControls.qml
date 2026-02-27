@@ -93,7 +93,7 @@ Item {
                 implicitHeight: 125
                 implicitWidth: 125
                 radius: 20
-                icon: "\u002c"
+                icon: "music"
                 scale: 0.5
                 backgroundColor: artwork.source === "" ? Config.colors.surface_bright : "transparent"
                 foregroundColor: artwork.source === "" ? Config.colors.tertiary : "transparent"
@@ -207,7 +207,7 @@ Item {
                 }
 
                 Icon {
-                    icon: root.modelData.isPlaying ? "\u0033" : "\u0034"
+                    icon: root.modelData.isPlaying ? "pause" : "play"
                     foregroundColor: root.modelData.isPlaying ? Config.colors.on_primary : (playPauseMouseArea.containsMouse ? Config.colors.primary : Config.colors.secondary)
 
                     anchors.centerIn: parent
@@ -240,7 +240,7 @@ Item {
                 }
 
                 Icon {
-                    icon: "\u003a"
+                    icon: "previous"
                     foregroundColor: root.modelData.canGoPrevious ? Config.colors.secondary : Config.colors.surface_variant
 
                     anchors.fill: parent
@@ -274,7 +274,7 @@ Item {
                 }
 
                 Icon {
-                    icon: root.modelData.shuffle ? "\u0024" : "\u0023"
+                    icon: root.modelData.shuffle ? "shuffle-on" : "shuffle-off"
                     foregroundColor: root.modelData.shuffleSupported ? (root.modelData.shuffle ? Config.colors.on_primary : Config.colors.surface_variant) : Config.colors.surface_container_highest
 
                     y: (parent.implicitHeight - implicitHeight) / 2
@@ -368,7 +368,7 @@ Item {
                 }
 
                 Icon {
-                    icon: root.modelData.loopState === MprisLoopState.Track ? "\u0036" : "\u0037"
+                    icon: root.modelData.loopState === MprisLoopState.Track ? "repeat-one" : "repeat"
                     foregroundColor: root.modelData.loopSupported ? (root.modelData.loopState !== MprisLoopState.None ? Config.colors.on_primary : Config.colors.surface_variant) : Config.colors.surface_container_highest
 
                     y: (parent.implicitHeight - implicitHeight) / 2
@@ -396,7 +396,7 @@ Item {
                 }
 
                 Icon {
-                    icon: "\u0039"
+                    icon: "next"
                     foregroundColor: root.modelData.canGoPrevious ? Config.colors.secondary : Config.colors.surface_variant
 
                     anchors.fill: parent

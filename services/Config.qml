@@ -7,10 +7,62 @@ import QtQuick
 Singleton {
     id: root
 
-    readonly property alias colors: colors
-    readonly property alias iconFont: iconFontLoader.font
     property var superSecretStuff: ({})
+    readonly property alias colors: colors
     property list<string> pinnedTrayItems: []
+    readonly property alias iconFont: iconFontLoader.font
+    readonly property int _iconsBaseAddress: 33
+    readonly property list<string> icons: [
+        "arrow-down",
+        "triangle-down",
+        "shuffle-off",
+        "shuffle-on",
+        "chevron-right",
+        "caffeine",
+        "processor",
+        "do-not-disturb",
+        "movie",
+        "firefox",
+        "disk",
+        "music",
+        "memory",
+        "mic-low",
+        "mic-high",
+        "mic-off",
+        "notification-on",
+        "notification-off",
+        "pause",
+        "play",
+        "poweroff",
+        "repeat-one",
+        "repeat",
+        "record",
+        "next",
+        "previous",
+        "spotify",
+        "stop",
+        "volume-medium",
+        "volume-off",
+        "volume-low",
+        "volume-high",
+        "wallpaper",
+        "triangle-left",
+        "triangle-right",
+        "check",
+        "unpin",
+        "pin",
+        "globe-off",
+        "sleep",
+        "lock",
+        "restart",
+        "music-alt",
+        "niri",
+        "notification",
+        "x",
+        "notification-important",
+        "prayer",
+        "alarm",
+    ]
 
     function trayPinItem(item: var) {
         if (!root.pinnedTrayItems.includes(item)) {
@@ -28,6 +80,14 @@ Singleton {
                 newPinnedTrayItems.push(root.pinnedTrayItems[i])
 
         root.pinnedTrayItems = newPinnedTrayItems;
+    }
+
+    function tryGetIcon(name): var {
+        const index = icons.indexOf(name)
+        if (index > -1)
+            return String.fromCodePoint(index + _iconsBaseAddress)
+
+        return name
     }
 
     FontLoader {

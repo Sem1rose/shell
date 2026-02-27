@@ -11,6 +11,7 @@ import qs.widgets
 PopupWindow {
     id: root
 
+    required property var parentWindow
     readonly property real iconSize: 22
     readonly property real iconRadius: Math.min(iconSize / 2, 11)
     readonly property real containerPadding: 8
@@ -35,25 +36,30 @@ PopupWindow {
     implicitHeight: 1.5 * maxHeight
 
     mask: Region {
-        item: rowLay.children[1]
+        item: background
 
         Region {
-            item: rowLay.children[0]
+            item: corner1
         }
         Region {
-            item: columnLay.children[1]
+            item: corner2
         }
     }
     anchor.edges: Edges.Bottom | Edges.Right
     anchor.adjustment: PopupAdjustment.SlideY
     anchor.gravity: Edges.Bottom | Edges.Left
-    anchor.margins.right: -6
-    anchor.margins.bottom: -10
+    anchor.window: parentWindow
 
 
     function open(item: var) {
-        anchor.item = item
-        // anchor.margins.right = root._radius + 24 / 2 + background.children[0].implicitWidth / 2
+        // const globalItemRect = item.mapToGlobal(0, 0)
+        // anchor.rect.x = globalItemRect.x + 6
+        // anchor.rect.y = globalItemRect.y + 10
+        const itemRect = parentWindow.itemRect(item)
+        anchor.rect.x = itemRect.x + 6
+        anchor.rect.y = itemRect.y + 10
+        anchor.rect.width = itemRect.width
+        anchor.rect.height = itemRect.height
 
         hideAnimation.stop();
         showing();
@@ -133,8 +139,8 @@ PopupWindow {
         anchors.right: parent.right
         anchors.top: parent.top
 
-        implicitHeight: children[0].implicitHeight
-        implicitWidth: children[0].implicitWidth
+        implicitHeight: columnLay.implicitHeight
+        implicitWidth: columnLay.implicitWidth
 
         clip: true
 
@@ -151,6 +157,8 @@ PopupWindow {
                 Layout.alignment: Qt.AlignTop | Qt.AlignRight
 
                 Item {
+                    id: corner1
+
                     implicitHeight: root.cornersRadius
                     implicitWidth: root.cornersRadius
 
@@ -281,6 +289,8 @@ PopupWindow {
                 }
             }
             Item {
+                id: corner2
+
                 implicitHeight: root.cornersRadius
                 implicitWidth: root.cornersRadius
                 Layout.alignment: Qt.AlignRight

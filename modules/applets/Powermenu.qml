@@ -14,6 +14,7 @@ WrapperMouseArea {
     margin: 15
     bottomMargin: 0
 
+    readonly property string name: "powermenu"
     readonly property real buttonsSize: 110
     readonly property real confirmationRadius: 40
     readonly property real topLeftRadius: (selectedAction === 0 ? buttonsSize / 3 : buttonsSize / 2) + margin
@@ -107,6 +108,16 @@ WrapperMouseArea {
 
                                 event.accepted = true;
                             break;
+                            case Qt.Key_Up:
+                                root.selectedAction = 0;
+
+                                event.accepted = true;
+                            break;
+                            case Qt.Key_Down:
+                                root.selectedAction = 3;
+
+                                event.accepted = true;
+                            break;
                             case Qt.Key_Tab:
                                 root.selectedAction = index === 3 ? 0 : index + 1;
 
@@ -158,7 +169,7 @@ WrapperMouseArea {
                         implicitWidth: parent.implicitWidth / root.iconSize
                         implicitHeight: parent.implicitHeight / root.iconSize
 
-                        icon: parent.index === 0 ? "\u0049" : parent.index === 1 ? "\u0048" : parent.index === 2 ? "\u004a" : "\u0035"
+                        icon: parent.index === 0 ? "lock" : parent.index === 1 ? "sleep" : parent.index === 2 ? "restart" : "poweroff"
                         foregroundColor: parent.selected ? root.iconHighlightedColor : root.iconColor
 
                         Behavior on foregroundColor {

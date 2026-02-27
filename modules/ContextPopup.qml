@@ -8,15 +8,17 @@ import QtQuick.Layouts
 import qs.widgets
 import qs.widgets.scrollview
 import qs.services
-import "../../helpers/color.js" as Color
+import "../helpers/color.js" as Color
 
 PopupWindow {
     id: root
 
-    required property var anchorItem
     required property var menu
+    required property var anchorItem
+    required property var parentWindow
+
     property var popupId: ""
-    property bool submenu: false
+    property bool isSubmenu: false
     property real rightMargin
     property real topMargin
     property bool pinned: false
@@ -46,15 +48,19 @@ PopupWindow {
     mask: Region {
         item: mainLay
     }
-    anchor.item: anchorItem
+    anchor.window: parentWindow
     anchor.edges: pinned ? Edges.Right | Edges.Bottom : Edges.Left | Edges.Top
     anchor.gravity: Edges.Left | Edges.Bottom
     anchor.adjustment: PopupAdjustment.SlideY
-    anchor.margins.right: pinned && !submenu? -6 : 0
-    anchor.margins.left: submenu? -popupPadding : 0
-    anchor.margins.top: submenu? -popupPadding : 0
 
     Component.onCompleted: {
+        const itemRect = parentWindow.itemRect(anchorItem)
+        const globalItemRect = anchorItem.mapToGlobal(0, 0)
+        anchor.rect.x = globalItemRect.x + (pinned && !isSubmenu? 6 : isSubmenu? -popupPadding : 0)
+        anchor.rect.y = globalItemRect.y + (isSubmenu? -popupPadding : 0)
+        anchor.rect.width = itemRect.width
+        anchor.rect.height = itemRect.height
+
         show();
     }
 
@@ -83,7 +89,7 @@ PopupWindow {
         hideSubmenu();
 
         selectedEntry = parentEntry
-        submenuPopup = Windows.tryGetPopupsWindow(root.screen)?.openTrayItemSubmenuAt(parentEntry, popupId + _submenuId.toString(), menu);
+        submenuPopup = Windows.tryGetPopupsWindow(root.screen)?.openTrayItemPopupAt(parentEntry, popupId + _submenuId.toString(), menu, false, true);
 
         _submenuId++;
     }
@@ -98,7 +104,7 @@ PopupWindow {
             hideSubmenu();
         } else {
             selectedEntry = parentEntry
-            submenuPopup = Windows.tryGetPopupsWindow(root.screen)?.openTrayItemSubmenuAt(parentEntry, popupId + _submenuId.toString(), menu);
+            submenuPopup = Windows.tryGetPopupsWindow(root.screen)?.openTrayItemPopupAt(parentEntry, popupId + _submenuId.toString(), menu, false, true);
 
             _submenuId++;
         }
@@ -146,7 +152,7 @@ PopupWindow {
         NumberAnimation {
            	target: mainLay
            	property: "_heightFactor"
-            to: root.submenu? 1 : 0
+            to: root.isSubmenu? 1 : 0
            	duration: 200
            	easing.type: Easing.OutCubic
         }
@@ -180,11 +186,11 @@ PopupWindow {
     Rectangle {
         id: mainLay
 
-        property real _heightFactor: root.submenu? 1 : 0
+        property real _heightFactor: root.isSubmenu? 1 : 0
         property real _widthFactor: 0
 
         radius: root.popupRadius
-        topRightRadius: root.submenu? undefined : 14
+        topRightRadius: root.isSubmenu? undefined : 14
         opacity: 0
         color: Config.colors.background
         implicitWidth: _widthFactor * root.maxWidth
@@ -271,7 +277,7 @@ PopupWindow {
                                 radius: implicitHeight / 2
                                 scale: 1.5
 
-                                icon: "\u0042"
+                                icon: "triangle-left"
                                 implicitWidth: del.radius
                                 implicitHeight: implicitWidth
 
@@ -331,7 +337,7 @@ PopupWindow {
                                 }
 
                                 Icon {
-                                    icon: "\u0044"
+                                    icon: "check"
                                     foregroundColor: checkBox.isCheckBox && checkBox.checked? (del.selected? Config.colors.primary : modelData.enabled ? Config.colors.on_primary : Config.colors.background) : "transparent"
                                     backgroundColor: !checkBox.isCheckBox && checkBox.checked? (del.selected? Config.colors.on_primary : modelData.enabled ? Config.colors.primary : Color.modifyValue(Config.colors.surface_bright, 0.3)) : "transparent"
 
@@ -432,7 +438,7 @@ PopupWindow {
 
                 Rectangle {
                     id: pinUnpin
-                    enabled: !root.submenu
+                    enabled: !root.isSubmenu
                     visible: enabled
 
                     property bool selected: root.selectedEntry === pinUnpin
@@ -477,7 +483,7 @@ PopupWindow {
 
                     Icon {
                         scale: 0.8
-                        icon: root.pinned? "\u0045" : "\u0046"
+                        icon: root.pinned? "unpin" : "pin"
                         foregroundColor: pinUnpinMouseArea.containsMouse? Config.colors.primary : (root.pinned ? Config.colors.on_primary : Config.colors.primary)
 
                         implicitHeight: parent.implicitHeight

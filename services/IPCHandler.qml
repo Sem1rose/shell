@@ -15,13 +15,13 @@ Singleton {
         target: "pill"
 
         function dashboard(): void {
-            Object.values(Windows.pillWindows).forEach(x => x.changeApplet(0))
+            Object.values(Windows.pillWindows).forEach(x => x.changeApplet("dashboard"))
         }
         function powermenu(): void {
-            Object.values(Windows.pillWindows).forEach(x => x.changeApplet(1))
+            Object.values(Windows.pillWindows).forEach(x => x.changeApplet("powermenu"))
         }
         function applauncher(): void {
-            Object.values(Windows.pillWindows).forEach(x => x.changeApplet(2))
+            Object.values(Windows.pillWindows).forEach(x => x.changeApplet("applauncher"))
         }
         function toggleHide() {
             Object.values(Windows.pillWindows).forEach(x => x.toggleHide());

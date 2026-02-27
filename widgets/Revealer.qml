@@ -4,8 +4,8 @@ Item {
     id: root
 
     default property Item child
-    property var slideDirection
-    property bool childVisible
+    property var slideDirection: "bottom"
+    property bool childVisible: false
     property real margin: 0
     property bool marginReversed: false
     property var revealAnimation: NumberAnimation {
@@ -17,8 +17,8 @@ Item {
         easing.type: Easing.OutQuint
     }
 
-    visible: implicitHeight > 0
     clip: true
+    visible: implicitHeight > 0
 
     property real _revealPerc
     implicitHeight: slideDirection === "top" || slideDirection === "bottom" ? _revealPerc * (child.implicitHeight + margin) : child.implicitHeight

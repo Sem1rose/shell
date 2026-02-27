@@ -89,8 +89,8 @@ PanelWindow {
 
                     MouseArea {
                         anchors.fill: parent
-
                         cursorShape: Qt.PointingHandCursor
+
                         onClicked: {
                             Niri.nextKeyboardLayout();
                         }
@@ -98,11 +98,12 @@ PanelWindow {
                 }
 
                 RoundedImage {
-                    source: "/home/semirose/.config/wallpaper/.current-wallpaper"
+                    cache: false
+                    watchSourceChange: true
                     radius: root.barItemRadius
                     implicitHeight: root.widgetHeight
                     implicitWidth: root.widgetHeight * 16 / 9
-                    watchSourceChange: true
+                    source: "/home/semirose/.config/wallpaper/.current-wallpaper"
                 }
             }
 
@@ -190,7 +191,7 @@ PanelWindow {
                                     implicitWidth: parent.width / 1.6
                                     implicitHeight: parent.height / 1.6
 
-                                    icon: Network.connected? "\u0021" : "\u0047"
+                                    icon: Network.connected? "arrow-down" : "globe-off"
                                     foregroundColor: Config.colors.secondary
 
                                     Behavior on rotation {
