@@ -258,31 +258,10 @@ PopupWindow {
                                         pinned: false
 
                                         onActivated: {
-                                            Windows.tryGetPopupsWindow(root.screen).closePopups()
+                                            Windows.tryGetPopupsWindow(root.screen)._closePopups()
                                         }
                                     }
                                 }
-
-                                // Rectangle {
-                                //     implicitHeight: root.iconSize
-                                //     implicitWidth: root.iconSize
-                                //     color: "red"
-                                // }
-                                // Rectangle {
-                                //     implicitHeight: root.iconSize
-                                //     implicitWidth: root.iconSize
-                                //     color: "green"
-                                // }
-                                // Rectangle {
-                                //     implicitHeight: root.iconSize
-                                //     implicitWidth: root.iconSize
-                                //     color: "blue"
-                                // }
-                                // Rectangle {
-                                //     implicitHeight: root.iconSize
-                                //     implicitWidth: root.iconSize
-                                //     color: "orange"
-                                // }
                             }
                         }
                     }

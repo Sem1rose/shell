@@ -70,11 +70,11 @@ PopupWindow {
     function hide() {
         showAnimation.stop();
         hiding();
+        mask.item = null;
         hideAnimation.start();
         hideSubmenu();
     }
     function finalizeHide() {
-        // console.log("popup", popupId, "hidden")
     }
 
     property var selectedEntry: null
@@ -187,6 +187,7 @@ PopupWindow {
         property real _heightFactor: root.isSubmenu? 1 : 0
         property real _widthFactor: 0
 
+        clip: true
         opacity: 0
         radius: root.popupRadius
         color: Config.colors.background
@@ -358,15 +359,12 @@ PopupWindow {
 
                             }
 
-                            RoundedImage {
+                            IconImage {
                                 id: icon
                                 visible: del.modelData.icon !== null && del.modelData.icon !== ""
 
+                                implicitSize: del.radius
                                 source: del.modelData.icon
-
-                                radius: implicitHeight / 3
-                                implicitWidth: del.radius
-                                implicitHeight: implicitWidth
                             }
                         }
 

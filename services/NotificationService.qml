@@ -22,7 +22,7 @@ Singleton {
                 this.urgency = context.urgency ?? 1;
                 this.transient = context.transient ?? false;
                 this.image = context.image ?? "";
-                this.hints = context.hints ?? {};
+                this.hints = context.hints ?? ({});
                 this.expireTimeout = context.expireTimeout ?? -1;
                 this.hasInlineReply = false;
                 this.inlineReplyPlaceholder = "";
@@ -48,7 +48,7 @@ Singleton {
         }
         const notification = new Notif(context);
 
-        var notifObject = {}
+        var notifObject = ({})
         root._populateNotifObject(notifObject, notification)
         if (root._checkSpam(notifObject.uid))
             return;
@@ -79,13 +79,13 @@ Singleton {
         const notifIndex = _findIndexByUid(uid)
         if (notifIndex < 0) return;
 
-        var notifObject;
+        var notifObject = ({});
         if (!notification.transient) {
             notifObject = notificationHistory.popUid(uid);
             _populateNotifObject(notifObject, notification)
             notificationHistory.addNotifToDate(Time.format(Qt.ISODate, 1), notifObject)
         } else {
-            notifObject = notifications.get(notifIndex)
+            notifObject = Object.assign(({}), notifications.get(notifIndex))
             _populateNotifObject(notifObject, notification)
         }
 
@@ -111,11 +111,11 @@ Singleton {
         notifObject["image"] = notification.image
         notifObject["inlineReply"] = { "hasInlineReply" : notification.hasInlineReply, "placeholderText": notification.inlineReplyPlaceholder}
         notifObject["hints"] = notification.hints
-        notifObject["actions"] = notification.actions.map(x => {
-            return {
+        notifObject["actions"] = notification.actions.filter(x => x.text.trim() !== "").map(x => {
+            return ({
                 "icon": notification.hasActionIcons ? x.identifier : "",
                 "text": x.text
-            }
+            })
         });
 
         delete notifObject["id"]
@@ -134,14 +134,14 @@ Singleton {
     function _prepareNotifObject(notifObject, notification) {
         notifObject["spam"] = 1;
         notifObject["notification"] = notification;
-        notifObject["actions"] = notification.actions.map(x => {
+        notifObject["actions"] = notification.actions.filter(x => x.text.trim() !== "").map(x => {
             return {
                 "icon": notification.hasActionIcons ? x.identifier : "",
                 "text": x.text,
                 "action": x
             }
         })
-        notifObject["timeout"] = notification.expireTimeout === -1 ? (notification.urgency === NotificationUrgency.Low ? 3 : notification.urgency === NotificationUrgency.Normal ? 5 : 0) : notification.expireTimeout
+        notifObject["timeout"] = notification.expireTimeout === -1 ? (notification.urgency === NotificationUrgency.Low ? 1.5 : notification.urgency === NotificationUrgency.Normal ? 3 : 0) : notification.expireTimeout
         if (!notification.noWatcher)
             notifObject["changeWatcher"] = notificationChangeWatcher.createObject(null, {
                 "uid": notifObject["uid"],
@@ -159,7 +159,7 @@ Singleton {
             else
                 dates[date] = []
 
-            var cloned = Object.assign({}, notifObject);
+            var cloned = Object.assign(({}), notifObject);
             dates[date].splice(0, 0, cloned);
 
             notificationHistoryFileView.setText(JSON.stringify(dates));
@@ -217,10 +217,10 @@ Singleton {
                 // console.error("imageChanged")
                 root._updateNotification(uid, notification)
             }
-            // function onhintsChanged() {
-            //     console.error("hintsChanged")
-            //     root.updateNotification(uid, notification)
-            // }
+            function onHintsChanged() {
+                // console.error("hintsChanged")
+                root._updateNotification(uid, notification)
+            }
             function onAppIconChanged() {
                 // console.error("appIconChanged")
                 root._updateNotification(uid, notification)
@@ -249,20 +249,16 @@ Singleton {
         bodyHyperlinksSupported: true
 
         onNotification: notification => {
-            // console.log(notification.id)
-            // console.log(notification.transient)
-            // console.log(notification.resident)
-
-            var notifObject = {}
+            var notifObject = ({})
             root._populateNotifObject(notifObject, notification)
             if (root._checkSpam(notifObject.uid))
                 return;
             if (!(notification.lastGeneration || notification.transient))
                 notificationHistory.addNotifToDate(Time.format(Qt.ISODate, 1), notifObject)
 
-            root._prepareNotifObject(notifObject, notification)
             // for (var hint of Object.keys(notification.hints))
             //     console.log(hint, notification.hints[hint]);
+            root._prepareNotifObject(notifObject, notification)
             root.notifications.insert(0, notifObject)
 
             notification.tracked = true;

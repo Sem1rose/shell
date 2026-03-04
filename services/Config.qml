@@ -62,6 +62,7 @@ Singleton {
         "notification-important",
         "prayer",
         "alarm",
+        "trash",
     ]
 
     function trayPinItem(item: var) {

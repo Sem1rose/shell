@@ -13,11 +13,16 @@ Revealer {
     id: root
 
     required property var modelData
+    required property var parentWindow
     property bool hasActions: modelData.actions.count > 0
-    property bool hasProgress: "value" in modelData.hints
+    property var actions: ({ "visible": [], "hidden": [] })
+    property bool hasProgress: modelData.hints?.value !== undefined
+    property bool showActionsDropdown: root.modelData.actions.count > 4
     property bool timerEnabled: modelData.timeout && modelData.timeout > 0
 
-    margin: 7
+    signal closing();
+    signal closed();
+
     implicitWidth: 420
     marginReversed: true
     childVisible: root.modelData.notification === undefined
@@ -26,8 +31,13 @@ Revealer {
         easing.type: Easing.OutCubic
 
         onFinished: {
-            if (root.timerEnabled && !delMouseArea.containsMouse)
-                dismissTimer.restart();
+            if (root.timerEnabled) {
+                dismissTimer.timeout = modelData.timeout;
+                if (!delMouseArea.containsMouse && dismissTimer.timeout > 0)
+                    dismissTimer.restart();
+                else
+                    dismissTimer.reset();
+            }
         }
     }
     hideAnimation: NumberAnimation {
@@ -35,7 +45,33 @@ Revealer {
         easing.type: Easing.OutCubic
 
         onFinished: {
-            NotificationService.dismissNotification(root.modelData.uid)
+            root.closed();
+        }
+    }
+
+    onModelDataChanged: {
+        if (hasActions) {
+            actions["visible"] = []
+            for (var i = 0; i < Math.min(root.modelData.actions.count, root.modelData.actions.count > 4 ? 3 : 4); i++)
+                actions["visible"].push(root.modelData.actions.get(i))
+
+            actionsRepeater.model = root.actions["visible"]
+
+            actions["hidden"] = []
+            if (root.modelData.actions.count > 4) {
+                for (var i = 3; i < root.modelData.actions.count; i++)
+                    actions["hidden"].push(root.modelData.actions.get(i))
+            }
+
+            overflowActionsDropdown.model = actions["hidden"]
+        }
+
+        if (dismissTimer.timeout !== undefined) {// && modelData.timeout !== dismissTimer.timeout) {
+            dismissTimer.timeout = modelData.timeout;
+            if (!delMouseArea.containsMouse && dismissTimer.timeout > 0)
+                dismissTimer.restart();
+            else
+                dismissTimer.reset();
         }
     }
 
@@ -46,20 +82,20 @@ Revealer {
     Rectangle {
         id: mainContainer
 
-        property real margins: 10
-        property bool hasNotif: root.modelData.notification !== undefined
+        property real margins: 12
         property real scaleFactor: 1
         property real smallRadius: 20
-        property real mediumRadius: 28
         property real largeRadius: 40
+        property real mediumRadius: 30
+        property bool hasNotif: root.modelData.notification !== undefined
 
-        color: Config.colors.background
         implicitWidth: parent.implicitWidth
         implicitHeight: columnLay.height + 2 * margins
         topLeftRadius: smallRadius
         topRightRadius: smallRadius
         bottomLeftRadius: root.hasProgress || root.hasActions || root.modelData.inlineReply.hasInlineReply ? mediumRadius : largeRadius
         bottomRightRadius: root.hasProgress || root.hasActions || root.modelData.inlineReply.hasInlineReply ? mediumRadius : largeRadius
+        color: Qt.tint(Config.colors.background, root.modelData.urgency === 0? "#00000000" : root.modelData.urgency === 1? Color.changeOpacity(Config.colors.on_primary, 0.1) : "#10ff0000")
 
         Layout.fillWidth: true
 
@@ -92,18 +128,33 @@ Revealer {
             if (root.modelData.notification)
                 root.modelData.notification.closed.connect(() => {
                     hideAnim.start();
+                    root.closing();
                 })
         }
 
-        Timer {
+        FrameAnimation {
             id: dismissTimer
 
-            interval: root.modelData.timeout * 1000
+            property real timeout: undefined
 
             onTriggered: {
-                if (modelData.notification)
-                    modelData.notification.expire();
+                if (elapsedTime > timeout) {
+                    if (modelData.notification)
+                        modelData.notification.expire();
+
+                    running = false
+                }
             }
+        }
+
+        Rectangle {
+            color: Config.colors.tertiary
+            implicitHeight: 2
+            bottomLeftRadius: 2
+            bottomRightRadius: 2
+            implicitWidth: dismissTimer.timeout === undefined? (parent.width - 2 * parent.smallRadius) : Math.max(0, 1 - dismissTimer.elapsedTime / dismissTimer.timeout) * (parent.width - 2 * parent.smallRadius)
+
+            anchors.horizontalCenter: parent.horizontalCenter
         }
 
         MouseArea {
@@ -113,11 +164,11 @@ Revealer {
             anchors.fill: parent
 
             onEntered: {
-                dismissTimer.stop()
+                dismissTimer.pause()
             }
             onExited: {
                 if (root.timerEnabled)
-                    dismissTimer.start()
+                    dismissTimer.resume()
             }
 
             ColumnLayout {
@@ -177,8 +228,7 @@ Revealer {
                         Text {
                             id: spamText
 
-                            visible: root.modelData.spam > 1
-                            text: visible ? `(${root.modelData.spam})` : ""
+                            text: root.modelData.spam ? (root.modelData.spam > 1 ? `(${root.modelData.spam})` : "") : root.modelData.time
                             font.weight: 600
                             font.pixelSize: 15
                             minimumPixelSize: 0
@@ -193,10 +243,9 @@ Revealer {
 
                     Icon {
                         Layout.alignment: Qt.AlignRight
-                        visible: mainContainer.hasNotif
 
-                        scale: 1.15
-                        icon: "x"
+                        scale: mainContainer.hasNotif? 1.2 : 0.8
+                        icon: mainContainer.hasNotif? "x" : "trash"
                         foregroundColor: dismissMouseArea.containsMouse? Config.colors.shadow : Config.colors.surface_variant
                         backgroundColor: dismissMouseArea.containsMouse? Qt.tint(Config.colors.inverse_primary, "#e0ff3030") : Config.colors.shadow
 
@@ -225,8 +274,13 @@ Revealer {
                             cursorShape: Qt.PointingHandCursor
 
                             onClicked: {
-                                root.modelData.notification.dismiss()
-                                enabled = false
+                                if (mainContainer.hasNotif) {
+                                    root.modelData.notification.dismiss()
+                                    enabled = false
+                                } else {
+                                    hideAnim.start();
+                                    root.closing();
+                                }
                             }
                         }
                     }
@@ -242,17 +296,17 @@ Revealer {
                         implicitWidth: implicitHeight
 
                         scale: 0.6
-                        icon: "notification"
+                        icon: root.modelData.hints["qs-icon"] ?? "notification"
                         radius: mainContainer.largeRadius - mainContainer.margins
-                        foregroundColor: image.visible ? "transparent" : Config.colors.tertiary
-                        backgroundColor: image.visible ? "transparent" : Config.colors.surface_container_high
+                        foregroundColor: image.visible ? "transparent" : root.modelData.urgency === 0? Config.colors.secondary : root.modelData.urgency === 1? Config.colors.primary : Config.colors.red
+                        backgroundColor: image.visible ? "transparent" : Qt.tint(Config.colors.surface_container_high, root.modelData.urgency === 0? "#00000000" : root.modelData.urgency === 1? Color.changeOpacity(Config.colors.on_primary, 0.25) : "#15ff0000")
 
                         RoundedImage {
                             id: image
                             visible: root.modelData.image !== ""
 
                             source: root.modelData.image
-                            radius: mainContainer.radius - mainContainer.margins
+                            radius: mainContainer.largeRadius - mainContainer.margins
 
                             anchors.fill: parent
                         }
@@ -263,9 +317,6 @@ Revealer {
 
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        // Layout.topMargin: 5
-                        // Layout.rightMargin: 5
-                        // Layout.bottomMargin: 5
 
                         Item {
                             Layout.fillWidth: true
@@ -313,18 +364,33 @@ Revealer {
                     }
                 }
 
-                FatProgress {
+                Rectangle {
                     visible: root.hasProgress
 
-                    size: 0
-                    progress: (root.modelData.hints["value"] ?? 0) / 100
+                    property real border: 2
+
+                    radius: implicitHeight / 2
+                    color: Config.colors.inverse_primary
+                    implicitHeight: (mainContainer.mediumRadius - mainContainer.margins) * 2
+
                     Layout.topMargin: 7
-                    acceptsInput: false
                     Layout.fillWidth: true
-                    highlightColor: Config.colors.primary
-                    troughColor: Config.colors.shadow
-                    highlightThickness: troughThickness - 8
-                    troughThickness: (mainContainer.mediumRadius - mainContainer.margins) * 2
+
+                    FatProgress {
+                        id: valueProgress
+
+                        size: parent.width - parent.border * 2
+                        troughThickness: parent.height - parent.border * 2
+                        highlightThickness: troughThickness - parent.border * 2
+                        progress: (root.modelData.hints?.value ?? 0) / 100
+                        acceptsInput: false
+                        highlightColor: Config.colors.primary
+                        troughColor: Config.colors.shadow
+
+                        anchors.top: parent.top
+                        anchors.left: parent.left
+                        anchors.margins: parent.border
+                    }
                 }
 
                 RowLayout {
@@ -333,21 +399,22 @@ Revealer {
                     Layout.alignment: Qt.AlignRight
 
                     Repeater {
-                        model: root.modelData.actions
+                        id: actionsRepeater
 
                         delegate: Rectangle {
                             id: actionDel
 
+                            required property int index
                             required property var modelData
 
                             color: actionMouseArea.containsMouse? Config.colors.primary : Config.colors.primary_container
                             radius: implicitHeight / 2
                             implicitHeight: (mainContainer.mediumRadius - mainContainer.margins) * 2
-                            implicitWidth: actionText.implicitWidth + actionIcon.implicitHeight / 2 + (actionIcon.visible? 2 : 0) + radius * 2
+                            implicitWidth: actionText.implicitWidth + (actionIcon.visible? 2 + actionIcon.implicitSize + actionIcon.Layout.leftMargin : radius) + radius
 
                             Layout.topMargin: 7
-                            Layout.fillWidth: true
-                            // Layout.maximumWidth: 100
+                            Layout.maximumWidth: (columnLay.width - 3 * 5) / 4
+                            Layout.fillWidth: showActionsDropdown
 
                             Behavior on color {
                                 ColorAnimation {
@@ -359,9 +426,9 @@ Revealer {
                             MouseArea {
                                 id: actionMouseArea
 
+                                hoverEnabled: true
                                 anchors.fill: parent
                                 cursorShape: actionDel.modelData.action? Qt.PointingHandCursor : undefined
-                                hoverEnabled: true
 
                                 onClicked: {
                                     if (actionDel.modelData.action)
@@ -378,15 +445,12 @@ Revealer {
                                     id: actionIcon
                                     visible: actionDel.modelData.icon !== ""
 
+                                    implicitSize: 30
                                     source: Quickshell.iconPath(actionDel.modelData.icon, "error")
-                                    implicitSize: visible ? parent.height - 10 : 0
-                                    Layout.leftMargin: actionDel.radius - implicitSize / 2
 
-                                    // Rectangle {
-                                    //     anchors.fill: parent
-                                    //     color: "#50ffffff"
-                                    // }
+                                    Layout.leftMargin: actionDel.radius - implicitSize / 2
                                 }
+
                                 Text {
                                     id: actionText
 
@@ -398,15 +462,35 @@ Revealer {
                                     elide: Text.ElideRight
 
                                     Layout.fillWidth: true
-                                    Layout.leftMargin: actionIcon.visible ? Math.max(10, actionDel.width / 2 - actionIcon.width - actionIcon.Layout.leftMargin - Math.min(contentWidth, width) / 2) : Math.max(0, actionDel.width / 2 - Math.min(contentWidth, width) / 2)
-                                    Layout.rightMargin: 10
-
-                                    // Rectangle {
-                                    //     anchors.fill: parent
-                                    //     color: "#50ffffff"
-                                    // }
+                                    Layout.rightMargin: actionDel.radius
+                                    Layout.leftMargin: actionIcon.visible ? 2 : actionDel.radius
                                 }
                             }
+                        }
+                    }
+
+                    Dropdown {
+                        id: overflowActionsDropdown
+                        visible: root.showActionsDropdown
+
+                        parentWindow: root.parentWindow
+                        margins: radius
+                        background: Config.colors.primary_container
+                        backgroundHovered: Config.colors.primary
+                        foreground: Config.colors.on_primary_container
+                        foregroundHovered: Config.colors.on_primary
+                        separatorHeightRatio: 0.6
+                        separatorColor: Config.colors.on_primary
+
+                        radius: implicitHeight / 2
+                        implicitHeight: (mainContainer.mediumRadius - mainContainer.margins) * 2
+
+                        Layout.topMargin: 7
+                        Layout.fillWidth: true
+
+                        onSelected: index => {
+                            if (model[index].action)
+                                model[index].action.invoke();
                         }
                     }
                 }

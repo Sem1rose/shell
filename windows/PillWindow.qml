@@ -535,7 +535,14 @@ PanelWindow {
         Repeater {
             model: NotificationService.notifications
 
-            delegate: Notification { }
+            delegate: Notification {
+                margin: 7
+                parentWindow: root
+
+                onClosed: {
+                    NotificationService.dismissNotification(modelData.uid)
+                }
+            }
         }
     }
 }

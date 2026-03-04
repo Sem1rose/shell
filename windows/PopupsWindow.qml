@@ -7,19 +7,24 @@ import QtQuick.Layouts
 
 import qs.services
 import qs.widgets
+import qs.modules
 import qs.modules.tray
 
 PanelWindow {
     id: root
 
-    property bool popupVisible: trayMenuVisibility > 1 || trayContextMenus.length > 0
     property int trayMenuVisibility: 0
-    property list<var> trayContextMenus
-    property list<var> contextMenus
-    property var closeCallbacks: {
+    property int numOpenPopups: 0
+    property bool popupsVisible: trayMenuVisibility > 1 || numOpenPopups > 0
+
+    property list<var> openTrayMenusIds
+
+    property var closeCallbacks: ({
         "trayMenu": null,
         "contextPopup": null,
-    }
+    })
+
+    signal _hideContextPopups();
 
     anchors.top: true
     exclusionMode: ExclusionMode.Ignore
@@ -30,10 +35,21 @@ PanelWindow {
     implicitHeight: 1080
 
     mask: Region {
-        item: root.popupVisible ? full : null
+        item: root.popupsVisible ? full : null
+    }
+    MouseArea {
+        id: full
+        enabled: root.popupsVisible
+
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+
+        onClicked: {
+            root._closeCurrentPopup();
+        }
     }
 
-    function closeCurrentPopup() {
+    function _closeCurrentPopup() {
         if (closeCallbacks.contextPopup) {
             closeCallbacks.contextPopup();
             closeCallbacks.contextPopup = null;
@@ -41,90 +57,114 @@ PanelWindow {
             closeCallbacks.trayMenu();
             closeCallbacks.trayMenu = null;
         } else
-            closePopups();
+            _closePopups();
     }
-    function closePopups() {
+    function _closePopups() {
         trayMenuPopup.hide();
         closeCallbacks.trayMenu = null;
-        closeContextPopups();
+        _closeContextPopups();
     }
-    function closeContextPopups() {
-        for (var i = 0; i < trayContextMenusVariants.instances.length; i++)
-            trayContextMenusVariants.instances[i].hide();
-
+    function _closeContextPopups() {
+        _hideContextPopups();
         closeCallbacks.contextPopup = null;
     }
+
     function openTrayMenuAt(item: Item) {
         trayMenuPopup.open(item);
-
         closeCallbacks.trayMenu = trayMenuPopup.hide
     }
     function openTrayItemPopupAt(item: Item, id: var, menu: var, pinned: bool, submenu = false): var {
-        if (!submenu) {
-            if (trayContextMenus.some(x => x.id === id))
-                // console.log("popup", id, "already opened")
-                return;
-
-            closeContextPopups();
-        }
-
-        // console.log("creating popup", id)
-        trayContextMenus.push({"anchorItem": item, "isSubmenu": submenu, "id": id, "menu": menu, "pinned": pinned, "verticalMargin": submenu ? 0 : pinned ? 10 + 4 : 4, "horizontalMargin": pinned ? 6 - 4 : -4})
+        if (openTrayMenusIds.some(x => x === id))
+            return;
 
         if (!submenu)
-            closeCallbacks.contextPopup = trayContextMenusVariants.instances[trayContextMenusVariants.instances.length - 1].hide
+            _closeContextPopups();
 
-        return trayContextMenusVariants.instances[trayContextMenusVariants.instances.length - 1]
+        var popup = trayContextMenuComponent.createObject(root, {
+            "parentWindow": root,
+            "popupId": id,
+            "menu": menu,
+            "pinned": pinned,
+            "anchorItem": item,
+            "isSubmenu": submenu,
+            "horizontalMargin": pinned ? 6 - 4 : -4,
+            "verticalMargin": submenu ? 0 : pinned ? 10 + 4 : 4,
+        })
+        root.openTrayMenusIds.push(id)
+
+        if (!submenu)
+            closeCallbacks.contextPopup = popup.hide
+
+        root.numOpenPopups++;
+        return popup
     }
-    function destroyTrayItemPopup(id: var) {
-        var newtrayContextMenus = []
-        for (var i = 0; i < trayContextMenus.length; i++)
-            if (trayContextMenus[i].id !== id)
-                newtrayContextMenus.push(trayContextMenus[i])
+    function openDropdownPopupAt(item: Item, menu: var, selectedIndex: int, callback: var) {
+        _closeContextPopups();
 
-        trayContextMenus = newtrayContextMenus;
-
-        if (id === closeCallbacks.contextPopup ?? "")
-            closeCallbacks.contextPopup = null
+        var popup = dropdownPopupComponent.createObject(root, {
+            "menu": menu,
+            "anchorItem": item,
+            "callback": callback,
+            "parentWindow": root,
+            "_selectedIndex": selectedIndex,
+        })
+        closeCallbacks.contextPopup = popup.hide
+        root.numOpenPopups++;
     }
 
-    Variants {
-        id: trayContextMenusVariants
-        model: root.trayContextMenus
+    Component {
+        id: trayContextMenuComponent
 
-        delegate: TrayItemPopup {
+        TrayItemPopup {
             id: contextPopup
 
-            required property var modelData
+            Connections {
+                target: root
 
-            parentWindow: root
-            menu: modelData.menu
-            popupId: modelData.id
-            pinned: modelData.pinned
-            isSubmenu: modelData.isSubmenu
-            anchorItem: modelData.anchorItem
-            verticalMargin: modelData.verticalMargin
-            horizontalMargin: modelData.horizontalMargin
+                function on_HideContextPopups() {
+                    hide();
+                }
+            }
 
             onHidden: {
-                root.destroyTrayItemPopup(contextPopup.popupId)
+                destroy()
+            }
+            onHiding: {
+                const index = root.openTrayMenusIds.indexOf(popupId);
+                if (index !== -1)
+                  root.openTrayMenusIds.splice(index, 1);
+
+                root.numOpenPopups = Math.max(root.numOpenPopups - 1, 0);
             }
             onTriggered: {
-                // root.closeContextPopups()
-                root.closePopups()
+                root._closeCurrentPopup()
             }
         }
     }
 
-    MouseArea {
-        id: full
-        enabled: root.popupVisible
+    Component {
+        id: dropdownPopupComponent
 
-        anchors.fill: parent
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        DropdownPopup {
+            id: dropdownPopup
 
-        onClicked: {
-            root.closeCurrentPopup();
+            Connections {
+                target: root
+
+                function on_HideContextPopups() {
+                    hide();
+                }
+            }
+
+            onHidden: {
+                destroy();
+            }
+            onHiding: {
+                root.numOpenPopups = Math.max(root.numOpenPopups - 1, 0);
+            }
+            onTriggered: {
+                root._closeCurrentPopup()
+            }
         }
     }
 

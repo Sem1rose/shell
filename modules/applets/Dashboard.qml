@@ -131,7 +131,7 @@ WrapperMouseArea {
         forceActiveFocus();
     }
     function toggleExpanded(_peek: bool) {
-        Windows.tryGetPopupsWindow(root.parentWindow.screen)?.closePopups();
+        Windows.tryGetPopupsWindow(root.parentWindow.screen)?._closePopups();
 
         if (expanded) {
             if (_peek)

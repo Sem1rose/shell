@@ -9,12 +9,12 @@ Item {
     id: root
 
     property string icon
+    property bool vAlignIcon: false
+    property alias scale: iconText.scale
+    property alias radius: background.radius
+    property alias rotation: iconText.rotation
     property alias foregroundColor: iconText.color
     property alias backgroundColor: background.color
-    property alias radius: background.radius
-    property alias scale: iconText.scale
-    property alias rotation: iconText.rotation
-    property bool vAlignIcon: false
 
     clip: true
 
@@ -29,11 +29,10 @@ Item {
         id: iconText
 
         text: Config.tryGetIcon(root.icon)
-        // z: 1
-        font.family: Config.iconFont.family
         font.pixelSize: parent.width
-        horizontalAlignment: Text.AlignHCenter
+        font.family: Config.iconFont.family
         verticalAlignment: Text.AlignVCenter
+        horizontalAlignment: Text.AlignHCenter
 
         anchors.verticalCenter: root.vAlignIcon? parent.verticalCenter : undefined
     }
