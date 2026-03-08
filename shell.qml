@@ -1,88 +1,85 @@
 import Quickshell
 
 import QtQuick
+import Quickshell.Io
 
 import qs.services
 import qs.windows
 
 ShellRoot {
-    Component.onCompleted: {
-        IPCHandler.enabled = true;
-        NotificationService;
+    IpcHandler {
+        target: "pill"
+
+        function dashboard(): void {
+            Object.values(Windows.pillWindows).forEach(x => x.changeApplet("dashboard"))
+        }
+        function powermenu(): void {
+            Object.values(Windows.pillWindows).forEach(x => x.changeApplet("powermenu"))
+        }
+        function applauncher(): void {
+            Object.values(Windows.pillWindows).forEach(x => x.changeApplet("applauncher"))
+        }
+        function toggleHide() {
+            Object.values(Windows.pillWindows).forEach(x => x.toggleHide());
+        }
     }
 
-    // Variants {
-    //     model: Quickshell.screens
+    IpcHandler {
+        target: "control"
 
-        Loader {
-            id: popupsWindowLoader
-            active: true
+        function incVolume(): void {
+            Volume.outputVolume = Math.min(1, Volume.outputVolume + 0.05);
+        }
+        function decVolume(): void {
+            Volume.outputVolume = Math.max(0, Volume.outputVolume - 0.05);
+        }
+        function toggleVolumeMute(): void {
+            Volume.outputMuted = !Volume.outputMuted;
+        }
+    }
 
-            // required property var modelData
+    Variants {
+        model: Quickshell.screens
 
-            sourceComponent: PopupsWindow {
+        Scope {
+            id: scope
+            required property var modelData
+
+            CornersWindow {
+                screen: scope.modelData
+
+                barHeight: barWindow.barHeight
+            }
+
+            PillWindow {
+                id: pillWindow
+
+                screen: scope.modelData
+
+                Component.onCompleted: {
+                    Windows.registerPillWindow(screen, pillWindow);
+                }
+            }
+
+            BarWindow {
+                id: barWindow
+
+                screen: scope.modelData
+
+                Component.onCompleted: {
+                    Windows.registerBarWindow(screen, barWindow);
+                }
+            }
+
+            PopupsWindow {
                 id: popupsWindow
 
-                // screen: popupsWindowLoader.modelData
+                screen: scope.modelData
 
                 Component.onCompleted: {
                     Windows.registerPopupsWindow(screen, popupsWindow);
                 }
             }
         }
-    // }
-    // Variants {
-    //     model: Quickshell.screens
-
-        Loader {
-            id: barWindowLoader
-            active: true
-
-            // required property ShellScreen modelData
-
-            sourceComponent: BarWindow {
-                id: barWindow
-
-                // screen: barWindowLoader.modelData
-
-                Component.onCompleted: {
-                    Windows.registerBarWindow(screen, barWindow);
-                }
-            }
-        }
-    // }
-    // Variants {
-    //     model: Quickshell.screens
-
-        Loader {
-            id: pillWindowLoader
-            active: true
-
-            // required property ShellScreen modelData
-
-            sourceComponent: PillWindow {
-                id: pillWindow
-
-                // screen: pillWindowLoader.modelData
-
-                Component.onCompleted: {
-                    Windows.registerPillWindow(screen, pillWindow);
-                }
-            }
-        }
-    // }
-    // Variants {
-        // model: Quickshell.screens
-
-        Loader {
-            id: cornersLoader
-            active: true
-
-            // required property var modelData
-
-            sourceComponent: CornersWindow {
-                // screen: cornersLoader.modelData
-            }
-        }
-    // }
+    }
 }

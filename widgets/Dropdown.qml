@@ -11,6 +11,7 @@ Rectangle {
     id: root
 
     required property var parentWindow
+    property bool active: _popup !== null
 
     property real margins: 0
     property color background
@@ -22,8 +23,14 @@ Rectangle {
 
     property list<var> model: []
     property int selectedIndex: 0
+    property var _popup: null
 
     signal selected(int index);
+
+    function closePopup() {
+        if (_popup)
+            _popup.hide()
+    }
 
     function _select(index) {
         selectedIndex = index;
@@ -37,16 +44,7 @@ Rectangle {
 
         selected(selectedIndex);
     }
-
-    color: mouseArea.containsMouse? backgroundHovered : background
-    Behavior on color {
-        ColorAnimation {
-            duration: 100
-            easing.type: Easing.OutCubic
-        }
-    }
-
-    Component.onCompleted: {
+    function _update() {
         if (model.length === 0) return;
         if (selectedIndex >= model.length) selectedIndex = model.length - 1;
 
@@ -57,25 +55,26 @@ Rectangle {
         } else
             icon.visible = false
     }
-    onModelChanged: {
-        if (selectedIndex >= model.length) selectedIndex = model.length - 1;
 
-        text.text = model[selectedIndex].text
-        if (model[selectedIndex].icon) {
-            icon.visible = true
-            icon.source = Quickshell.iconPath(model[selectedIndex].icon, "error")
-        } else
-            icon.visible = false
+    color: mouseArea.containsMouse? backgroundHovered : background
+    Behavior on color {
+        ColorAnimation {
+            duration: 100
+            easing.type: Easing.OutCubic
+        }
+    }
+
+    Component.onDestruction: {
+
+    }
+    Component.onCompleted: {
+        _update();
+    }
+    onModelChanged: {
+        _update();
     }
     onSelectedIndexChanged: {
-        if (selectedIndex >= model.length) selectedIndex = model.length - 1;
-
-        text.text = model[selectedIndex].text
-        if (model[selectedIndex].icon) {
-            icon.visible = true
-            icon.source = Quickshell.iconPath(model[selectedIndex].icon, "error")
-        } else
-            icon.visible = false
+        _update();
     }
 
     MouseArea {
@@ -86,7 +85,10 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
 
         onClicked: {
-            Windows.tryGetPopupsWindow(root.parentWindow.screen).openDropdownPopupAt(root, root.model, root.selectedIndex, root._select)
+            root._popup = Windows.tryGetPopupsWindow(root.parentWindow.screen).openDropdownPopupAt(root, root.model, root.selectedIndex, root._select)
+            root._popup.hiding.connect(() => {
+                root._popup = null;
+            })
         }
     }
 

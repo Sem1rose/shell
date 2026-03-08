@@ -15,7 +15,7 @@ Singleton {
         return Qt.formatDateTime(clock.date, "ddd");
     }
     readonly property string time: {
-        return Qt.formatDateTime(clock.date, "h:mm");
+        return Qt.formatDateTime(clock.date, "hh:mm");
     }
 
     property double monotonic: 0

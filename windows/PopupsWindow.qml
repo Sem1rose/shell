@@ -24,7 +24,7 @@ PanelWindow {
         "contextPopup": null,
     })
 
-    signal _hideContextPopups();
+    signal hideContextPopups();
 
     anchors.top: true
     exclusionMode: ExclusionMode.Ignore
@@ -65,7 +65,7 @@ PanelWindow {
         _closeContextPopups();
     }
     function _closeContextPopups() {
-        _hideContextPopups();
+        hideContextPopups();
         closeCallbacks.contextPopup = null;
     }
 
@@ -98,7 +98,7 @@ PanelWindow {
         root.numOpenPopups++;
         return popup
     }
-    function openDropdownPopupAt(item: Item, menu: var, selectedIndex: int, callback: var) {
+    function openDropdownPopupAt(item: Item, menu: var, selectedIndex: int, callback: var): var {
         _closeContextPopups();
 
         var popup = dropdownPopupComponent.createObject(root, {
@@ -109,7 +109,9 @@ PanelWindow {
             "_selectedIndex": selectedIndex,
         })
         closeCallbacks.contextPopup = popup.hide
+
         root.numOpenPopups++;
+        return popup
     }
 
     Component {
@@ -121,7 +123,7 @@ PanelWindow {
             Connections {
                 target: root
 
-                function on_HideContextPopups() {
+                function onHideContextPopups() {
                     hide();
                 }
             }
@@ -137,7 +139,7 @@ PanelWindow {
                 root.numOpenPopups = Math.max(root.numOpenPopups - 1, 0);
             }
             onTriggered: {
-                root._closeCurrentPopup()
+                root._closePopups()
             }
         }
     }
@@ -151,7 +153,7 @@ PanelWindow {
             Connections {
                 target: root
 
-                function on_HideContextPopups() {
+                function onHideContextPopups() {
                     hide();
                 }
             }

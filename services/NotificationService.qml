@@ -12,41 +12,37 @@ Singleton {
 
     property var notifications: ListModel {}
 
-    function createNotification(context) {
-        class Notif {
-            constructor(context) {
-                this.body = context.body ?? "";
-                this.summary = context.summary ?? "";
-                this.appName = context.appName ?? "Quickshell";
-                this.appIcon = context.appIcon ?? "dialog-information";
-                this.urgency = context.urgency ?? 1;
-                this.transient = context.transient ?? false;
-                this.image = context.image ?? "";
-                this.hints = context.hints ?? ({});
-                this.expireTimeout = context.expireTimeout ?? -1;
-                this.hasInlineReply = false;
-                this.inlineReplyPlaceholder = "";
-                this.actions = [];
-                this.id = -1;
-                this.noWatcher = true;
-                this.dismissFn = null;
+    Component {
+        id: notif
 
-                this.closed = {
-                    "connect": (fn) => {
-                        this.dismissFn = fn;
-                    }
-                };
-                this.dismiss = () => {
-                    if (this.dismissFn !== null)
-                        this.dismissFn();
-                };
-                this.expire = () => {
-                    if (this.dismissFn !== null)
-                        this.dismissFn();
-                };
+        QtObject {
+            property int id: -1
+            property var body: ""
+            property var summary: ""
+            property var appName: "Quickshell"
+            property var appIcon: "dialog-information"
+            property int urgency: 1
+            property var image: ""
+            property var hints: ({})
+            property int expireTimeout: -1
+            property bool hasInlineReply: false
+            property var inlineReplyPlaceholder: ""
+            property list<var> actions: []
+            property bool noWatcher: true
+
+            signal closed();
+
+            function dismiss() {
+                closed();
+            }
+            function expire() {
+                closed();
             }
         }
-        const notification = new Notif(context);
+    }
+
+    function createNotification(context) {
+        const notification = notif.createObject(null, context);
 
         var notifObject = ({})
         root._populateNotifObject(notifObject, notification)

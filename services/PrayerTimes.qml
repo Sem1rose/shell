@@ -28,6 +28,26 @@ Singleton {
     signal prayerTimeNow(prayer: var);
     signal prayerReminderNow(prayer: var, reminderTime: var);
 
+    onPrayerTimeNow: prayer => {
+        NotificationService.createNotification({
+            "summary": prayer + " prayer is now!",
+            "hints": {
+                "qs-icon": "prayer"
+            }
+        })
+    }
+    onPrayerReminderNow: (prayer, reminderTime) => {
+        NotificationService.createNotification({
+            "urgency": 2,
+            "expireTimeout": 60,
+            "summary": prayer + " prayer",
+            "body": reminderTime + " minutes has passed!",
+            "hints": {
+                "qs-icon": "prayer"
+            }
+        })
+    }
+
     function recacheTimings() {
         api.url = `https://api.aladhan.com/v1/calendar/${Time.format("yyyy")}/${Time.format("M")}`;
         api.doPoll();

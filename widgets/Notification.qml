@@ -33,7 +33,7 @@ Revealer {
         onFinished: {
             if (root.timerEnabled) {
                 dismissTimer.timeout = modelData.timeout;
-                if (!delMouseArea.containsMouse && dismissTimer.timeout > 0)
+                if (!delMouseArea.containsMouse && !overflowActionsDropdown.active && dismissTimer.timeout > 0)
                     dismissTimer.restart();
                 else
                     dismissTimer.reset();
@@ -68,11 +68,13 @@ Revealer {
 
         if (dismissTimer.timeout !== undefined) {// && modelData.timeout !== dismissTimer.timeout) {
             dismissTimer.timeout = modelData.timeout;
-            if (!delMouseArea.containsMouse && dismissTimer.timeout > 0)
+            if (!delMouseArea.containsMouse && !overflowActionsDropdown.active && dismissTimer.timeout > 0)
                 dismissTimer.restart();
             else
                 dismissTimer.reset();
         }
+
+        overflowActionsDropdown.closePopup();
     }
 
     Component.onCompleted: {
@@ -110,6 +112,11 @@ Revealer {
         SequentialAnimation {
             id: hideAnim
 
+            ScriptAction {
+                script: {
+                    overflowActionsDropdown.closePopup();
+                }
+            }
             NumberAnimation {
                 target: mainContainer
                 property: "scaleFactor"
@@ -167,7 +174,7 @@ Revealer {
                 dismissTimer.pause()
             }
             onExited: {
-                if (root.timerEnabled)
+                if (root.timerEnabled && !overflowActionsDropdown.active)
                     dismissTimer.resume()
             }
 
@@ -295,8 +302,8 @@ Revealer {
                         implicitHeight: 120
                         implicitWidth: implicitHeight
 
-                        scale: 0.6
-                        icon: root.modelData.hints["qs-icon"] ?? "notification"
+                        scale: 0.65
+                        icon: root.modelData.hints && "qs-icon" in root.modelData.hints ? root.modelData.hints["qs-icon"] : "notification"
                         radius: mainContainer.largeRadius - mainContainer.margins
                         foregroundColor: image.visible ? "transparent" : root.modelData.urgency === 0? Config.colors.secondary : root.modelData.urgency === 1? Config.colors.primary : Config.colors.red
                         backgroundColor: image.visible ? "transparent" : Qt.tint(Config.colors.surface_container_high, root.modelData.urgency === 0? "#00000000" : root.modelData.urgency === 1? Color.changeOpacity(Config.colors.on_primary, 0.25) : "#15ff0000")
@@ -491,6 +498,12 @@ Revealer {
                         onSelected: index => {
                             if (model[index].action)
                                 model[index].action.invoke();
+                        }
+                        onActiveChanged: {
+                            if (active)
+                                dismissTimer.pause()
+                            else if (root.timerEnabled)
+                                dismissTimer.resume()
                         }
                     }
                 }

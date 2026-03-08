@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Io
 import Quickshell.Widgets
 
 import QtQuick
@@ -39,6 +40,21 @@ WrapperMouseArea {
         }
     }
     function executeAction() {
+        switch (selectedAction) {
+        case 0:
+            process.exec(["sleep", "0.25"])
+        break;
+        case 1:
+            process.exec(["sleep", "0.25"])
+        break;
+        case 2:
+            process.exec(["sh", "-c", "for id in $(niri msg -j windows | jq -r '.[].id'); do niri msg action close-window --id $id; done; sleep 0.25"])
+        break;
+        case 3:
+            process.exec(["sh", "-c", "for id in $(niri msg -j windows | jq -r '.[].id'); do niri msg action close-window --id $id; done; sleep 0.25"])
+        break;
+        }
+
         close();
     }
     function show() {
@@ -56,6 +72,21 @@ WrapperMouseArea {
             close();
 
             event.accepted = true;
+        }
+    }
+
+    Process {
+        id: process
+
+        onExited: (code, status) => {
+            if (root.selectedAction === 0)
+                Quickshell.execDetached(["loginctl", "lock-session"])
+            // else if (root.selectedAction === 1)
+            //     Quickshell.execDetached(["systemctl", "suspend"])
+            else if (root.selectedAction === 2)
+                Quickshell.execDetached(["systemctl", "reboot"])
+            else if (root.selectedAction === 3)
+                Quickshell.execDetached(["systemctl", "poweroff"])
         }
     }
 

@@ -84,6 +84,8 @@ Rectangle {
                 Repeater {
                     id: prayerTimesRepeater
 
+                    model: Object.keys(PrayerTimes.times)
+
                     delegate: Rectangle {
                         id: del
 

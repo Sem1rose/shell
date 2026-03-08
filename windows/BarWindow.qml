@@ -20,7 +20,11 @@ PanelWindow {
 
     color: "transparent"
     implicitHeight: barHeight
-
+    anchors {
+        left: true
+        top: true
+        right: true
+    }
     mask: Region {
         item: leftSection
 
@@ -28,16 +32,9 @@ PanelWindow {
             item: rightSection
         }
     }
-    anchors {
-        left: true
-        top: true
-        right: true
-    }
 
     RowLayout {
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
+        anchors.fill: parent
 
         Rectangle {
             id: leftSection

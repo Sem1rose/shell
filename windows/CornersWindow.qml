@@ -7,6 +7,11 @@ import qs.widgets
 
 PanelWindow {
     id: corners
+
+    property double barHeight
+
+    mask: Region {}
+    color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     anchors {
         top: true
@@ -14,11 +19,8 @@ PanelWindow {
         left: true
         right: true
     }
-    color: "transparent"
 
     property double cornerSize: 18
-
-    mask: Region {}
 
     Item {
         anchors.fill: parent
@@ -27,7 +29,7 @@ PanelWindow {
             size: corners.cornerSize
             color: Config.colors.background
             anchors.left: parent.left
-            y: 50
+            y: barHeight
 
             orientation: "top-left"
         }
@@ -35,7 +37,7 @@ PanelWindow {
             size: corners.cornerSize
             color: Config.colors.background
             anchors.right: parent.right
-            y: 50
+            y: barHeight
 
             orientation: "top-right"
         }
