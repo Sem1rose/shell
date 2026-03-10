@@ -10,16 +10,16 @@ Item {
     id: root
 
     implicitHeight: parent.height
-    implicitWidth: 3 * scaleSize + 2 * (separatorThickness + 2 * separatorMargin) + 2 * padding
+    implicitWidth: 3 * scaleSize + 2 * (separatorThickness + 2 * separatorMargin) + 2 * padding + 4
 
     readonly property real padding: 0
-    readonly property real scaleSize: implicitHeight - padding * 2
+    readonly property real scaleSize: implicitHeight - padding * 2 - 4
     readonly property real separatorThickness: 4
     readonly property real separatorHeight: 20
     readonly property real separatorMargin: 2
 
     WrapperItem {
-        leftMargin: root.padding
+        leftMargin: root.padding + 2
         rightMargin: root.padding
         anchors.verticalCenter: parent.verticalCenter
 

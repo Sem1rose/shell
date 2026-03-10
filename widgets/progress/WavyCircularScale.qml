@@ -161,10 +161,10 @@ Item {
         height: parent.width
 
         readonly property var origin: {
-            "x": root.thickness / 2 + Math.max(root.handleLength / 2 + root.handleThickness - root.thickness, root.thickness) / 2,
-            "y": root.thickness / 2 + Math.max(root.handleLength / 2 + root.handleThickness - root.thickness, root.thickness) / 2
+            "x": root.thickness / 2 + Math.max(root.handleLength / 2 + root.handleThickness - root.thickness, 0) / 2,
+            "y": root.thickness / 2 + Math.max(root.handleLength / 2 + root.handleThickness - root.thickness, 0) / 2
         }
-        readonly property var radius: (width - root.thickness) / 2 - Math.max(root.handleLength / 2 + root.handleThickness - root.thickness, root.thickness) / 2
+        readonly property var radius: (width - root.thickness) / 2 - Math.max(root.handleLength / 2 + root.handleThickness - root.thickness, 0) / 2
         readonly property var center: {
             "x": origin.x + radius,
             "y": origin.y + radius
@@ -233,12 +233,14 @@ Item {
                 y: origin.y + radius
             }, handleAngle);
 
-            ctx.beginPath();
-            ctx.strokeStyle = root.handleColor;
-            ctx.lineWidth = root.handleThickness;
-            ctx.moveTo(lineStart.x, lineStart.y);
-            ctx.lineTo(lineEnd.x, lineEnd.y);
-            ctx.stroke();
+            if (root.handleThickness > 0) {
+                ctx.beginPath();
+                ctx.strokeStyle = root.handleColor;
+                ctx.lineWidth = root.handleThickness;
+                ctx.moveTo(lineStart.x, lineStart.y);
+                ctx.lineTo(lineEnd.x, lineEnd.y);
+                ctx.stroke();
+            }
 
             ctx.beginPath();
             ctx.lineWidth = root.thickness;

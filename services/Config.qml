@@ -63,6 +63,8 @@ Singleton {
         "prayer",
         "alarm",
         "trash",
+        "expand",
+        "collapse",
     ]
 
     function trayPinItem(item: var) {

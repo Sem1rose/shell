@@ -538,6 +538,7 @@ PanelWindow {
             delegate: Notification {
                 margin: 7
                 parentWindow: root
+                collapse: root.hidden
 
                 onClosed: {
                     NotificationService.dismissNotification(modelData.uid)

@@ -1,7 +1,4 @@
-import Quickshell.Io
-
 import QtQuick
-import QtQuick.Shapes
 
 import qs.services
 
@@ -15,8 +12,6 @@ Item {
     property alias rotation: iconText.rotation
     property alias foregroundColor: iconText.color
     property alias backgroundColor: background.color
-
-    clip: true
 
     Rectangle {
         id: background

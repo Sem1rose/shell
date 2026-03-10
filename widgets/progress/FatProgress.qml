@@ -25,7 +25,19 @@ Item {
 
     signal valueChanged(real value)
 
-    onProgressChanged: {
+    // TEMPORARY
+    property real _prog: progress
+    Behavior on _prog {
+        SpringAnimation {
+            spring: 25
+            damping: 1
+            mass: 2
+        }
+    }
+    on_ProgChanged: {
+        canvas.requestPaint();
+    }
+    onSizeChanged: {
         canvas.requestPaint();
     }
     onHighlightColorChanged: {
@@ -33,17 +45,6 @@ Item {
     }
     onTroughColorChanged: {
         canvas.requestPaint();
-    }
-    Behavior on progress {
-        // NumberAnimation {
-        //     duration: 150
-        //     easing.type: Easing.OutQuad
-        // }
-        SpringAnimation {
-            spring: 25
-            damping: 1
-            mass: 2
-        }
     }
 
     function handleMouse(mouse) {
@@ -109,11 +110,26 @@ Item {
         width: (root.vertical ? Math.max(parent.highlightThickness, parent.troughThickness) : parent.width)
         height: (root.vertical ? parent.height : Math.max(parent.highlightThickness, parent.troughThickness))
 
-        readonly property real sliderSize: root.vertical ? height : width
-        readonly property real sliderLength: sliderSize - Math.max(parent.highlightThickness, parent.troughThickness)
-        readonly property var startPos: (root.vertical ? height - Math.max(parent.highlightThickness, parent.troughThickness) / 2 : Math.max(parent.highlightThickness, parent.troughThickness) / 2) + (root.reversed ? (root.vertical ? -height + Math.max(parent.highlightThickness, parent.troughThickness) : width - Math.max(parent.highlightThickness, parent.troughThickness)) : 0)
-        readonly property var endPos: startPos + (root.vertical ? -1 : 1) * (root.reversed ? -1 : 1) * sliderLength
-        readonly property var highlightPos: startPos + (root.vertical ? -1 : 1) * (root.reversed ? -1 : 1) * sliderLength * Math.max(0, Math.min(1, root.progress))
+        property real sliderSize: root.vertical ? height : width
+        property real sliderLength: sliderSize - Math.max(parent.highlightThickness, parent.troughThickness)
+        property var highlightPos: startPos + (root.vertical ? -1 : 1) * (root.reversed ? -1 : 1) * sliderLength * Math.max(0, Math.min(1, root._prog))
+        property var startPos: (root.vertical ? height - Math.max(parent.highlightThickness, parent.troughThickness) / 2 : Math.max(parent.highlightThickness, parent.troughThickness) / 2) + (root.reversed ? (root.vertical ? -height + Math.max(parent.highlightThickness, parent.troughThickness) : width - Math.max(parent.highlightThickness, parent.troughThickness)) : 0)
+        property var endPos: startPos + (root.vertical ? -1 : 1) * (root.reversed ? -1 : 1) * sliderLength
+
+        // FIXME
+        // Behavior on highlightPos {
+        //     // SpringAnimation {
+        //     //     spring: 25
+        //     //     damping: 1
+        //     //     mass: 2
+        //     // }
+        //     NumberAnimation {
+        //        	duration: 1000
+        //     }
+        // }
+        // onHighlightPosChanged: {
+        //     requestPaint();
+        // }
 
         onPaint: {
             if (root.icon)
