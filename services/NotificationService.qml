@@ -10,70 +10,77 @@ import QtQml
 Singleton {
     id: root
 
-    property var notifications: ListModel {}
+    property list<var> backstageNotifs: []
+    property var visibleNotifs: ListModel {}
 
-    Component {
-        id: notif
-
-        QtObject {
-            property int id: -1
-            property var body: ""
-            property var summary: ""
-            property var appName: "Quickshell"
-            property var appIcon: "dialog-information"
-            property int urgency: 1
-            property var image: ""
-            property var hints: ({})
-            property int expireTimeout: -1
-            property bool hasInlineReply: false
-            property var inlineReplyPlaceholder: ""
-            property list<var> actions: []
-            property bool noWatcher: true
-
-            signal closed();
-
-            function dismiss() {
-                closed();
-            }
-            function expire() {
-                closed();
-            }
-        }
-    }
+    property int maxVisibleNotifs: 3
 
     function createNotification(context) {
         const notification = notif.createObject(null, context);
 
         var notifObject = ({})
-        root._populateNotifObject(notifObject, notification)
+        _populateNotifObject(notifObject, notification)
         if (root._checkSpam(notifObject.uid))
             return;
         if (!notification.transient)
             notificationHistory.addNotifToDate(Time.format(Qt.ISODate, 1), notifObject)
 
-        root._prepareNotifObject(notifObject, notification)
-        root.notifications.insert(0, notifObject)
+        _prepareNotifObject(notifObject, notification)
+
+        // backstageNotifs.splice(0, 0, notifObject)
+        backstageNotifs.push(notifObject)
+        while (visibleNotifs.count < maxVisibleNotifs && backstageNotifs.length > 0)
+            popBackstage();
     }
     function dismissNotification(uid) {
-        const index = _findIndexByUid(uid)
-        if (index === -1) {
+        var index = _findIndexByUid(uid)
+        if (index > -1) {
+            visibleNotifs.remove(index)
+            return;
+        }
+        index = backstageNotifs.findIndex(x => x.uid === uid)
+        if (index < 0) {
             console.error("Notification", uid, "not found")
             return;
         }
+        backstageNotifs.splice(index, 1)
+    }
+    function popBackstage() {
+        if (backstageNotifs.length === 0) return;
 
-        notifications.remove(index)
+        var backstageIndex = -1;
+        for (var urg = 2; urg >= 0; urg--) {
+            backstageIndex = backstageNotifs.findIndex(x => x.urgency === urg)
+            // console.log(backstageIndex)
+            if (backstageIndex !== -1)
+                break;
+        }
+
+        /* WHY DOESN"T THIS WORK!!!! */
+        // const notifObject = backstageNotifs.splice(backstageIndex, 1)[0]
+        /* stupid ass language */
+        backstageNotifs.push(backstageNotifs.splice(backstageIndex, 1)[0])
+        const notifObject = backstageNotifs.pop();
+
+        visibleNotifs.insert(0, notifObject);
+        // visibleNotifs.append(notifObject); // alternative: notifications appear from the bottom
     }
 
     function _findIndexByUid(uid) {
-        for (var i = 0; i < notifications.count; i++)
-            if (notifications.get(i).uid === uid)
+        for (var i = 0; i < visibleNotifs.count; i++)
+            if (visibleNotifs.get(i).uid === uid)
                 return i;
 
         return -1;
     }
     function _updateNotification(uid, notification) {
-        const notifIndex = _findIndexByUid(uid)
-        if (notifIndex < 0) return;
+        var notifIndex = _findIndexByUid(uid)
+        var backstage = false;
+        if (notifIndex < 0) {
+            notifIndex = backstageNotifs.findIndex(x => x.uid === uid)
+            backstage = true;
+            if (notifIndex < 0) return;
+        }
 
         var notifObject = ({});
         if (!notification.transient) {
@@ -81,21 +88,36 @@ Singleton {
             _populateNotifObject(notifObject, notification)
             notificationHistory.addNotifToDate(Time.format(Qt.ISODate, 1), notifObject)
         } else {
-            notifObject = Object.assign(({}), notifications.get(notifIndex))
+            if (backstage)
+                notifObject = backstageNotifs.splice(notifIndex, 1)[0]
+            else
+                notifObject = Object.assign({}, visibleNotifs.get(notifIndex))
             _populateNotifObject(notifObject, notification)
         }
 
         _prepareNotifObject(notifObject, notification)
-        notifications.set(notifIndex, notifObject)
-        notifications.move(notifIndex, 0, 1)
+        if (backstage)
+            backstageNotifs.splice(0, 0, notifObject)
+        else {
+            visibleNotifs.set(notifIndex, notifObject)
+            visibleNotifs.move(notifIndex, 0, 1)
+        }
     }
     function _checkSpam(uid): bool {
-        const index = _findIndexByUid(uid)
-        if (index === -1)
-            return false;
+        var index = _findIndexByUid(uid)
+        var backstage = false;
+        if (index < 0) {
+            index = backstageNotifs.findIndex(x => x.uid === uid)
+            backstage = true;
+            if (index < 0) return;
+        }
 
         console.log("spam")
-        notifications.setProperty(index, "spam", notifications.get(index).spam + 1);
+        if (backstage)
+            backstageNotifs[index]["spam"] = (backstageNotifs[index]["spam"] ?? 0) + 1;
+        else
+            visibleNotifs.setProperty(index, "spam", visibleNotifs.get(index).spam + 1);
+
         return true;
     }
     function _populateNotifObject(notifObject, notification) {
@@ -191,7 +213,34 @@ Singleton {
             return null;
         }
     }
+    Component {
+        id: notif
 
+        QtObject {
+            property int id: -1
+            property var body: ""
+            property var summary: ""
+            property var appName: "Quickshell"
+            property var appIcon: "dialog-information"
+            property int urgency: 1
+            property var image: ""
+            property var hints: ({})
+            property int expireTimeout: -1
+            property bool hasInlineReply: false
+            property var inlineReplyPlaceholder: ""
+            property list<var> actions: []
+            property bool noWatcher: true
+
+            signal closed();
+
+            function dismiss() {
+                closed();
+            }
+            function expire() {
+                closed();
+            }
+        }
+    }
     Component {
         id: notificationChangeWatcher
 
@@ -201,6 +250,10 @@ Singleton {
 
             target: notification
 
+            function onClosed() {
+                if (root.backstageNotifs.findIndex(x => x.uid === uid) > -1)
+                    root.dismissNotification(uid)
+            }
             function onSummaryChanged() {
                 // console.error("summaryChanged")
                 root._updateNotification(uid, notification)
@@ -232,6 +285,92 @@ Singleton {
         }
     }
 
+    // Variants {
+    //     model: {
+    //         var x = []
+    //         for (var i = 0; i < root.visibleNotifs.count; i++)
+    //             x.push(root.visibleNotifs.get(i))
+
+    //         return x;
+    //     }
+
+    //     Connections {
+    //         required property var modelData
+
+    //         target: modelData.notification
+
+    //         function onSummaryChanged() {
+    //             // console.error("summaryChanged")
+    //             root._updateNotification(modelData.uid, modelData.notification)
+    //         }
+    //         function onBodyChanged() {
+    //             // console.error("bodyChanged")
+    //             root._updateNotification(modelData.uid, modelData.notification)
+    //         }
+    //         function onImageChanged() {
+    //             // console.error("imageChanged")
+    //             root._updateNotification(modelData.uid, modelData.notification)
+    //         }
+    //         function onHintsChanged() {
+    //             // console.error("hintsChanged")
+    //             root._updateNotification(modelData.uid, modelData.notification)
+    //         }
+    //         function onAppIconChanged() {
+    //             // console.error("appIconChanged")
+    //             root._updateNotification(modelData.uid, modelData.notification)
+    //         }
+    //         function onAppNameChanged() {
+    //             // console.error("appNameChanged")
+    //             root._updateNotification(modelData.uid, modelData.notification)
+    //         }
+    //         function onActionsChanged() {
+    //             // console.error("actionsChanged")
+    //             root._updateNotification(modelData.uid, modelData.notification)
+    //         }
+    //     }
+    // }
+    // Variants {
+    //     model: root.backstageNotifs
+
+    //     Connections {
+    //         required property var modelData
+
+    //         target: modelData.notification
+
+    //         function onClosed() {
+    //             root.dismissNotification(modelData.uid)
+    //         }
+    //         function onSummaryChanged() {
+    //             // console.error("summaryChanged")
+    //             root._updateNotification(modelData.uid, modelData.notification)
+    //         }
+    //         function onBodyChanged() {
+    //             // console.error("bodyChanged")
+    //             root._updateNotification(modelData.uid, modelData.notification)
+    //         }
+    //         function onImageChanged() {
+    //             // console.error("imageChanged")
+    //             root._updateNotification(modelData.uid, modelData.notification)
+    //         }
+    //         function onHintsChanged() {
+    //             // console.error("hintsChanged")
+    //             root._updateNotification(modelData.uid, modelData.notification)
+    //         }
+    //         function onAppIconChanged() {
+    //             // console.error("appIconChanged")
+    //             root._updateNotification(modelData.uid, modelData.notification)
+    //         }
+    //         function onAppNameChanged() {
+    //             // console.error("appNameChanged")
+    //             root._updateNotification(modelData.uid, modelData.notification)
+    //         }
+    //         function onActionsChanged() {
+    //             // console.error("actionsChanged")
+    //             root._updateNotification(modelData.uid, modelData.notification)
+    //         }
+    //     }
+    // }
+
     NotificationServer {
         id: notificationServer
 
@@ -255,7 +394,10 @@ Singleton {
             // for (var hint of Object.keys(notification.hints))
             //     console.log(hint, notification.hints[hint]);
             root._prepareNotifObject(notifObject, notification)
-            root.notifications.insert(0, notifObject)
+            // root.backstageNotifs.splice(0, 0, notifObject) // alternative: newest notification shown first
+            root.backstageNotifs.push(notifObject)
+            while (root.visibleNotifs.count < root.maxVisibleNotifs && root.backstageNotifs.length > 0)
+                root.popBackstage();
 
             notification.tracked = true;
         }

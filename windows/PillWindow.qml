@@ -533,7 +533,7 @@ PanelWindow {
         }
 
         Repeater {
-            model: NotificationService.notifications
+            model: NotificationService.visibleNotifs
 
             delegate: Notification {
                 margin: 7
@@ -542,6 +542,9 @@ PanelWindow {
 
                 onClosed: {
                     NotificationService.dismissNotification(modelData.uid)
+                }
+                onClosing: {
+                    NotificationService.popBackstage();
                 }
             }
         }

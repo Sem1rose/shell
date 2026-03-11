@@ -99,16 +99,12 @@ Singleton {
     function updateDelta() {
         const currentPrayerIndex = Object.keys(times).indexOf(currentPrayer);
         var deltaMinutes = null;
-        if (currentPrayerIndex == 4 && Time.now > times[currentPrayer]) {
-            if (Time.now - times[currentPrayer] <= 1000 * 60 * 30)
-                deltaMinutes = (Time.now - times[currentPrayer]) / 60000
-        } else if (0 > Time.now - times[currentPrayer] && Time.now - times[currentPrayer] >= -1 * 1000 * 60 * 30)
+        if (Math.abs(Time.now - times[currentPrayer]) <= 1000 * 60 * 30)
             deltaMinutes = (Time.now - times[currentPrayer]) / 60000
         else if (Time.now - times[Object.keys(times)[currentPrayerIndex + 1]] >= -1 * 1000 * 60 * 30) {
             currentPrayer = Object.keys(times)[currentPrayerIndex + 1];
             deltaMinutes = (Time.now - times[currentPrayer]) / 60000
-        } else if (Time.now - times[currentPrayer] > 0 && Time.now - times[currentPrayer] <= 1000 * 60 * 30)
-            deltaMinutes = (Time.now - times[currentPrayer]) / 60000
+        }
 
         if (deltaMinutes === null)
             currentPrayerDeltaTime = ""

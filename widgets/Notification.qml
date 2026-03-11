@@ -24,8 +24,8 @@ Revealer {
     property bool showActionsDropdown: root.modelData.actions.count > 4
     property bool timerEnabled: modelData.timeout && modelData.timeout > 0
 
-    signal closing();
     signal closed();
+    signal closing();
 
     implicitWidth: 420
     marginReversed: true
@@ -90,8 +90,10 @@ Revealer {
         property real margins: 12
         property real scaleFactor: 1
         property real smallRadius: 20
-        property real largeRadius: 40
+        property real largeRadius: 36
         property real mediumRadius: 30
+
+        property real _margins: margins
 
         implicitWidth: parent.implicitWidth
         implicitHeight: columnLay.height + 2 * margins
@@ -122,6 +124,7 @@ Revealer {
                     bodyText.anchors.topMargin: 5
                     summaryText.font.pixelSize: 18
                     summaryText.maximumLineCount: 2
+                    mainContainer.margins: 12
 
                     dismissButton.Layout.rightMargin: 0
                     dismissButton.implicitHeight: header.iconHeight
@@ -143,10 +146,11 @@ Revealer {
                     bodyText.anchors.topMargin: 0
                     summaryText.font.pixelSize: 16
                     summaryText.maximumLineCount: 1
+                    mainContainer.margins: 8
 
-                    dismissButton.implicitHeight: 32
+                    dismissButton.implicitHeight: 30
                     dismissButton.Layout.leftMargin: 10
-                    dismissButton.Layout.rightMargin: mainContainer.largeRadius - dismissButton.radius - mainContainer.margins
+                    dismissButton.Layout.rightMargin: mainContainer.largeRadius - dismissButton.radius - mainContainer._margins
                 }
                 ParentChange {
                     target: dismissButton
@@ -179,12 +183,17 @@ Revealer {
                	easing.type: Easing.OutCubic
             }
         }
+        Behavior on _margins {
+            NumberAnimation {
+               	duration: 200
+               	easing.type: Easing.OutCubic
+            }
+        }
 
         Component.onCompleted: {
             if (root.modelData.notification)
                 root.modelData.notification.closed.connect(() => {
                     hideAnim.start();
-                    root.closing();
                 })
         }
 
@@ -202,6 +211,11 @@ Revealer {
                 to: 0.85
                 duration: root.hasNotif ? 150 : 0
                 easing.type: Easing.OutCubic
+            }
+            ScriptAction {
+                script: {
+                    root.closing();
+                }
             }
             ScriptAction {
                 script: {
@@ -258,8 +272,8 @@ Revealer {
                 spacing: 0
                 anchors.top: parent.top
                 anchors.left: parent.left
-                anchors.margins: mainContainer.margins
-                width: parent.width - 2 * mainContainer.margins
+                anchors.margins: mainContainer._margins
+                width: parent.width - 2 * mainContainer._margins
 
                 Revealer {
                     id: header
@@ -333,6 +347,8 @@ Revealer {
                         }
 
                         Revealer {
+                            visible: root.hasNotif && root.timerEnabled
+
                             margin: 1
                             slideDirection: "left"
                             Layout.fillHeight: true
@@ -385,9 +401,12 @@ Revealer {
                             }
                         }
                         Revealer {
+                            visible: root.hasNotif
+
                             margin: 1
                             slideDirection: "left"
                             Layout.fillHeight: true
+                            Layout.rightMargin: root.overrideCollapse ? header.iconHeight + parent.spacing : 0
                             childVisible: delMouseArea.containsMouse && mainContainer.state !== "collapsed"
 
                             Icon {
@@ -462,12 +481,10 @@ Revealer {
 
                                 onClicked: {
                                     if (root.hasNotif) {
-                                        root.modelData.notification.dismiss()
                                         enabled = false
-                                    } else {
+                                        root.modelData.notification.dismiss()
+                                    } else
                                         hideAnim.start();
-                                        root.closing();
-                                    }
                                 }
                             }
                         }
@@ -528,7 +545,7 @@ Revealer {
                             troughColor: Config.colors.shadow
                             highlightColor: Config.colors.primary
                             progress: (root.modelData.hints?.value ?? 0) / 100
-                            size: parent.implicitHeight + mainContainer.margins + thickness
+                            size: parent.implicitHeight + mainContainer._margins + thickness
 
                             visible: opacity > 0
                             opacity: mainContainer.state === "collapsed" && root.hasProgress ? 1 : 0
@@ -540,8 +557,8 @@ Revealer {
                                 }
                             }
 
-                            x: -(mainContainer.margins + thickness) / 2
-                            y: -(mainContainer.margins + thickness) / 2
+                            x: -(mainContainer._margins + thickness) / 2
+                            y: -(mainContainer._margins + thickness) / 2
                         }
                     }
 
@@ -617,7 +634,7 @@ Revealer {
 
                         radius: implicitHeight / 2
                         color: Config.colors.inverse_primary
-                        implicitHeight: (mainContainer.mediumRadius - mainContainer.margins) * 2
+                        implicitHeight: (mainContainer.mediumRadius - mainContainer._margins) * 2
                         width: parent.width
 
                         FatProgress {
@@ -660,7 +677,7 @@ Revealer {
 
                                 color: actionMouseArea.containsMouse? Config.colors.primary : Config.colors.primary_container
                                 radius: implicitHeight / 2
-                                implicitHeight: (mainContainer.mediumRadius - mainContainer.margins) * 2
+                                implicitHeight: (mainContainer.mediumRadius - mainContainer._margins) * 2
                                 implicitWidth: actionText.implicitWidth + (actionIcon.visible? 2 + actionIcon.implicitSize + actionIcon.Layout.leftMargin : radius) + radius
 
                                 Layout.maximumWidth: (columnLay.width - 3 * 5) / 4
@@ -733,7 +750,7 @@ Revealer {
                             separatorColor: Config.colors.on_primary
 
                             radius: implicitHeight / 2
-                            implicitHeight: (mainContainer.mediumRadius - mainContainer.margins) * 2
+                            implicitHeight: (mainContainer.mediumRadius - mainContainer._margins) * 2
 
                             Layout.topMargin: 7
                             Layout.fillWidth: true

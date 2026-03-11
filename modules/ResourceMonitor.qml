@@ -48,9 +48,8 @@ Item {
                     icon: "processor"
                     foregroundColor: Config.colors.secondary
 
-                    anchors.centerIn: parent
-                    implicitWidth: parent.implicitWidth - 15
-                    implicitHeight: implicitWidth
+                    anchors.fill: parent
+                    scale: 0.65
                 }
             }
 
@@ -90,9 +89,8 @@ Item {
                     icon: "memory"
                     foregroundColor: Config.colors.secondary
 
-                    anchors.centerIn: parent
-                    implicitWidth: parent.implicitWidth - 20
-                    implicitHeight: implicitWidth
+                    anchors.fill: parent
+                    scale: 0.5
                 }
             }
 
@@ -132,9 +130,8 @@ Item {
                     icon: "disk"
                     foregroundColor: Config.colors.secondary
 
-                    anchors.centerIn: parent
-                    implicitWidth: parent.implicitWidth - 20
-                    implicitHeight: implicitWidth
+                    anchors.fill: parent
+                    scale: 0.5
                 }
             }
         }
