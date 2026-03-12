@@ -7,6 +7,7 @@ Item {
 
     property string icon
     property bool vAlignIcon: false
+    property bool hAlignIcon: false
     property alias scale: iconText.scale
     property alias radius: background.radius
     property alias rotation: iconText.rotation
@@ -24,11 +25,12 @@ Item {
         id: iconText
 
         text: Config.tryGetIcon(root.icon)
-        font.pixelSize: parent.width
+        font.pixelSize: parent.height
         font.family: Config.iconFont.family
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignHCenter
 
         anchors.verticalCenter: root.vAlignIcon? parent.verticalCenter : undefined
+        anchors.horizontalCenter: root.hAlignIcon? parent.horizontalCenter : undefined
     }
 }

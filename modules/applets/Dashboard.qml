@@ -189,7 +189,7 @@ WrapperMouseArea {
             QuickSettings {
                 id: quickSettings
 
-                rowHeight: (root.pillExpandedRadius - root.margins) * 2
+                rowHeight: (root.pillExpandedRadius - 15) * 2
             }
 
             revealAnimation: NumberAnimation {

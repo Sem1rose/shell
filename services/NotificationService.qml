@@ -10,16 +10,18 @@ import QtQml
 Singleton {
     id: root
 
+    readonly property int maxVisibleNotifs: 3
+
     property list<var> backstageNotifs: []
     property var visibleNotifs: ListModel {}
-
-    property int maxVisibleNotifs: 3
+    property var verbosity: Config.notificationsVerbosity
 
     function createNotification(context) {
         const notification = notif.createObject(null, context);
 
         var notifObject = ({})
         _populateNotifObject(notifObject, notification)
+
         if (root._checkSpam(notifObject.uid))
             return;
         if (!notification.transient)
@@ -27,43 +29,44 @@ Singleton {
 
         _prepareNotifObject(notifObject, notification)
 
+        notifObject.notification.closed.connect(_dismissBackstage);
         // backstageNotifs.splice(0, 0, notifObject)
         backstageNotifs.push(notifObject)
-        while (visibleNotifs.count < maxVisibleNotifs && backstageNotifs.length > 0)
-            popBackstage();
+        popBackstage(true);
     }
     function dismissNotification(uid) {
         var index = _findIndexByUid(uid)
-        if (index > -1) {
-            visibleNotifs.remove(index)
-            return;
-        }
-        index = backstageNotifs.findIndex(x => x.uid === uid)
         if (index < 0) {
             console.error("Notification", uid, "not found")
             return;
         }
-        backstageNotifs.splice(index, 1)
+        visibleNotifs.remove(index)
     }
-    function popBackstage() {
-        if (backstageNotifs.length === 0) return;
-
+    function popBackstage(allAvailable) {
         var backstageIndex = -1;
-        for (var urg = 2; urg >= 0; urg--) {
-            backstageIndex = backstageNotifs.findIndex(x => x.urgency === urg)
-            // console.log(backstageIndex)
-            if (backstageIndex !== -1)
+        do {
+            if (backstageNotifs.length === 0) break;
+            if (allAvailable && visibleNotifs.count >= maxVisibleNotifs) break;
+
+            for (var urg = 2; urg >= (verbosity === 0 ? 2 : 0); urg--) {
+                backstageIndex = backstageNotifs.findIndex(x => x.urgency === urg)
+                if (backstageIndex !== -1)
+                    break;
+            }
+            if (backstageIndex === -1)
                 break;
-        }
 
-        /* WHY DOESN"T THIS WORK!!!! */
-        // const notifObject = backstageNotifs.splice(backstageIndex, 1)[0]
-        /* stupid ass language */
-        backstageNotifs.push(backstageNotifs.splice(backstageIndex, 1)[0])
-        const notifObject = backstageNotifs.pop();
+            /* WHY DOESN"T THIS WORK!!!! */
+            // const notifObject = backstageNotifs.splice(backstageIndex, 1)[0]
+            /* shitass language */
+            backstageNotifs.push(backstageNotifs.splice(backstageIndex, 1)[0])
+            const notifObject = backstageNotifs.pop();
+            notifObject.notification.closed.disconnect(root._dismissBackstage);
 
-        visibleNotifs.insert(0, notifObject);
-        // visibleNotifs.append(notifObject); // alternative: notifications appear from the bottom
+            // visibleNotifs.append(notifObject); // alternative: notifications appear from the bottom
+            visibleNotifs.insert(0, notifObject);
+            _updateNotification(notifObject.uid, notifObject.notification)
+        } while (allAvailable)
     }
 
     function _findIndexByUid(uid) {
@@ -75,12 +78,7 @@ Singleton {
     }
     function _updateNotification(uid, notification) {
         var notifIndex = _findIndexByUid(uid)
-        var backstage = false;
-        if (notifIndex < 0) {
-            notifIndex = backstageNotifs.findIndex(x => x.uid === uid)
-            backstage = true;
-            if (notifIndex < 0) return;
-        }
+        if (notifIndex < 0) return;
 
         var notifObject = ({});
         if (!notification.transient) {
@@ -88,20 +86,21 @@ Singleton {
             _populateNotifObject(notifObject, notification)
             notificationHistory.addNotifToDate(Time.format(Qt.ISODate, 1), notifObject)
         } else {
-            if (backstage)
-                notifObject = backstageNotifs.splice(notifIndex, 1)[0]
-            else
-                notifObject = Object.assign({}, visibleNotifs.get(notifIndex))
+            notifObject = Object.assign({}, visibleNotifs.get(notifIndex))
             _populateNotifObject(notifObject, notification)
         }
 
         _prepareNotifObject(notifObject, notification)
-        if (backstage)
-            backstageNotifs.splice(0, 0, notifObject)
-        else {
-            visibleNotifs.set(notifIndex, notifObject)
-            visibleNotifs.move(notifIndex, 0, 1)
+        visibleNotifs.set(notifIndex, notifObject)
+        visibleNotifs.move(notifIndex, 0, 1)
+    }
+    function _dismissBackstage(notifObject) {
+        var index = backstageNotifs.indexOf(notifObject)
+        if (index < 0) {
+            console.error("Backstage notification", notifObject.uid, "not found")
+            return;
         }
+        backstageNotifs.splice(index, 1)
     }
     function _checkSpam(uid): bool {
         var index = _findIndexByUid(uid)
@@ -142,7 +141,6 @@ Singleton {
         delete notifObject["spam"]
         delete notifObject["timeout"]
         delete notifObject["notification"]
-        delete notifObject["changeWatcher"];
         delete notifObject["hints"]["sender-pid"]
 
         notifObject["uid"] = Qt.md5(JSON.stringify(notifObject));
@@ -160,13 +158,11 @@ Singleton {
             }
         })
         notifObject["timeout"] = notification.expireTimeout === -1 ? (notification.urgency === NotificationUrgency.Low ? 1.5 : notification.urgency === NotificationUrgency.Normal ? 3 : 0) : notification.expireTimeout
-        if (!notification.noWatcher)
-            notifObject["changeWatcher"] = notificationChangeWatcher.createObject(null, {
-                "uid": notifObject["uid"],
-                "notification": notification,
-            })
     }
 
+    onVerbosityChanged: {
+        popBackstage(true)
+    }
     QtObject {
         id: notificationHistory
 
@@ -229,7 +225,6 @@ Singleton {
             property bool hasInlineReply: false
             property var inlineReplyPlaceholder: ""
             property list<var> actions: []
-            property bool noWatcher: true
 
             signal closed();
 
@@ -241,135 +236,51 @@ Singleton {
             }
         }
     }
-    Component {
-        id: notificationChangeWatcher
+
+    Variants {
+        model: {
+            var x = []
+            for (var i = 0; i < root.visibleNotifs.count; i++)
+                x.push(root.visibleNotifs.get(i))
+
+            return x;
+        }
 
         Connections {
-            property var notification
-            property var uid
+            required property var modelData
 
-            target: notification
+            target: modelData.notification
 
-            function onClosed() {
-                if (root.backstageNotifs.findIndex(x => x.uid === uid) > -1)
-                    root.dismissNotification(uid)
-            }
             function onSummaryChanged() {
                 // console.error("summaryChanged")
-                root._updateNotification(uid, notification)
+                root._updateNotification(modelData.uid, modelData.notification)
             }
             function onBodyChanged() {
                 // console.error("bodyChanged")
-                root._updateNotification(uid, notification)
+                root._updateNotification(modelData.uid, modelData.notification)
             }
             function onImageChanged() {
                 // console.error("imageChanged")
-                root._updateNotification(uid, notification)
+                root._updateNotification(modelData.uid, modelData.notification)
             }
             function onHintsChanged() {
                 // console.error("hintsChanged")
-                root._updateNotification(uid, notification)
+                root._updateNotification(modelData.uid, modelData.notification)
             }
             function onAppIconChanged() {
                 // console.error("appIconChanged")
-                root._updateNotification(uid, notification)
+                root._updateNotification(modelData.uid, modelData.notification)
             }
             function onAppNameChanged() {
                 // console.error("appNameChanged")
-                root._updateNotification(uid, notification)
+                root._updateNotification(modelData.uid, modelData.notification)
             }
             function onActionsChanged() {
                 // console.error("actionsChanged")
-                root._updateNotification(uid, notification)
+                root._updateNotification(modelData.uid, modelData.notification)
             }
         }
     }
-
-    // Variants {
-    //     model: {
-    //         var x = []
-    //         for (var i = 0; i < root.visibleNotifs.count; i++)
-    //             x.push(root.visibleNotifs.get(i))
-
-    //         return x;
-    //     }
-
-    //     Connections {
-    //         required property var modelData
-
-    //         target: modelData.notification
-
-    //         function onSummaryChanged() {
-    //             // console.error("summaryChanged")
-    //             root._updateNotification(modelData.uid, modelData.notification)
-    //         }
-    //         function onBodyChanged() {
-    //             // console.error("bodyChanged")
-    //             root._updateNotification(modelData.uid, modelData.notification)
-    //         }
-    //         function onImageChanged() {
-    //             // console.error("imageChanged")
-    //             root._updateNotification(modelData.uid, modelData.notification)
-    //         }
-    //         function onHintsChanged() {
-    //             // console.error("hintsChanged")
-    //             root._updateNotification(modelData.uid, modelData.notification)
-    //         }
-    //         function onAppIconChanged() {
-    //             // console.error("appIconChanged")
-    //             root._updateNotification(modelData.uid, modelData.notification)
-    //         }
-    //         function onAppNameChanged() {
-    //             // console.error("appNameChanged")
-    //             root._updateNotification(modelData.uid, modelData.notification)
-    //         }
-    //         function onActionsChanged() {
-    //             // console.error("actionsChanged")
-    //             root._updateNotification(modelData.uid, modelData.notification)
-    //         }
-    //     }
-    // }
-    // Variants {
-    //     model: root.backstageNotifs
-
-    //     Connections {
-    //         required property var modelData
-
-    //         target: modelData.notification
-
-    //         function onClosed() {
-    //             root.dismissNotification(modelData.uid)
-    //         }
-    //         function onSummaryChanged() {
-    //             // console.error("summaryChanged")
-    //             root._updateNotification(modelData.uid, modelData.notification)
-    //         }
-    //         function onBodyChanged() {
-    //             // console.error("bodyChanged")
-    //             root._updateNotification(modelData.uid, modelData.notification)
-    //         }
-    //         function onImageChanged() {
-    //             // console.error("imageChanged")
-    //             root._updateNotification(modelData.uid, modelData.notification)
-    //         }
-    //         function onHintsChanged() {
-    //             // console.error("hintsChanged")
-    //             root._updateNotification(modelData.uid, modelData.notification)
-    //         }
-    //         function onAppIconChanged() {
-    //             // console.error("appIconChanged")
-    //             root._updateNotification(modelData.uid, modelData.notification)
-    //         }
-    //         function onAppNameChanged() {
-    //             // console.error("appNameChanged")
-    //             root._updateNotification(modelData.uid, modelData.notification)
-    //         }
-    //         function onActionsChanged() {
-    //             // console.error("actionsChanged")
-    //             root._updateNotification(modelData.uid, modelData.notification)
-    //         }
-    //     }
-    // }
 
     NotificationServer {
         id: notificationServer
@@ -386,18 +297,17 @@ Singleton {
         onNotification: notification => {
             var notifObject = ({})
             root._populateNotifObject(notifObject, notification)
+
             if (root._checkSpam(notifObject.uid))
                 return;
             if (!(notification.lastGeneration || notification.transient))
                 notificationHistory.addNotifToDate(Time.format(Qt.ISODate, 1), notifObject)
 
-            // for (var hint of Object.keys(notification.hints))
-            //     console.log(hint, notification.hints[hint]);
             root._prepareNotifObject(notifObject, notification)
+            notifObject.notification.closed.connect(root._dismissBackstage);
             // root.backstageNotifs.splice(0, 0, notifObject) // alternative: newest notification shown first
             root.backstageNotifs.push(notifObject)
-            while (root.visibleNotifs.count < root.maxVisibleNotifs && root.backstageNotifs.length > 0)
-                root.popBackstage();
+            root.popBackstage(true);
 
             notification.tracked = true;
         }

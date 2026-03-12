@@ -16,7 +16,7 @@ Item {
     readonly property real scaleSize: implicitHeight - padding * 2 - 4
     readonly property real separatorThickness: 4
     readonly property real separatorHeight: 20
-    readonly property real separatorMargin: 2
+    readonly property real separatorMargin: 5
 
     WrapperItem {
         leftMargin: root.padding + 2

@@ -7,11 +7,12 @@ import QtQuick
 Singleton {
     id: root
 
-    property var superSecretStuff: ({})
     readonly property alias colors: colors
-    property list<string> pinnedTrayItems: []
     readonly property alias iconFont: iconFontLoader.font
-    readonly property int _iconsBaseAddress: 33
+    property var superSecretStuff: ({})
+    property list<string> pinnedTrayItems: []
+    property list<string> appsCollapsedNotification: []
+    property int notificationsVerbosity: 2
     readonly property list<string> icons: [
         "arrow-down",
         "triangle-down",
@@ -65,6 +66,7 @@ Singleton {
         "trash",
         "expand",
         "collapse",
+        "notification-paused",
     ]
 
     function trayPinItem(item: var) {
@@ -86,9 +88,10 @@ Singleton {
     }
 
     function tryGetIcon(name): var {
+        const iconsBaseAddress = 33
         const index = icons.indexOf(name)
         if (index > -1)
-            return String.fromCodePoint(index + _iconsBaseAddress)
+            return String.fromCodePoint(index + iconsBaseAddress)
 
         return name
     }

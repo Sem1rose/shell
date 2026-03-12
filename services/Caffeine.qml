@@ -17,7 +17,7 @@ Singleton {
         }
 
         inhibitors.push(name);
-        if (inhibitors.length > 0)
+        if (inhibitors.length > 0 && !inhibiting)
             _startInhibitor();
     }
     function goInsane(name: var) {
@@ -38,6 +38,7 @@ Singleton {
     function _startInhibitor() {
         inhibitionService.command = ["systemd-inhibit", "--what=idle", "--why=Idle inhibition", "--mode=block", "sleep", "infinity"];
         inhibitionService.running = true;
+        inhibiting = true;
     }
 
     Process {

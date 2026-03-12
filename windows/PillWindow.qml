@@ -538,13 +538,13 @@ PanelWindow {
             delegate: Notification {
                 margin: 7
                 parentWindow: root
-                collapse: root.hidden
+                collapse: modelData.urgency !== 2 && (root.hidden || Config.notificationsVerbosity < 2 || modelData.urgency === 0 || Config.appsCollapsedNotification.indexOf(modelData.appName) > -1)
 
+                onClosing: {
+                    NotificationService.popBackstage(false);
+                }
                 onClosed: {
                     NotificationService.dismissNotification(modelData.uid)
-                }
-                onClosing: {
-                    NotificationService.popBackstage();
                 }
             }
         }
