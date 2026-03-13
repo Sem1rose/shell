@@ -176,7 +176,7 @@ Item {
 
                 implicitHeight: 65
                 implicitWidth: 65
-                radius: root.modelData.isPlaying ? (children[0].containsMouse ? 23 : 20) : (children[0].containsMouse ? implicitHeight / 2 - 3 : implicitHeight / 2)
+                radius: root.modelData.isPlaying ? (playPauseMouseArea.containsMouse ? 23 : 20) : (playPauseMouseArea.containsMouse ? implicitHeight / 2 - 3 : implicitHeight / 2)
 
                 Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
 

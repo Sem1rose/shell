@@ -104,6 +104,15 @@ Revealer {
                         parentWindow.unexpand();
                     }
                 },
+                WallpaperSelector {
+                    id: wallpaperSelector
+
+                    parentWindow: root.parentWindow
+
+                    onClose: {
+                        parentWindow.unexpand();
+                    }
+                }
             ]
         }
     }

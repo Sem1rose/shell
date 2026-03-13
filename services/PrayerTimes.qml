@@ -41,7 +41,7 @@ Singleton {
             "urgency": 2,
             "expireTimeout": 60,
             "summary": prayer + " prayer",
-            "body": reminderTime + " minutes has passed!",
+            "body": reminderTime + " minutes have passed!",
             "hints": {
                 "qs-icon": "prayer"
             }

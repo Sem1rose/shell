@@ -16,11 +16,13 @@ PopupWindow {
     required property var anchorItem
     required property var parentWindow
 
+    property bool openOnSelected: true
+    property int _selectedIndex: 0
     property real popupPadding: 8
     property real popupItemSpacing: 5
     property real _popupItemWidth
     property real _popupItemHeight
-    required property int _selectedIndex
+    property color background: Config.colors.background
     property int _hoveredIndex: _selectedIndex
 
     signal triggered();
@@ -55,7 +57,8 @@ PopupWindow {
         _popupItemHeight = itemRect.height
         _popupItemWidth = itemRect.width
 
-        anchor.margins.top = -_selectedIndex * (_popupItemHeight + popupItemSpacing)
+        if (openOnSelected)
+            anchor.margins.top = -_selectedIndex * (_popupItemHeight + popupItemSpacing)
 
         show();
     }
@@ -106,7 +109,7 @@ PopupWindow {
         id: mainLay
 
         opacity: 0
-        color: Config.colors.background
+        color: root.background
         implicitWidth: colLay.implicitWidth + 2 * popupPadding
         implicitHeight: colLay.implicitHeight + 2 * popupPadding
         radius: root._popupItemHeight / 2 + root.popupPadding

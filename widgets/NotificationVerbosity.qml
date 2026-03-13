@@ -77,7 +77,7 @@ Rectangle {
                 property alias hovered: mouseArea.containsMouse
                 property real _radius: selected ? (hovered ? implicitHeight / 3 + 3 : implicitHeight / 3) : (hovered ? implicitHeight / 2 - 3 : implicitHeight / 2)
 
-                scale: 0.7
+                scale: 0.6
                 icon: modelData
                 radius: _radius
                 implicitHeight: mainLay.height

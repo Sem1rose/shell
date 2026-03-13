@@ -19,9 +19,11 @@ Rectangle {
     property color foreground
     property color foregroundHovered
     property color separatorColor
+    property color popupBackground
     property real separatorHeightRatio: 0.6
+    property bool popupOpenOnSelected: true
 
-    property list<var> model: []
+    property list<var> model: [{"icon": "", "text": ""}]
     property int selectedIndex: 0
     property var _popup: null
 
@@ -85,7 +87,9 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
 
         onClicked: {
-            root._popup = Windows.tryGetPopupsWindow(root.parentWindow.screen).openDropdownPopupAt(root, root.model, root.selectedIndex, root._select)
+            if (root.model.length === 0) return;
+
+            root._popup = Windows.tryGetPopupsWindow(root.parentWindow.screen).openDropdownPopupAt(root, root.model, root.selectedIndex, root._select, root.popupOpenOnSelected, root.popupBackground)
             root._popup.hiding.connect(() => {
                 root._popup = null;
             })

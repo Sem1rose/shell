@@ -98,7 +98,7 @@ PanelWindow {
         root.numOpenPopups++;
         return popup
     }
-    function openDropdownPopupAt(item: Item, menu: var, selectedIndex: int, callback: var): var {
+    function openDropdownPopupAt(item: Item, menu: var, selectedIndex: int, callback: var, openOnSelected: bool, background: var): var {
         _closeContextPopups();
 
         var popup = dropdownPopupComponent.createObject(root, {
@@ -107,7 +107,11 @@ PanelWindow {
             "callback": callback,
             "parentWindow": root,
             "_selectedIndex": selectedIndex,
+            "openOnSelected": openOnSelected,
         })
+        if (background)
+            popup.background = background;
+
         closeCallbacks.contextPopup = popup.hide
 
         root.numOpenPopups++;
