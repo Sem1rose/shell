@@ -21,7 +21,15 @@ Item {
     property color highlightColor: Config.colors.primary
     property color troughColor: Config.colors.surface_container_low
 
-    onProgressChanged: {
+    property real _prog: progress
+    Behavior on _prog {
+        SpringAnimation {
+            spring: 25
+            damping: 1
+            mass: 2
+        }
+    }
+    on_ProgChanged: {
         canvas.requestPaint();
     }
     onHandleColorChanged: {
@@ -91,7 +99,7 @@ Item {
         readonly property real sliderSize: root.vertical ? height : width
         readonly property real sliderThickness: root.vertical ? width : height
         readonly property real sliderLength: sliderSize - root.handleThickness - 2 * root.handleMargin
-        readonly property real handlePos: (root.vertical ? height : 0) - (root.reversed ? (root.vertical ? height : -width) : 0) + (root.vertical ? -1 : 1) * (root.reversed ? -1 : 1) * (root.handleThickness / 2 + root.handleMargin + sliderLength * Math.max(0, Math.min(1, root.progress)))
+        readonly property real handlePos: (root.vertical ? height : 0) - (root.reversed ? (root.vertical ? height : -width) : 0) + (root.vertical ? -1 : 1) * (root.reversed ? -1 : 1) * (root.handleThickness / 2 + root.handleMargin + sliderLength * Math.max(0, Math.min(1, root._prog)))
 
         onPaint: {
             var ctx = getContext("2d");

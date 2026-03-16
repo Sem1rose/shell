@@ -752,7 +752,6 @@ Revealer {
                             radius: implicitHeight / 2
                             implicitHeight: (mainContainer.mediumRadius - mainContainer._margins) * 2
 
-                            Layout.topMargin: 7
                             Layout.fillWidth: true
 
                             onSelected: index => {

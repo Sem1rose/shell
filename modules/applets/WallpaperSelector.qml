@@ -1,3 +1,6 @@
+import Quickshell
+import Quickshell.Io
+
 import QtQuick
 import QtQuick.Layouts
 
@@ -7,56 +10,114 @@ import qs.widgets
 Item {
     id: root
 
+    readonly property string name: "wallpaperselector"
     required property var parentWindow
-    readonly property string name: "wallpaperSelector"
     readonly property real topLeftRadius: 30
     readonly property real topRightRadius: 30
     readonly property real bottomLeftRadius: 50
     readonly property real bottomRightRadius: 50
-    readonly property real margins: 12
 
-    property real scroll: 0
+    readonly property real margins: 12
     readonly property real avgWallImageWidth: 180
+    readonly property real wallImageHeight: largeWallImageWidth * 9 / 16
     readonly property real largeWallImageWidth: avgWallImageWidth * 5 / 3
     readonly property real smallWallImageWidth: avgWallImageWidth * 2 / 3
+
+    property real scroll: 0
+    property list<var> files: []
 
     signal close();
     signal update();
 
     function show() {
+        scrollBehavior.enabled = false
         scroll = 0
+        scrollBehavior.enabled = true
         update();
+        forceActiveFocus();
+        // listWallsProcess.exec(["ls", Config.superSecretStuff["wallpapersDir"]])
+        listWallsProcess.exec(["sh", "-c", `ls ${Config.superSecretStuff["wallpapersDir"]} | shuf`])
     }
-    function hide() {
-        scroll = 0
-    }
+    function hide() { }
     function _selectWallpaper(index) {
+        const path = `${Config.superSecretStuff["wallpapersDir"]}/${root.files[index]}`
+
+        const context = {
+            "file": path,
+            "scheme": schemesDropdown.selectedItem.id
+        }
+        Quickshell.execDetached(["sh", "-c", `sleep 0.25; ${
+            Config.superSecretStuff["wallpaperChangeCommand"].replace(/\{([^}]+)\}/g, (match, key) => {
+               return key in context ? context[key] : match;
+            })
+        }`])
+
         close()
     }
 
-    implicitHeight: 250
     implicitWidth: (avgWallImageWidth + margins) * 3
+    implicitHeight: mainLay.implicitHeight + 2 * margins
 
-    Behavior on scroll {
-        NumberAnimation {
-           	duration: 200
-           	easing.type: Easing.OutQuad
+    property real _scroll: scroll
+    Behavior on _scroll {
+        id: scrollBehavior
+
+        SmoothedAnimation {
+            maximumEasingTime: 200
+            velocity: root.avgWallImageWidth * 6
+        }
+    }
+
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Escape) {
+            close();
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Left) {
+            root.scroll = Math.max(0, Math.min(Math.floor(root._scroll / root.avgWallImageWidth) * root.avgWallImageWidth - root.avgWallImageWidth, root.avgWallImageWidth * (root.files.length - 1)))
+        } else if (event.key === Qt.Key_Right) {
+            root.scroll = Math.max(0, Math.min(Math.ceil(root._scroll / root.avgWallImageWidth) * root.avgWallImageWidth + root.avgWallImageWidth, root.avgWallImageWidth * (root.files.length - 1)))
+        } else if (event.key === Qt.Key_Up) {
+            root.scroll = 0
+        } else if (event.key === Qt.Key_Down) {
+            root.scroll = root.avgWallImageWidth * (root.files.length - 1)
+        } else if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            if (root._scroll < root.scroll)
+                root.scroll = Math.ceil(root._scroll / root.avgWallImageWidth) * root.avgWallImageWidth
+            else if (root._scroll > root.scroll)
+                root.scroll = Math.floor(root._scroll / root.avgWallImageWidth) * root.avgWallImageWidth
+            else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                _selectWallpaper(root.scroll / root.avgWallImageWidth)
+        }
+    }
+
+    Process {
+        id: listWallsProcess
+
+        property list<var> files
+
+        onStarted: {
+            files = []
+        }
+        stdout: SplitParser {
+            onRead: file => {
+                if (file.endsWith("png"))
+                    listWallsProcess.files.push(file)
+            }
+        }
+        onExited: {
+            root.files = files
+            // root.files = files.map(value => ({ value, sort: Math.random() }))
+            //     .sort((a, b) => a.sort - b.sort)
+            //     .map(({ value }) => value)
         }
     }
 
     MouseArea {
         anchors.fill: parent
     }
-
-    Keys.onPressed: event => {
-        if (event.key === Qt.Key_Escape) {
-            close();
-
-            event.accepted = true;
-        }
-    }
-
     ColumnLayout {
+        id: mainLay
+
         spacing: root.margins
         x: root.margins
         y: root.margins
@@ -78,12 +139,48 @@ Item {
                 Layout.leftMargin: root.margins / 2
             }
             Dropdown {
+                id: schemesDropdown
+
                 parentWindow: root.parentWindow
                 margins: radius
-                implicitWidth: 100
+                implicitWidth: 125
                 popupOpenOnSelected: false
                 implicitHeight: radius * 2
                 radius: root.topLeftRadius - root.margins
+                model: [
+                    {
+                        "id": "scheme-tonal-spot",
+                        "text": "Tonal Spot",
+                    },
+                    {
+                        "id": "scheme-fruit-salad",
+                        "text": "Fruit Salad",
+                    },
+                    {
+                        "id": "scheme-content",
+                        "text": "Content",
+                    },
+                    {
+                        "id": "scheme-expressive",
+                        "text": "Expressive",
+                    },
+                    {
+                        "id": "scheme-fidelity",
+                        "text": "Fidelity",
+                    },
+                    {
+                        "id": "scheme-monochrome",
+                        "text": "Monochrome",
+                    },
+                    {
+                        "id": "scheme-neutral",
+                        "text": "Neutral",
+                    },
+                    {
+                        "id": "scheme-rainbow",
+                        "text": "Rainbow",
+                    },
+                ]
 
                 background: Config.colors.primary_container
                 backgroundHovered: Config.colors.inverse_primary
@@ -93,15 +190,32 @@ Item {
                 popupBackground: Config.colors.surface_bright
 
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+
+                onSelected: id => {
+                    const context = {
+                        "file": "reload",
+                        "scheme": id
+                    }
+                    Quickshell.execDetached(["sh", "-c", `sleep 0.1; ${Config.superSecretStuff["wallpaperChangeCommand"].replace(/\{([^}]+)\}/g, (match, key) => { return key in context ? context[key] : match;})}`])
+                }
             }
         }
 
         MouseArea {
             Layout.fillWidth: true
-            Layout.fillHeight: true
+            implicitHeight: root.wallImageHeight + 2 * root.margins
 
             onWheel: wheel => {
-                root.scroll = Math.max(0, Math.min(root.scroll - wheel.angleDelta.y / 120 * root.avgWallImageWidth / 3, root.avgWallImageWidth * 9))
+                const delta = (wheel.angleDelta.y === 0 ? 0 : wheel.angleDelta.y < 0 ? -1 : 1) * root.avgWallImageWidth / 1
+                var _s;
+                if (root._scroll < root.scroll)
+                    _s = Math.ceil(root._scroll / root.avgWallImageWidth) * root.avgWallImageWidth
+                else if (root._scroll > root.scroll)
+                    _s = Math.floor(root._scroll / root.avgWallImageWidth) * root.avgWallImageWidth
+                else
+                    _s = root.scroll
+
+                root.scroll = Math.max(0, Math.min(_s - delta, root.avgWallImageWidth * (root.files.length - 1)))
             }
 
             Rectangle {
@@ -122,40 +236,56 @@ Item {
                         required property int index
 
                         property int phase: modelData * root.avgWallImageWidth
-                        property real progress: -(((root.scroll - phase) / root.avgWallImageWidth + 2) % 5) + 2 // 🥀
-                        property int period: Math.ceil(((root.scroll - phase) / root.avgWallImageWidth - 2) / 5) // math
+                        property real progress: -(((root._scroll - phase) / root.avgWallImageWidth + 2) % 5) + 2 // 🥀
+                        property int period: Math.ceil(((root._scroll - phase) / root.avgWallImageWidth - 2) / 5) // math
                         property int imageIndex: modelData + period * 5
 
                         y: root.margins
-                        height: parent.height - root.margins * 2
-                        enabled: imageIndex >= 0 && imageIndex < 10
+                        height: root.wallImageHeight
+                        enabled: imageIndex >= 0 && imageIndex < root.files.length
 
                         function update() {
-                            image.opacity = 0
                             if (progress >= 1) {
                                 const fract = 2 - progress
+
                                 width = fract * root.smallWallImageWidth
                                 x = container.width - root.margins / 2 - width
+
+                                // image.alignment = Qt.AlignRight
+                                image._x = 1
                                 image.opacity = fract ** 2
                             } else if (progress >= 0) {
-                                image.opacity = 1
                                 const fract = 1 - progress
+
                                 width = root.smallWallImageWidth + fract * (root.largeWallImageWidth - root.smallWallImageWidth)
                                 x = container.width - root.margins / 2 - width - fract * root.smallWallImageWidth
-                            } else if (progress >= -1) {
+
+                                // image.alignment = Qt.AlignRight
+                                image._x = progress / 2 + 0.5
                                 image.opacity = 1
+                            } else if (progress >= -1) {
                                 const fract = progress + 1
+
                                 width = root.smallWallImageWidth + fract * (root.largeWallImageWidth - root.smallWallImageWidth)
                                 x = root.margins / 2 + fract * root.smallWallImageWidth
+
+                                // image.alignment = Qt.AlignLeft
+                                image._x = (progress + 1) / 2
+                                image.opacity = 1
                             } else if (progress >= -2) {
                                 const fract = progress + 2
+
                                 width = fract * root.smallWallImageWidth
                                 x = root.margins / 2
+
+                                // image.alignment = Qt.AlignLeft
+                                image._x = 0
                                 image.opacity = fract ** 2
                             } else if (progress >= -3) {
-                                image.opacity = 0
                                 width = 0
                                 x = root.margins / 2
+
+                                image.opacity = 0
                             }
                         }
 
@@ -165,7 +295,7 @@ Item {
                             function onUpdate() {
                                 del.update();
                             }
-                            function onScrollChanged() {
+                            function on_ScrollChanged() {
                                 del.update();
                             }
                         }
@@ -174,8 +304,10 @@ Item {
                             id: image
 
                             opacity: 0
+                            retainWhileLoading: false
+                            alignmentAnimations: false
                             radius: root.bottomLeftRadius - root.margins * 2
-                            source: del.enabled? `../data/icons/${del.imageIndex}.svg` : ""
+                            source: del.enabled? `${Config.superSecretStuff["wallpapersDir"]}/${root.files[del.imageIndex]}` : ""
 
                             anchors.fill: parent
                             anchors.leftMargin: root.margins / 2

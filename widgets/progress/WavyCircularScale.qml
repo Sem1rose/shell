@@ -28,7 +28,15 @@ Item {
     property color highlightColor: Config.colors.primary
     property color troughColor: Config.colors.surface_container_low
 
-    onProgressChanged: {
+    property real _prog: progress
+    Behavior on _prog {
+        SpringAnimation {
+            spring: 25
+            damping: 1
+            mass: 2
+        }
+    }
+    on_ProgChanged: {
         canvas.requestPaint();
     }
     onWavyChanged: {
@@ -51,17 +59,6 @@ Item {
     }
     onTroughColorChanged: {
         canvas.requestPaint();
-    }
-    Behavior on progress {
-        // NumberAnimation {
-        //     duration: 150
-        //     easing.type: Easing.OutQuad
-        // }
-        SpringAnimation {
-            spring: 25
-            damping: 1
-            mass: 2
-        }
     }
 
     // Rectangle {
@@ -223,7 +220,7 @@ Item {
             ctx.lineCap = "round";
             ctx.lineJoin = "round";
 
-            handleAngle = startAngle + sliderLength * Math.max(0, Math.min(1, root.progress)) + handleWidthAngle / 2 + handleMarginAngle;
+            handleAngle = startAngle + sliderLength * Math.max(0, Math.min(1, root._prog)) + handleWidthAngle / 2 + handleMarginAngle;
             var lineStart = rotate({
                 x: origin.x + 2 * radius - root.handleLength / 4 - 0.0001,
                 y: origin.y + radius// - root.handleMargins - root.troughWidth / 2

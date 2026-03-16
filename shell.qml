@@ -19,6 +19,9 @@ ShellRoot {
         function applauncher(): void {
             Object.values(Windows.pillWindows).forEach(x => x.changeApplet("applauncher"))
         }
+        function wallpaperselector(): void {
+            Object.values(Windows.pillWindows).forEach(x => x.changeApplet("wallpaperselector"))
+        }
         function toggleHide() {
             Object.values(Windows.pillWindows).forEach(x => x.toggleHide());
         }

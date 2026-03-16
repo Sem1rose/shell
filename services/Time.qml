@@ -19,8 +19,17 @@ Singleton {
     }
 
     property double monotonic: 0
-    FrameAnimation {
+    // FrameAnimation {
+    //     running: true
+    //     onTriggered: {
+    //         console.log(1 / frameTime)
+    //         root.monotonic += 1;
+    //     }
+    // }
+    Timer {
+        interval: 16
         running: true
+        repeat: true
         onTriggered: {
             root.monotonic += 1;
         }

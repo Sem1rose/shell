@@ -138,7 +138,7 @@ PopupWindow {
                     property bool hovered: root._hoveredIndex === index
                     property bool selected: root._selectedIndex === index
 
-                    color: hovered? Config.colors.primary : selected? Config.colors.surface_container_highest : Config.colors.surface_container
+                    color: hovered? Config.colors.primary : selected? Config.colors.inverse_primary : Config.colors.surface_container
                     radius: implicitHeight / 2
                     implicitHeight: root._popupItemHeight
                     implicitWidth: root._popupItemWidth
@@ -152,7 +152,7 @@ PopupWindow {
 
                     IconImage {
                         id: icon
-                        visible: del.modelData.icon !== ""
+                        visible: icon in del.modelData && del.modelData.icon !== ""
 
                         source: Quickshell.iconPath(del.modelData.icon, "error")
                         implicitSize: visible ? 30 : 0
@@ -166,7 +166,7 @@ PopupWindow {
                         id: text
 
                         text: del.modelData.text
-                        color: del.hovered ? Config.colors.on_primary : del.selected ? Config.colors.on_surface : Color.modifyValue(Config.colors.surface_container_highest, 0.5)
+                        color: del.hovered ? Config.colors.on_primary : del.selected ? Config.colors.primary : Color.modifyValue(Config.colors.surface_container_highest, 0.5)
 
                         font.weight: 600
                         font.pixelSize: 13
@@ -176,6 +176,8 @@ PopupWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: icon.right
                         anchors.leftMargin: icon.visible ? 2 : 0
+                        anchors.right: parent.right
+                        anchors.rightMargin: del.radius
 
                         Behavior on color {
                             ColorAnimation {

@@ -23,11 +23,12 @@ Rectangle {
     property real separatorHeightRatio: 0.6
     property bool popupOpenOnSelected: true
 
-    property list<var> model: [{"icon": "", "text": ""}]
+    property list<var> model: [{"id": "", "icon": "", "text": ""}]
     property int selectedIndex: 0
+    property var selectedItem: model[selectedIndex]
     property var _popup: null
 
-    signal selected(int index);
+    signal selected(var id);
 
     function closePopup() {
         if (_popup)
@@ -37,23 +38,23 @@ Rectangle {
     function _select(index) {
         selectedIndex = index;
 
-        text.text = model[selectedIndex].text
-        if (model[selectedIndex].icon) {
+        text.text = selectedItem.text
+        if (selectedItem.icon) {
             icon.visible = true
-            icon.source = Quickshell.iconPath(model[selectedIndex].icon, "error")
+            icon.source = Quickshell.iconPath(selectedItem.icon, "error")
         } else
             icon.visible = false
 
-        selected(selectedIndex);
+        selected(selectedItem.id ?? selectedIndex);
     }
     function _update() {
         if (model.length === 0) return;
         if (selectedIndex >= model.length) selectedIndex = model.length - 1;
 
-        text.text = model[selectedIndex].text
-        if (model[selectedIndex].icon) {
+        text.text = selectedItem.text
+        if (selectedItem.icon) {
             icon.visible = true
-            icon.source = Quickshell.iconPath(model[selectedIndex].icon, "error")
+            icon.source = Quickshell.iconPath(selectedItem.icon, "error")
         } else
             icon.visible = false
     }

@@ -14,7 +14,7 @@ Singleton {
     property string ipAddress: ""
 
     Process {
-        command: ["vnstat", "-i", "enp4s0", "-l", "--json"]
+        command: ["vnstat", "-i", "enp6s0", "-l", "--json"]
         running: true
 
         stdout: SplitParser {
@@ -69,7 +69,7 @@ Singleton {
     Process {
         id: connectionStatusProcess
 
-        command: ["nmcli", "-c", "no", "-t", "d", "show", "enp4s0"]
+        command: ["nmcli", "-c", "no", "-t", "d", "show", "enp6s0"]
         running: true
 
         stdout: SplitParser {
