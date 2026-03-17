@@ -175,7 +175,7 @@ PopupWindow {
 
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: icon.right
-                        anchors.leftMargin: icon.visible ? 2 : 0
+                        anchors.leftMargin: icon.visible ? 4 : 0
                         anchors.right: parent.right
                         anchors.rightMargin: del.radius
 

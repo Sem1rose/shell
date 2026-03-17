@@ -18,10 +18,10 @@ Item {
     readonly property real bottomRightRadius: 50
 
     readonly property real margins: 12
-    readonly property real avgWallImageWidth: 180
+    property real avgWallImageWidth: 90
     readonly property real wallImageHeight: largeWallImageWidth * 9 / 16
-    readonly property real largeWallImageWidth: avgWallImageWidth * 5 / 3
-    readonly property real smallWallImageWidth: avgWallImageWidth * 2 / 3
+    readonly property real largeWallImageWidth: _avgWallImageWidth * 5 / 3
+    readonly property real smallWallImageWidth: _avgWallImageWidth * 2 / 3
 
     property real scroll: 0
     property list<var> files: []
@@ -30,6 +30,7 @@ Item {
     signal update();
 
     function show() {
+        avgWallImageWidth = 180
         scrollBehavior.enabled = false
         scroll = 0
         scrollBehavior.enabled = true
@@ -38,13 +39,16 @@ Item {
         // listWallsProcess.exec(["ls", Config.superSecretStuff["wallpapersDir"]])
         listWallsProcess.exec(["sh", "-c", `ls ${Config.superSecretStuff["wallpapersDir"]} | shuf`])
     }
-    function hide() { }
+    function hide() {
+        root.scroll = root._scroll
+        avgWallImageWidth = 90
+    }
     function _selectWallpaper(index) {
         const path = `${Config.superSecretStuff["wallpapersDir"]}/${root.files[index]}`
 
         const context = {
             "file": path,
-            "scheme": schemesDropdown.selectedItem.id
+            "scheme": schemesDropdown.selectedItem().id
         }
         Quickshell.execDetached(["sh", "-c", `sleep 0.25; ${
             Config.superSecretStuff["wallpaperChangeCommand"].replace(/\{([^}]+)\}/g, (match, key) => {
@@ -55,16 +59,25 @@ Item {
         close()
     }
 
-    implicitWidth: (avgWallImageWidth + margins) * 3
+    implicitWidth: (_avgWallImageWidth + margins) * 3
     implicitHeight: mainLay.implicitHeight + 2 * margins
 
+    property real _avgWallImageWidth: avgWallImageWidth
+    Behavior on _avgWallImageWidth {
+        NumberAnimation {
+           	duration: 500
+
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: [0.3, 2.0, 0.25, 0.7, 1, 1]
+        }
+    }
     property real _scroll: scroll
     Behavior on _scroll {
         id: scrollBehavior
 
         SmoothedAnimation {
             maximumEasingTime: 200
-            velocity: root.avgWallImageWidth * 6
+            velocity: root.avgWallImageWidth * 5
         }
     }
 
@@ -206,7 +219,7 @@ Item {
             implicitHeight: root.wallImageHeight + 2 * root.margins
 
             onWheel: wheel => {
-                const delta = (wheel.angleDelta.y === 0 ? 0 : wheel.angleDelta.y < 0 ? -1 : 1) * root.avgWallImageWidth / 1
+                const delta = (wheel.angleDelta.y === 0 ? 0 : wheel.angleDelta.y < 0 ? -1 : 1) * root.avgWallImageWidth / 2
                 var _s;
                 if (root._scroll < root.scroll)
                     _s = Math.ceil(root._scroll / root.avgWallImageWidth) * root.avgWallImageWidth
@@ -295,6 +308,9 @@ Item {
                             function onUpdate() {
                                 del.update();
                             }
+                            function on_AvgWallImageWidthChanged() {
+                                del.update();
+                            }
                             function on_ScrollChanged() {
                                 del.update();
                             }
@@ -308,6 +324,7 @@ Item {
                             alignmentAnimations: false
                             radius: root.bottomLeftRadius - root.margins * 2
                             source: del.enabled? `${Config.superSecretStuff["wallpapersDir"]}/${root.files[del.imageIndex]}` : ""
+                            sourceHeight: root.avgWallImageWidth * 15 / 16
 
                             anchors.fill: parent
                             anchors.leftMargin: root.margins / 2

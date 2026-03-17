@@ -8,14 +8,18 @@ ClippingRectangle {
 
     property string source
     property bool cache: true
+    property bool vertical: false
     property bool asynchronous: true
-    property bool retainWhileLoading: true
     property alias status: image.status
+    property bool stretch: false
+    property var alignment
+    property bool retainWhileLoading: true
     property bool watchSourceChange: false
     property alias rotation: image.rotation
     property bool alignmentAnimations: true
-    property bool vertical: false
-    property var alignment: Qt.AlignRight
+    property real sourceWidth
+    property real sourceHeight
+    clip: false
 
     signal imageLoaded
 
@@ -65,15 +69,16 @@ ClippingRectangle {
 
         x: root._x * (root.width - width)
         y: root._y * (root.height - height)
-        width: root.vertical ? root.width : Math.max(image.implicitWidth, root.width)
-        height: root.vertical ? Math.max(image.implicitHeight, root.height) : root.height
+        width: root.stretch? root.width : root.vertical ? root.width : Math.max(image.implicitWidth, root.width)
+        height: root.stretch? root.height : root.vertical ? Math.max(image.implicitHeight, root.height) : root.height
 
-        source: root.source
         cache: root.cache
+        source: root.source
         asynchronous: root.asynchronous
-        fillMode: Image.PreserveAspectCrop
+        fillMode: root.stretch ? Image.Stretch : Image.PreserveAspectCrop
         retainWhileLoading: root.retainWhileLoading
-        sourceSize: Qt.size(root.vertical? width : 0, root.vertical? 0 : height)
+
+        sourceSize: Qt.size(root.sourceWidth, root.sourceHeight)
 
         onStatusChanged: {
             if (status !== Image.Loading && status !== Image.Null)

@@ -15,8 +15,8 @@ Item {
 
     readonly property string name: "applauncher"
     property real margins: 14
-    property real itemHeight: 110
-    property real itemWidth: (mainLay.width - (maxColumns - 1) * flow.spacing) / maxColumns
+    property real itemHeight: 80
+    property real itemWidth: 65
     property int maxRows: 3
     property int maxColumns: 6
 
@@ -33,9 +33,13 @@ Item {
         textInput.focus = true;
         textInput.text = "";
         selectedIndex = 0;
+        itemHeight = 110
+        itemWidth = 95
         flow.filterEntries();
     }
     function hide() {
+        itemHeight = 80
+        itemWidth = 65
     }
     function launchSelected() {
         const entry = entriesRepeater.model.values[root.selectedIndex];
@@ -58,14 +62,23 @@ Item {
         close();
     }
 
-    implicitHeight: mainLay.height + 2 * margins
-    implicitWidth: 650
+    implicitHeight: mainLay.implicitHeight + 2 * margins
+    implicitWidth: mainLay.implicitWidth + 2 * margins
 
-    Behavior on implicitHeight {
+    Behavior on itemHeight {
         NumberAnimation {
-            duration: 500
-            easing.type: Easing.OutElastic
-            easing.period: 0.9
+           	duration: 500
+
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: [0.3, 2.0, 0.25, 0.7, 1, 1]
+        }
+    }
+    Behavior on itemWidth {
+        NumberAnimation {
+           	duration: 500
+
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: [0.3, 2.0, 0.25, 0.7, 1, 1]
         }
     }
 
@@ -152,12 +165,8 @@ Item {
     ColumnLayout {
         id: mainLay
 
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.margins: root.margins
-
         spacing: 0
+        anchors.centerIn: parent
 
         Rectangle {
             id: textInputContainer
@@ -242,13 +251,14 @@ Item {
         Scrollview {
             id: scrollview
 
-            radius: root.bottomLeftRadius - root.margins
             color: "transparent"
+            radius: root.bottomLeftRadius - root.margins
+            implicitWidth: (root.itemWidth + flow.spacing) * root.maxColumns - flow.spacing
 
-            Layout.fillWidth: true
-            Layout.maximumHeight: root.itemHeight * root.maxRows + flow.spacing * (root.maxRows - 1)
             Layout.preferredHeight: flow.implicitHeight
+            Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
             Layout.topMargin: entriesRepeater.model.values.length > 0 ? 7 : 0
+            Layout.maximumHeight: root.itemHeight * root.maxRows + flow.spacing * (root.maxRows - 1)
 
             Behavior on Layout.topMargin {
                 NumberAnimation {
@@ -262,16 +272,16 @@ Item {
 
                 property real lastRowIndex: Math.ceil(entriesRepeater.model.values.length / root.maxColumns) - 1
 
-                width: scrollview.width
                 spacing: 5
+                width: scrollview.width
                 add: Transition {
                     enabled: true
-                    NumberAnimation { property: "x"; from: scrollview.width; duration: 200; easing.type: Easing.OutQuint }
-                    NumberAnimation { property: "y"; from: scrollview.height; duration: 200; easing.type: Easing.OutQuint }
+                    NumberAnimation { property: "x"; from: 0; duration: 200; easing.type: Easing.OutQuint }
+                    NumberAnimation { property: "y"; from: 0; duration: 200; easing.type: Easing.OutQuint }
                 }
                 move: Transition {
                     enabled: true
-                    NumberAnimation { properties: "x,y"; duration: 300; easing.type: Easing.OutQuint }
+                    NumberAnimation { properties: "x,y"; duration: 200; easing.type: Easing.OutQuint }
                 }
 
                 function filterEntries() {
@@ -371,10 +381,10 @@ Item {
                             anchors.topMargin: del.margins
 
                             Image {
-                                height: parent.implicitHeight - 10
-                                width: parent.implicitWidth - 10
                                 x: 5
                                 y: 5
+                                width: parent.implicitWidth - 10
+                                height: parent.implicitHeight - 10
 
                                 source: Quickshell.iconPath(del.modelData.icon, "unknown")
                             }

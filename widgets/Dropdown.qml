@@ -25,11 +25,13 @@ Rectangle {
 
     property list<var> model: [{"id": "", "icon": "", "text": ""}]
     property int selectedIndex: 0
-    property var selectedItem: model[selectedIndex]
     property var _popup: null
 
     signal selected(var id);
 
+    function selectedItem() {
+        return model[selectedIndex]
+    }
     function closePopup() {
         if (_popup)
             _popup.hide()
@@ -38,23 +40,23 @@ Rectangle {
     function _select(index) {
         selectedIndex = index;
 
-        text.text = selectedItem.text
-        if (selectedItem.icon) {
+        text.text = model[selectedIndex].text
+        if (model[selectedIndex].icon) {
             icon.visible = true
-            icon.source = Quickshell.iconPath(selectedItem.icon, "error")
+            icon.source = Quickshell.iconPath(model[selectedIndex].icon, "error")
         } else
             icon.visible = false
 
-        selected(selectedItem.id ?? selectedIndex);
+        selected(model[selectedIndex].id ?? selectedIndex);
     }
     function _update() {
         if (model.length === 0) return;
         if (selectedIndex >= model.length) selectedIndex = model.length - 1;
 
-        text.text = selectedItem.text
-        if (selectedItem.icon) {
+        text.text = model[selectedIndex].text
+        if (model[selectedIndex].icon) {
             icon.visible = true
-            icon.source = Quickshell.iconPath(selectedItem.icon, "error")
+            icon.source = Quickshell.iconPath(model[selectedIndex].icon, "error")
         } else
             icon.visible = false
     }
@@ -119,6 +121,8 @@ Rectangle {
     }
 
     Rectangle {
+        id: separator
+
         width: 1
         height: parent.height * root.separatorHeightRatio
         color: mouseArea.containsMouse ? root.backgroundHovered : root.separatorColor
@@ -135,38 +139,36 @@ Rectangle {
         }
     }
 
-    RowLayout {
+    IconImage {
+        id: icon
+        visible: false
+
+        implicitSize: 30
+
         anchors.left: parent.left
-        anchors.right: dropdownIcon.left
-        anchors.rightMargin: 5
+        anchors.leftMargin: root.radius - implicitSize / 2
         anchors.verticalCenter: parent.verticalCenter
+    }
 
-        IconImage {
-            id: icon
-            visible: false
+    Text {
+        id: text
 
-            implicitSize: 30
+        font.weight: 600
+        font.pixelSize: 13
+        font.family: "Lexend"
+        elide: Text.ElideRight
+        color: mouseArea.containsMouse? root.foregroundHovered : root.foreground
 
-            Layout.leftMargin: root.radius - implicitSize / 2
-        }
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: icon.right
+        anchors.leftMargin: icon.visible ? 4 : 0
+        anchors.right: separator.right
+        anchors.rightMargin: root.radius
 
-        Text {
-            id: text
-
-            font.weight: 600
-            font.pixelSize: 13
-            font.family: "Lexend"
-            elide: Text.ElideRight
-            color: mouseArea.containsMouse? root.foregroundHovered : root.foreground
-
-            Layout.fillWidth: true
-            Layout.leftMargin: icon.visible? 4 : root.margins
-
-            Behavior on color {
-                ColorAnimation {
-                    duration: 100
-                    easing.type: Easing.OutCubic
-                }
+        Behavior on color {
+            ColorAnimation {
+               	duration: 200
+                easing.type: Easing.OutCubic
             }
         }
     }

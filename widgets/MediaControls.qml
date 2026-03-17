@@ -101,8 +101,9 @@ Item {
                 RoundedImage {
                     id: artwork
 
-                    radius: parent.radius
+                    stretch: true
                     anchors.fill: parent
+                    radius: parent.radius
 
                     onImageLoaded: {
                         if (status !== Image.Ready)

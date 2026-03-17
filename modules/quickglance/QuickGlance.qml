@@ -21,34 +21,10 @@ Stack {
             selectedIndex = 0;
     }
 
-    // Timer {
-    //     interval: 1000
-    //     running: true
-    //     repeat: true
-
-    //     property int zby: 1
-
-    //     onTriggered: {
-    // if (hold) return;
-    //         root.selectedIndex += zby
-    //         if (root.selectedIndex >= root.children.length || root.selectedIndex < 0) {
-    //             zby *= -1
-    //             root.selectedIndex += 2 * zby
-    //         }
-    //     }
-    // }
-
     children: [
         WrapperItem {
             implicitHeight: root.pillItemHeight + 2 * root.margins
             Layout.preferredWidth: root.width
-
-            Behavior on Layout.preferredWidth {
-                NumberAnimation {
-                    duration: 0
-                    easing.type: Easing.OutExpo
-                }
-            }
 
             RowLayout {
                 spacing: root.margins

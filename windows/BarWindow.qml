@@ -98,6 +98,7 @@ PanelWindow {
                     cache: false
                     watchSourceChange: true
                     radius: root.barItemRadius
+                    sourceHeight: implicitHeight
                     implicitHeight: root.widgetHeight
                     implicitWidth: root.widgetHeight * 16 / 9
                     source: "/home/semirose/.config/wallpaper/.current-wallpaper"

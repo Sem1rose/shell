@@ -128,7 +128,7 @@ Singleton {
         notifObject["image"] = notification.image
         notifObject["inlineReply"] = { "hasInlineReply" : notification.hasInlineReply, "placeholderText": notification.inlineReplyPlaceholder}
         notifObject["hints"] = notification.hints
-        notifObject["actions"] = notification.actions.filter(x => x.text.trim() !== "").map(x => {
+        notifObject["actions"] = notification.actions.filter(x => x.text.trim() !== "" || (x.hasActionIcons && x.identifier.trim() !== "")).map(x => {
             return ({
                 "icon": notification.hasActionIcons ? x.identifier : "",
                 "text": x.text
@@ -150,7 +150,7 @@ Singleton {
     function _prepareNotifObject(notifObject, notification) {
         notifObject["spam"] = 1;
         notifObject["notification"] = notification;
-        notifObject["actions"] = notification.actions.filter(x => x.text.trim() !== "").map(x => {
+        notifObject["actions"] = notification.actions.filter(x => x.text.trim() !== "" || (x.hasActionIcons && x.identifier.trim() !== "")).map(x => {
             return {
                 "icon": notification.hasActionIcons ? x.identifier : "",
                 "text": x.text,

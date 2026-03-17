@@ -89,7 +89,7 @@ Revealer {
                     id: applauncher
 
                     onClose: {
-                        parentWindow.unexpand();
+                        root.parentWindow.unexpand();
                     }
                 },
                 Dashboard {
@@ -101,7 +101,7 @@ Revealer {
                     id: powermenu
 
                     onClose: {
-                        parentWindow.unexpand();
+                        root.parentWindow.unexpand();
                     }
                 },
                 WallpaperSelector {

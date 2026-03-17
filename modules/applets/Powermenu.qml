@@ -16,29 +16,22 @@ WrapperMouseArea {
     bottomMargin: 0
 
     readonly property string name: "powermenu"
-    readonly property real buttonsSize: 110
     readonly property real confirmationRadius: 40
     readonly property real topLeftRadius: (selectedAction === 0 ? buttonsSize / 3 : buttonsSize / 2) + margin
     readonly property real topRightRadius: (selectedAction === 3 ? buttonsSize / 3 : buttonsSize / 2) + margin
     readonly property real bottomLeftRadius: (showConfirmation ? confirmationRadius : (selectedAction === 0 ? buttonsSize / 3 : buttonsSize / 2)) + margin
     readonly property real bottomRightRadius: (showConfirmation ? confirmationRadius : (selectedAction === 3 ? buttonsSize / 3 : buttonsSize / 2)) + margin
 
+    property real buttonsSize: 75
+    property real iconScale: 0.45
+    property real iconSelectedScale: 0.6
+    property color buttonSelectedColor: Config.colors.primary
+    property color iconSelectedColor: Config.colors.on_primary
     property color buttonColor: Config.colors.surface_container_high
-    property color buttonHighlightedColor: Config.colors.primary
-    property real iconSize: 2
     property color iconColor: Color.modifyValue(Config.colors.surface_bright, 0.4)
-    property color iconHighlightedColor: Config.colors.on_primary
 
     property int selectedAction: 0
     property bool showConfirmation: false
-
-    onShowConfirmationChanged: {
-        if (showConfirmation) {
-            confirmationContainer.children[0].forceActiveFocus();
-        } else {
-            actionsContainer.children[selectedAction].forceActiveFocus();
-        }
-    }
     function executeAction() {
         switch (selectedAction) {
         case 0:
@@ -60,13 +53,35 @@ WrapperMouseArea {
     function show() {
         selectedAction = 0;
         actionsContainer.children[0].forceActiveFocus();
+        buttonsSize = 110
     }
     function hide() {
         showConfirmation = false;
+        buttonsSize = 75
     }
 
     signal close();
 
+    property real _buttonsSize: buttonsSize
+    Behavior on _buttonsSize {
+        NumberAnimation {
+           	duration: 500
+
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: [0.3, 2.0, 0.25, 0.7, 1, 1]
+            // easing.type: Easing.OutBack
+            // easing.period: 0.9
+            // easing.amplitude: 1.5
+            // easing.overshoot: 2
+        }
+    }
+    onShowConfirmationChanged: {
+        if (showConfirmation) {
+            confirmationContainer.children[0].forceActiveFocus();
+        } else {
+            actionsContainer.children[selectedAction].forceActiveFocus();
+        }
+    }
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Escape) {
             close();
@@ -102,20 +117,48 @@ WrapperMouseArea {
             Repeater {
                 model: 4
 
-                Rectangle {
+                Icon {
                     required property int index
                     property bool selected: root.selectedAction === index
 
-                    color: selected ? root.buttonHighlightedColor : root.buttonColor
-                    radius: selected ? implicitHeight / 3 : implicitHeight / 2
-                    implicitWidth: root.buttonsSize
-                    implicitHeight: root.buttonsSize
+                    scale: selected ? root.iconSelectedScale : root.iconScale
+                    implicitWidth: root._buttonsSize
+                    implicitHeight: root._buttonsSize
+                    radius: selected ? root.buttonsSize / 3 : root.buttonsSize / 2
+                    backgroundColor: selected ? root.buttonSelectedColor : root.buttonColor
+                    foregroundColor: selected ? root.iconSelectedColor : root.iconColor
+                    icon: index === 0 ? "lock" : index === 1 ? "sleep" : index === 2 ? "restart" : "poweroff"
 
                     // for some reason this doesn't work with Repeater
                     // KeyNavigation.right: index === 3 ? parent.children[index] : parent.children[index + 1]
                     // KeyNavigation.tab: parent.children[index === 3 ? 0 : index + 1]
                     // KeyNavigation.left: index === 0 ? parent.children[index] : parent.children[index - 1]
                     // KeyNavigation.backtab: parent.children[index === 0 ? 3 : index - 1]
+
+                    Behavior on scale {
+                        NumberAnimation {
+                            duration: 200
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                    Behavior on radius {
+                        NumberAnimation {
+                            duration: 200
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                    Behavior on backgroundColor {
+                        ColorAnimation {
+                            duration: 100
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                    Behavior on foregroundColor {
+                        ColorAnimation {
+                            duration: 100
+                            easing.type: Easing.OutCubic
+                        }
+                    }
 
                     Keys.onPressed: event => {
                         switch (event.key) {
@@ -167,19 +210,6 @@ WrapperMouseArea {
                             focus = true;
                     }
 
-                    Behavior on radius {
-                        NumberAnimation {
-                            duration: 200
-                            easing.type: Easing.OutCubic
-                        }
-                    }
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: 200
-                            easing.type: Easing.OutCubic
-                        }
-                    }
-
                     MouseArea {
                         anchors.fill: parent
                         hoverEnabled: true
@@ -192,22 +222,6 @@ WrapperMouseArea {
                                 root.executeAction();
                             else
                                 root.showConfirmation = true;
-                        }
-                    }
-
-                    Icon {
-                        anchors.centerIn: parent
-                        implicitWidth: parent.implicitWidth / root.iconSize
-                        implicitHeight: parent.implicitHeight / root.iconSize
-
-                        icon: parent.index === 0 ? "lock" : parent.index === 1 ? "sleep" : parent.index === 2 ? "restart" : "poweroff"
-                        foregroundColor: parent.selected ? root.iconHighlightedColor : root.iconColor
-
-                        Behavior on foregroundColor {
-                            ColorAnimation {
-                                duration: 200
-                                easing.type: Easing.OutCubic
-                            }
                         }
                     }
                 }

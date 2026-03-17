@@ -373,6 +373,7 @@ PopupWindow {
                                 radius: implicitHeight / 3
                                 implicitWidth: del.radius
                                 implicitHeight: implicitWidth
+                                sourceWidth: implicitWidth
                             }
                         }
 

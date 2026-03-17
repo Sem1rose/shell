@@ -301,10 +301,12 @@ Revealer {
                             color: Config.colors.surface_container
 
                             RoundedImage {
-                                source: Quickshell.iconPath(root.modelData.appIcon, "error")
-                                radius: implicitHeight / 2
                                 implicitWidth: parent.width - 4
                                 implicitHeight: parent.height - 4
+                                radius: implicitHeight / 2
+                                sourceWidth: implicitWidth
+                                sourceHeight: implicitHeight
+                                source: Quickshell.iconPath(root.modelData.appIcon, "error")
 
                                 anchors.margins: 2
                                 anchors.top: parent.top
@@ -528,6 +530,9 @@ Revealer {
                             id: image
                             visible: root.modelData.image !== ""
 
+                            stretch: true
+                            sourceWidth: width
+                            sourceHeight: height
                             radius: parent.radius
                             source: root.modelData.image
 
@@ -658,13 +663,11 @@ Revealer {
                 Revealer {
                     margin: 7
                     slideDirection: "top"
-                    childVisible: mainContainer.state !== "collapsed" && actionsRepeater.model?.length > 0
-                    Layout.fillWidth: true
                     Layout.alignment: Qt.AlignRight
+                    childVisible: mainContainer.state !== "collapsed" && actionsRepeater.model?.length > 0
 
                     RowLayout {
                         spacing: 5
-                        width: parent.width
 
                         Repeater {
                             id: actionsRepeater
@@ -675,13 +678,12 @@ Revealer {
                                 required property int index
                                 required property var modelData
 
-                                color: actionMouseArea.containsMouse? Config.colors.primary : Config.colors.primary_container
                                 radius: implicitHeight / 2
                                 implicitHeight: (mainContainer.mediumRadius - mainContainer._margins) * 2
-                                implicitWidth: actionText.implicitWidth + (actionIcon.visible? 2 + actionIcon.implicitSize + actionIcon.Layout.leftMargin : radius) + radius
-
-                                Layout.maximumWidth: (columnLay.width - 3 * 5) / 4
-                                Layout.fillWidth: root.showActionsDropdown
+                                color: actionMouseArea.containsMouse ? Config.colors.primary : Config.colors.primary_container
+                                implicitWidth: root.showActionsDropdown ? Layout.maximumWidth : (actionText.visible ? actionText.implicitWidth + radius : actionIcon.anchors.leftMargin) + (actionIcon.visible ? actionIcon.implicitSize + actionIcon.anchors.leftMargin : radius)
+                                Layout.maximumWidth: (columnLay.width - 3 * parent.spacing) / 4
+                                // implicitWidth: (columnLay.width - 3 * parent.spacing) / 4
 
                                 Behavior on color {
                                     ColorAnimation {
@@ -703,35 +705,40 @@ Revealer {
                                     }
                                 }
 
-                                RowLayout {
-                                    anchors.fill: parent
-                                    width: parent.width
-                                    spacing: 0
+                                IconImage {
+                                    id: actionIcon
+                                    visible: icon in actionDel.modelData && actionDel.modelData.icon !== ""
 
-                                    IconImage {
-                                        id: actionIcon
-                                        visible: actionDel.modelData.icon !== ""
+                                    implicitSize: visible ? 28 : 0
+                                    source: Quickshell.iconPath(actionDel.modelData.icon, "error")
 
-                                        implicitSize: 30
-                                        source: Quickshell.iconPath(actionDel.modelData.icon, "error")
+                                    anchors.left: parent.left
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.leftMargin: actionDel.radius - implicitSize / 2
+                                }
 
-                                        Layout.leftMargin: actionDel.radius - implicitSize / 2
-                                    }
+                                Text {
+                                    id: actionText
+                                    visible: text in actionDel.modelData && actionDel.modelData.text !== ""
 
-                                    Text {
-                                        id: actionText
+                                    font.weight: 600
+                                    font.pixelSize: 13
+                                    font.family: "Lexend"
+                                    elide: Text.ElideRight
+                                    text: actionDel.modelData.text
+                                    color: actionMouseArea.containsMouse? Config.colors.on_primary : Config.colors.on_primary_container
+                                    horizontalAlignment: actionIcon.visible ? Text.AlignLeft : Text.AlignHCenter
 
-                                        text: actionDel.modelData.text
-                                        color: actionMouseArea.containsMouse? Config.colors.on_primary : Config.colors.on_primary_container
-                                        font.weight: 600
-                                        font.pixelSize: 13
-                                        font.family: "Lexend"
-                                        elide: Text.ElideRight
+                                    anchors.right: parent.right
+                                    anchors.left: actionIcon.right
+                                    anchors.rightMargin: actionDel.radius
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.leftMargin: actionIcon.visible ? 4 : 0
 
-                                        Layout.fillWidth: true
-                                        Layout.rightMargin: actionDel.radius
-                                        Layout.leftMargin: actionIcon.visible ? 2 : actionDel.radius
-                                    }
+                                    // Rectangle {
+                                    //     anchors.fill: parent
+                                    //     color: "#20ffffff"
+                                    // }
                                 }
                             }
                         }
@@ -740,19 +747,17 @@ Revealer {
                             id: overflowActionsDropdown
                             visible: root.showActionsDropdown
 
-                            parentWindow: root.parentWindow
                             margins: radius
-                            background: Config.colors.primary_container
-                            backgroundHovered: Config.colors.primary
-                            foreground: Config.colors.on_primary_container
-                            foregroundHovered: Config.colors.on_primary
                             separatorHeightRatio: 0.6
-                            separatorColor: Config.colors.on_primary
-
                             radius: implicitHeight / 2
+                            parentWindow: root.parentWindow
+                            separatorColor: Config.colors.on_primary
+                            backgroundHovered: Config.colors.primary
+                            foregroundHovered: Config.colors.on_primary
+                            background: Config.colors.primary_container
+                            foreground: Config.colors.on_primary_container
+                            implicitWidth: (columnLay.width - 3 * parent.spacing) / 4
                             implicitHeight: (mainContainer.mediumRadius - mainContainer._margins) * 2
-
-                            Layout.fillWidth: true
 
                             onSelected: index => {
                                 if (model[index].action)

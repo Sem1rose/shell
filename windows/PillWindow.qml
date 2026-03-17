@@ -94,9 +94,9 @@ PanelWindow {
         implicitHeight: size + leftVolumeScale.height + (expanded ? margins + 8 : 0)
 
         anchors.top: parent.top
-        anchors.right: root.hidden && !pill.unhide ? notificationLay.left : pill.left
         anchors.topMargin: root.margins
         anchors.rightMargin: pill.spacing
+        anchors.right: root.hidden && !pill.unhide ? notificationLay.left : pill.left
 
         Behavior on opacity {
             NumberAnimation {
@@ -146,18 +146,18 @@ PanelWindow {
             thickness: left.big ? 5 : 4
             progress: Volume.inputVolume
 
-            wavy: wavesAmplitude > 0
             wavesAmplitude: 0
             wavesFrequency: 10
             wavesPhaseSpeed: 2
+            wavy: wavesAmplitude > 0
 
-            handleThickness: left.big ? 3.5 : 3
-            handleLength: left.big ? 12 : 10
             handleMargin: 2
+            handleLength: left.big ? 12 : 10
+            handleThickness: left.big ? 3.5 : 3
             troughColor: Config.colors.secondary_container
 
-            anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
 
             Behavior on opacity {
                 NumberAnimation {
@@ -209,10 +209,10 @@ PanelWindow {
             icon: Volume.inputMuted ? "mic-off" : Volume.inputVolume < 0.3 ? "mic-low" : "mic-high"
             foregroundColor: Color.changeOpacity(Volume.inputMuted ? Config.colors.secondary : Config.colors.primary, left.big || left.expanded || leftCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
 
-            x: (left.size - implicitWidth) / 2
-            y: (left.size - implicitHeight) / 2
             implicitWidth: left.expanded ? 30 : left.big ? 27 : 23
             implicitHeight: implicitWidth
+            x: (left.size - implicitWidth) / 2
+            y: (left.size - implicitHeight) / 2
 
             Behavior on implicitWidth {
                 NumberAnimation {
@@ -231,16 +231,16 @@ PanelWindow {
         FatProgress {
             id: leftVolumeScale
 
-            progress: Volume.inputVolume || 0
-            size: left.expanded ? 200 : 0
-            highlightThickness: parent.implicitWidth - 16
-            troughThickness: 10
             vertical: true
+            troughThickness: 10
+            size: left.expanded ? 200 : 0
+            progress: Volume.inputVolume || 0
+            highlightThickness: parent.implicitWidth - 16
             troughColor: Config.colors.secondary_container
 
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: leftCircularScale.bottom
             anchors.topMargin: 2
+            anchors.top: leftCircularScale.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
 
             Behavior on implicitHeight {
                 SpringAnimation {
@@ -313,31 +313,9 @@ PanelWindow {
         implicitHeight: size + rightVolumeScale.height + (expanded ? margins + 8 : 0)
 
         anchors.top: parent.top
-        anchors.left: root.hidden && !pill.unhide ? notificationLay.right : pill.right
         anchors.topMargin: root.margins
         anchors.leftMargin: pill.spacing
-
-
-        // states: [
-        //     State {
-        //         name: "pill"
-        //         when: !root.hidden
-        //     },
-        //     State {
-        //         name: "parent"
-        //         when: root.hidden
-        //         AnchorChanges { target: right; anchors.left: parent.right }
-        //     },
-        // ]
-        // transitions: Transition {
-        //     AnchorAnimation {
-        //         duration: 300
-        //         easing.type: Easing.OutElastic
-        //         easing.period: 1.5
-        //         easing.amplitude: 2
-        //     }
-        // }
-
+        anchors.left: root.hidden && !pill.unhide ? notificationLay.right : pill.right
 
         Behavior on opacity {
             NumberAnimation {
@@ -371,8 +349,8 @@ PanelWindow {
         MouseArea {
             id: rightHoverArea
 
-            anchors.fill: parent
             hoverEnabled: true
+            anchors.fill: parent
         }
 
         WavyCircularScale {
@@ -386,18 +364,18 @@ PanelWindow {
             thickness: left.big ? 5 : 4
             progress: Volume.outputVolume
 
-            wavy: wavesAmplitude > 0
             wavesAmplitude: 0
             wavesFrequency: 10
             wavesPhaseSpeed: 2
+            wavy: wavesAmplitude > 0
 
-            handleThickness: left.big ? 3.5 : 3
-            handleLength: left.big ? 12 : 10
             handleMargin: 2
+            handleLength: left.big ? 12 : 10
+            handleThickness: left.big ? 3.5 : 3
             troughColor: Config.colors.secondary_container
 
-            anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
 
             Behavior on opacity {
                 NumberAnimation {
@@ -449,12 +427,12 @@ PanelWindow {
             icon: Volume.outputMuted ? "volume-off" : Volume.outputVolume < 0.1 ? "volume-low" : Volume.outputVolume < 0.5 ? "volume-medium" : "volume-high"
             foregroundColor: Color.changeOpacity(Volume.inputMuted ? Config.colors.secondary : Config.colors.primary, right.big || right.expanded || rightCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
 
-            x: (right.size - width) / 2
-            y: (right.size - height) / 2
-            width: right.expanded ? 35 : right.big ? 30 : 23
-            height: width
+            implicitWidth: right.expanded ? 35 : right.big ? 30 : 23
+            implicitHeight: implicitWidth
+            x: (right.size - implicitWidth) / 2
+            y: (right.size - implicitHeight) / 2
 
-            Behavior on width {
+            Behavior on implicitWidth {
                 NumberAnimation {
                     duration: 400
                     easing.type: Easing.OutCubic
@@ -471,16 +449,16 @@ PanelWindow {
         FatProgress {
             id: rightVolumeScale
 
-            progress: Volume.outputVolume || 0
-            size: right.expanded ? 200 : 0
-            highlightThickness: parent.implicitWidth - 16
-            troughThickness: 10
             vertical: true
+            troughThickness: 10
+            size: right.expanded ? 200 : 0
+            progress: Volume.outputVolume || 0
+            highlightThickness: parent.implicitWidth - 16
             troughColor: Config.colors.secondary_container
 
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: rightCircularScale.bottom
             anchors.topMargin: 2
+            anchors.top: rightCircularScale.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
 
             Behavior on implicitHeight {
                 SpringAnimation {

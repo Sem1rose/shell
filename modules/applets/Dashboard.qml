@@ -158,9 +158,9 @@ WrapperMouseArea {
     ColumnLayout {
         id: contentContainer
 
+        spacing: 0
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
-        spacing: 0
 
         QuickGlance {
             id: quickGlance
