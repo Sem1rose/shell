@@ -143,7 +143,7 @@ Rectangle {
         id: icon
         visible: false
 
-        implicitSize: 30
+        implicitSize: visible? 30 : 0
 
         anchors.left: parent.left
         anchors.leftMargin: root.radius - implicitSize / 2
@@ -160,10 +160,10 @@ Rectangle {
         color: mouseArea.containsMouse? root.foregroundHovered : root.foreground
 
         anchors.verticalCenter: parent.verticalCenter
+        anchors.right: separator.right
+        anchors.rightMargin: 3
         anchors.left: icon.right
         anchors.leftMargin: icon.visible ? 4 : 0
-        anchors.right: separator.right
-        anchors.rightMargin: root.radius
 
         Behavior on color {
             ColorAnimation {

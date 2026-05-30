@@ -7,7 +7,7 @@ Item {
     id: root
 
     property int selectedIndex: 0
-    property alias children: mainContainer.children
+    default property alias children: mainContainer.children
     property alias spacing: mainContainer.spacing
     property bool enableAnimations: false
 

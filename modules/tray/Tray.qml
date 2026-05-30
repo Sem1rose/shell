@@ -24,132 +24,139 @@ Item {
     Rectangle {
         id: mainContainer
 
+        clip: true
+        implicitWidth: rowLay.implicitWidth
         color: Config.colors.primary_container
         radius: root.iconRadius + root.trayPadding * 3 / 2
         implicitHeight: pinnedContainer.implicitHeight + root.trayPadding
-        implicitWidth: expandButton.implicitWidth + pinnedContainer.implicitWidth + root.trayPadding * 2
 
         anchors.verticalCenter: parent.verticalCenter
 
-        Icon {
-            id: expandButton
+        RowLayout {
+            id: rowLay
+            spacing: 0
+            layoutDirection: Qt.RightToLeft
+            height: parent.height
 
-            visible: implicitWidth > 0
-            enabled: root.trayPopupCanOpen
+            Icon {
+                id: expandButton
 
-            scale: 1.25
-            icon: "triangle-down"
-            vAlignIcon: true
-            radius: root.iconRadius + root.trayPadding / 2
-            implicitHeight: root.iconSize + root.trayPadding
-            implicitWidth: enabled ? root.iconSize + root.trayPadding : 0
-            foregroundColor: !enabled? Color.modifyValue(Config.colors.surface_bright, 0.3) : root.trayPopupOpened? Config.colors.on_primary : Config.colors.primary
-            backgroundColor: root.trayPopupOpened? Config.colors.primary : Color.changeOpacity(Config.colors.background, 0.8)
-            rotation: root.trayPopupOpened ? 180 : 0
+                visible: implicitWidth > 0
+                enabled: root.trayPopupCanOpen
 
-            anchors.right: parent.right
-            anchors.rightMargin: root.trayPadding
-            anchors.verticalCenter: parent.verticalCenter
+                scale: 1.25
+                icon: "triangle-down"
+                vAlignIcon: true
+                radius: root.iconRadius + root.trayPadding / 2
+                implicitHeight: root.iconSize + root.trayPadding
+                implicitWidth: enabled ? root.iconSize + root.trayPadding : 0
+                foregroundColor: !enabled? Color.modifyValue(Config.colors.surface_bright, 0.3) : root.trayPopupOpened? Config.colors.on_primary : Config.colors.primary
+                backgroundColor: root.trayPopupOpened? Config.colors.primary : Color.changeOpacity(Config.colors.background, 0.8)
+                rotation: root.trayPopupOpened ? 180 : 0
 
-            Behavior on backgroundColor {
-                ColorAnimation {
-                   	duration: 200
-                   	easing.type: Easing.OutQuad
-                }
-            }
-            Behavior on foregroundColor {
-                ColorAnimation {
-                   	duration: 200
-                   	easing.type: Easing.OutQuad
-                }
-            }
-            Behavior on implicitWidth {
-                NumberAnimation {
-                   	duration: 300
-                   	easing.type: Easing.OutBack
-                }
-            }
-            Behavior on Layout.rightMargin {
-                NumberAnimation {
-                   	duration: 300
-                   	easing.type: Easing.OutCubic
-                }
-            }
-            Behavior on Layout.leftMargin {
-                NumberAnimation {
-                   	duration: 300
-                   	easing.type: Easing.OutCubic
-                }
-            }
-            Behavior on rotation {
-                NumberAnimation {
-                   	duration: 300
-                   	easing.type: Easing.OutBack
-                }
-            }
+                Layout.rightMargin: root.trayPadding
+                Layout.leftMargin: trayLay.children.length > 1 ? root.trayPadding / 2 : root.trayPadding
 
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-
-                onClicked: {
-                    Windows.tryGetPopupsWindow(root.parentWindow.screen)?.openTrayMenuAt(mainContainer);
-                }
-            }
-        }
-
-        Rectangle {
-            id: pinnedContainer
-
-            color: Config.colors.surface_container
-            radius: root.iconRadius + root.trayPadding
-            opacity: trayLay.children.length > 1 ? 1 : 0
-
-            implicitHeight: root.iconSize + 2 * root.trayPadding
-            implicitWidth: trayLay.children.length > 1 ? trayLay.implicitWidth + 2 * root.trayPadding : 0
-
-            anchors.right: expandButton.left
-            anchors.rightMargin: root.trayPadding / 2
-            anchors.verticalCenter: parent.verticalCenter
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: 200
-                    easing.type: Easing.OutCubic
-                }
-            }
-            Behavior on implicitWidth {
-                NumberAnimation {
-                    duration: 300
-                    easing.type: Easing.OutBack
-                }
-            }
-            Behavior on Layout.rightMargin {
-                NumberAnimation {
-                    duration: 300
-                    easing.type: Easing.OutBack
-                }
-            }
-
-            RowLayout {
-                id: trayLay
-
-                anchors.right: parent.right
-                anchors.rightMargin: root.trayPadding
-                anchors.verticalCenter: parent.verticalCenter
-
-                Repeater {
-                    id: itemsRepeater
-
-                    model: ScriptModel {
-                        values: SystemTray.items.values.filter(x => Config.pinnedTrayItems.includes(x.id))
+                Behavior on backgroundColor {
+                    ColorAnimation {
+                       	duration: 200
+                       	easing.type: Easing.OutQuad
                     }
+                }
+                Behavior on foregroundColor {
+                    ColorAnimation {
+                       	duration: 200
+                       	easing.type: Easing.OutQuad
+                    }
+                }
+                Behavior on implicitWidth {
+                    NumberAnimation {
+                       	duration: 300
+                       	easing.type: Easing.OutBack
+                    }
+                }
+                Behavior on Layout.rightMargin {
+                    NumberAnimation {
+                       	duration: 300
+                       	easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on Layout.leftMargin {
+                    NumberAnimation {
+                       	duration: 300
+                       	easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on rotation {
+                    NumberAnimation {
+                       	duration: 300
+                       	easing.type: Easing.OutBack
+                    }
+                }
 
-                    TrayItem {
-                        anchorContainer: mainContainer
-                        parentWindow: root.parentWindow
-                        iconSize: root.iconSize
-                        pinned: true
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+
+                    onClicked: {
+                        Windows.tryGetPopupsWindow(root.parentWindow.screen)?.openTrayMenuAt(mainContainer);
+                    }
+                }
+            }
+
+            Rectangle {
+                id: pinnedContainer
+                visible: implicitWidth > 0
+
+                color: Config.colors.surface_container
+                radius: root.iconRadius + root.trayPadding
+                opacity: trayLay.children.length > 1 ? 1 : 0
+
+                implicitHeight: root.iconSize + 2 * root.trayPadding
+                implicitWidth: trayLay.children.length > 1 ? trayLay.implicitWidth + 2 * root.trayPadding : 0
+
+                Layout.rightMargin: root.trayPadding / 2
+                Layout.leftMargin: root.trayPadding / 2
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 200
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on implicitWidth {
+                    NumberAnimation {
+                        duration: 300
+                        easing.type: Easing.OutBack
+                    }
+                }
+                Behavior on Layout.rightMargin {
+                    NumberAnimation {
+                        duration: 300
+                        easing.type: Easing.OutBack
+                    }
+                }
+
+                RowLayout {
+                    id: trayLay
+
+                    anchors.right: parent.right
+                    anchors.rightMargin: root.trayPadding
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    Repeater {
+                        id: itemsRepeater
+
+                        model: ScriptModel {
+                            values: SystemTray.items.values.filter(x => Config.pinnedTrayItems.includes(x.id))
+                        }
+
+                        TrayItem {
+                            anchorContainer: mainContainer
+                            parentWindow: root.parentWindow
+                            iconSize: root.iconSize
+                            pinned: true
+                        }
                     }
                 }
             }

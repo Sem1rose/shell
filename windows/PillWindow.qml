@@ -3,6 +3,7 @@ import Quickshell.Services.Notifications
 import Quickshell.Wayland
 
 import QtQuick
+import QtQuick.Layouts
 
 import qs.services
 import qs.modules
@@ -77,7 +78,7 @@ PanelWindow {
     Rectangle {
         id: left
 
-        property real margins: 3
+        property real margins: 8
         property bool unhide: false
         property real size: expanded ? 60 : big ? 50 : 20 + 10 * 2
         property bool big: pill.selectedApplet !== "dashboard" || pill.dashboard.hovered
@@ -85,13 +86,12 @@ PanelWindow {
 
         z: 1
         clip: true
+        implicitWidth: size
         visible: opacity > 0
         radius: implicitHeight / 2
         color: Config.colors.background
+        implicitHeight: leftLay.implicitHeight
         opacity: !root.hidden || unhide || pill.unhide ? 1 : 0
-
-        implicitWidth: size
-        implicitHeight: size + leftVolumeScale.height + (expanded ? margins + 8 : 0)
 
         anchors.top: parent.top
         anchors.topMargin: root.margins
@@ -106,8 +106,10 @@ PanelWindow {
         }
         Behavior on size {
             NumberAnimation {
-                duration: 400
-                easing.type: Easing.OutCubic
+               	duration: 800
+                easing.type: Easing.OutElastic
+                easing.period: 0.8
+                easing.amplitude: 1
             }
         }
 
@@ -117,6 +119,7 @@ PanelWindow {
             else
                 leftHideTimer.restart();
         }
+
         Timer {
             id: leftHideTimer
 
@@ -126,7 +129,6 @@ PanelWindow {
                 left.unhide = false;
             }
         }
-
         MouseArea {
             id: leftHoverArea
 
@@ -134,141 +136,162 @@ PanelWindow {
             hoverEnabled: true
         }
 
-        WavyCircularScale {
-            id: leftCircularScale
+        ColumnLayout {
+            id: leftLay
 
-            // visible: opacity > 0
-            size: parent.implicitWidth
-            opacity: left.expanded ? 0 : 1
+            spacing: 0
+            width: parent.width
 
-            emptySpace: 0.15
-            acceptsInput: false
-            thickness: left.big ? 5 : 4
-            progress: Volume.inputVolume
+            Icon {
+                icon: Volume.inputMuted ? "mic-off" : Volume.inputVolume < 0.3 ? "mic-low" : "mic-high"
+                foregroundColor: Color.changeOpacity(Volume.inputMuted ? Config.colors.secondary : Config.colors.primary, left.big || left.expanded || leftCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
 
-            wavesAmplitude: 0
-            wavesFrequency: 10
-            wavesPhaseSpeed: 2
-            wavy: wavesAmplitude > 0
+                implicitHeight: width
+                scale: left.expanded ? 0.65 : left.big ? 0.60 : 0.6
 
-            handleMargin: 2
-            handleLength: left.big ? 12 : 10
-            handleThickness: left.big ? 3.5 : 3
-            troughColor: Config.colors.secondary_container
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: (left.size - width) / 2
 
-            anchors.top: parent.top
-            anchors.horizontalCenter: parent.horizontalCenter
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: 200
-                    easing.type: Easing.OutQuad
+                Behavior on implicitWidth {
+                    NumberAnimation {
+                        duration: 400
+                        easing.type: Easing.OutCubic
+                    }
                 }
-            }
-            Behavior on wavesAmplitude {
-                NumberAnimation {
-                    duration: 300
-                    easing.type: Easing.OutCubic
+                Behavior on foregroundColor {
+                    ColorAnimation {
+                        duration: 300
+                        easing.type: Easing.OutCubic
+                    }
                 }
-            }
 
-            onProgressChanged: {
-                wavesAmplitude = 1;
-                leftCircularScaleTimer.restart();
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
 
-                left.unhide = true;
-                leftHideTimer.restart();
-            }
+                    onClicked: {
+                        Volume.inputMuted = !Volume.inputMuted;
+                    }
+                    onWheel: wheel => {
+                        Volume.inputVolume = Math.max(0, Math.min(1, Volume.inputVolume + wheel.angleDelta.y / 4000));
 
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-
-                onClicked: {
-                    Volume.inputMuted = !Volume.inputMuted;
+                        wheel.accepted = true;
+                    }
                 }
-                onWheel: wheel => {
-                    Volume.inputVolume = Math.max(0, Math.min(1, Volume.inputVolume + wheel.angleDelta.y / 4000));
 
-                    wheel.accepted = true;
-                }
-            }
+                WavyCircularScale {
+                    id: leftCircularScale
 
-            Timer {
-                id: leftCircularScaleTimer
+                    size: parent.width - 2
+                    opacity: left.expanded ? 0 : 1
 
-                interval: 1500
+                    emptySpace: 0.15
+                    acceptsInput: false
+                    progress: Volume.inputVolume
+                    thickness: wavesAmplitude >= 1 ? (left.big ? 4 : 3) : (left.big ? 5 : 4)
 
-                onTriggered: {
-                    leftCircularScale.wavesAmplitude = 0;
-                }
-            }
-        }
+                    wavesAmplitude: 0
+                    wavesFrequency: 9
+                    wavesPhaseSpeed: 2
+                    wavy: wavesAmplitude > 0
 
-        Icon {
-            icon: Volume.inputMuted ? "mic-off" : Volume.inputVolume < 0.3 ? "mic-low" : "mic-high"
-            foregroundColor: Color.changeOpacity(Volume.inputMuted ? Config.colors.secondary : Config.colors.primary, left.big || left.expanded || leftCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
+                    handleMargin: 0
+                    handleThickness: 0
+                    handleLength: left.big ? 12 : 10
+                    // handleThickness: left.big ? 3.5 : 3
+                    troughColor: Config.colors.secondary_container
 
-            implicitWidth: left.expanded ? 30 : left.big ? 27 : 23
-            implicitHeight: implicitWidth
-            x: (left.size - implicitWidth) / 2
-            y: (left.size - implicitHeight) / 2
+                    anchors.centerIn: parent
 
-            Behavior on implicitWidth {
-                NumberAnimation {
-                    duration: 400
-                    easing.type: Easing.OutCubic
-                }
-            }
-            Behavior on foregroundColor {
-                ColorAnimation {
-                    duration: 300
-                    easing.type: Easing.OutCubic
-                }
-            }
-        }
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 200
+                            easing.type: Easing.OutQuad
+                        }
+                    }
+                    Behavior on wavesAmplitude {
+                        NumberAnimation {
+                            duration: 300
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                    Behavior on thickness {
+                        NumberAnimation {
+                            duration: 300
+                            easing.type: Easing.OutCubic
+                        }
+                    }
 
-        FatProgress {
-            id: leftVolumeScale
+                    onProgressChanged: {
+                        wavesAmplitude = 1.2;
+                        leftCircularScaleTimer.restart();
 
-            vertical: true
-            troughThickness: 10
-            size: left.expanded ? 200 : 0
-            progress: Volume.inputVolume || 0
-            highlightThickness: parent.implicitWidth - 16
-            troughColor: Config.colors.secondary_container
+                        left.unhide = true;
+                        leftHideTimer.restart();
+                    }
 
-            anchors.topMargin: 2
-            anchors.top: leftCircularScale.bottom
-            anchors.horizontalCenter: parent.horizontalCenter
+                    Timer {
+                        id: leftCircularScaleTimer
 
-            Behavior on implicitHeight {
-                SpringAnimation {
-                    spring: 6
-                    damping: 0.4
-                    mass: 1
+                        interval: 1500
+
+                        onTriggered: {
+                            leftCircularScale.wavesAmplitude = 0;
+                        }
+                    }
                 }
             }
 
-            property real lastVal: 0
-            onValueChanged: value => {
-                const newVal = parseInt(value * 30) / 30;
+            FatProgress {
+                id: leftVolumeScale
+                visible: implicitHeight > 0
 
-                if (Math.abs(lastVal - newVal) >= 0.0001) {
-                    lastVal = newVal;
+                vertical: true
+                troughThickness: 10
+                size: left.expanded ? 200 : 0
+                progress: Volume.inputVolume || 0
+                troughColor: Config.colors.secondary_container
+                highlightThickness: left.implicitWidth - left.margins * 2
 
-                    if (!interacting)
-                        progress.progress = newVal;
+                Layout.alignment: Qt.AlignHCenter
+                Layout.bottomMargin: left.expanded ? left.margins : 0
 
-                    Volume.inputVolume = newVal;
+                Behavior on implicitHeight {
+                    NumberAnimation {
+                       	duration: 600
+                        easing.type: Easing.OutElastic
+                        easing.period: 1.3
+                        easing.amplitude: 0.7
+                    }
                 }
-            }
+                Behavior on Layout.bottomMargin {
+                    NumberAnimation {
+                       	duration: 200
+                       	easing.type: Easing.OutQuad
+                    }
+                }
 
-            Connections {
-                target: Volume
-                function onInputVolumeChanged() {
-                    if (!leftVolumeScale.interacting)
-                        leftVolumeScale.progress = Volume.inputVolume;
+                property real lastVal: 0
+                onValueChanged: value => {
+                    const newVal = parseInt(value * 30) / 30;
+
+                    if (Math.abs(lastVal - newVal) >= 0.0001) {
+                        lastVal = newVal;
+
+                        if (!interacting)
+                            progress.progress = newVal;
+
+                        Volume.inputVolume = newVal;
+                    }
+                }
+
+                Connections {
+                    target: Volume
+                    function onInputVolumeChanged() {
+                        if (!leftVolumeScale.interacting)
+                            leftVolumeScale.progress = Volume.inputVolume;
+                    }
                 }
             }
         }
@@ -296,7 +319,7 @@ PanelWindow {
     Rectangle {
         id: right
 
-        property real margins: 3
+        property real margins: 8
         property bool unhide: false
         property real size: expanded ? 60 : big ? 50 : 20 + 10 * 2
         property bool big: pill.selectedApplet !== "dashboard" || pill.dashboard.hovered
@@ -304,13 +327,12 @@ PanelWindow {
 
         z: 1
         clip: true
+        implicitWidth: size
         visible: opacity > 0
         radius: implicitHeight / 2
         color: Config.colors.background
+        implicitHeight: rightLay.implicitHeight
         opacity: !root.hidden || unhide || pill.unhide ? 1 : 0
-
-        implicitWidth: size
-        implicitHeight: size + rightVolumeScale.height + (expanded ? margins + 8 : 0)
 
         anchors.top: parent.top
         anchors.topMargin: root.margins
@@ -325,8 +347,10 @@ PanelWindow {
         }
         Behavior on size {
             NumberAnimation {
-                duration: 400
-                easing.type: Easing.OutCubic
+               	duration: 800
+                easing.type: Easing.OutElastic
+                easing.period: 0.8
+                easing.amplitude: 1
             }
         }
 
@@ -336,6 +360,7 @@ PanelWindow {
             else
                 rightHideTimer.restart();
         }
+
         Timer {
             id: rightHideTimer
 
@@ -345,7 +370,6 @@ PanelWindow {
                 right.unhide = false;
             }
         }
-
         MouseArea {
             id: rightHoverArea
 
@@ -353,140 +377,161 @@ PanelWindow {
             anchors.fill: parent
         }
 
-        WavyCircularScale {
-            id: rightCircularScale
+        ColumnLayout {
+            id: rightLay
 
-            size: parent.implicitWidth
-            opacity: right.expanded ? 0 : 1
+            spacing: 0
+            width: parent.width
 
-            emptySpace: 0.15
-            acceptsInput: false
-            thickness: left.big ? 5 : 4
-            progress: Volume.outputVolume
+            Icon {
+                icon: Volume.outputMuted ? "volume-off" : Volume.outputVolume < 0.1 ? "volume-low" : Volume.outputVolume < 0.5 ? "volume-medium" : "volume-high"
+                foregroundColor: Color.changeOpacity(Volume.outputMuted ? Config.colors.secondary : Config.colors.primary, right.big || right.expanded || rightCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
 
-            wavesAmplitude: 0
-            wavesFrequency: 10
-            wavesPhaseSpeed: 2
-            wavy: wavesAmplitude > 0
+                implicitHeight: width
+                scale: right.expanded ? 0.65 : right.big ? 0.60 : 0.6
 
-            handleMargin: 2
-            handleLength: left.big ? 12 : 10
-            handleThickness: left.big ? 3.5 : 3
-            troughColor: Config.colors.secondary_container
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: (right.size - width) / 2
 
-            anchors.top: parent.top
-            anchors.horizontalCenter: parent.horizontalCenter
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: 200
-                    easing.type: Easing.OutQuad
+                Behavior on implicitWidth {
+                    NumberAnimation {
+                        duration: 400
+                        easing.type: Easing.OutCubic
+                    }
                 }
-            }
-            Behavior on wavesAmplitude {
-                NumberAnimation {
-                    duration: 300
-                    easing.type: Easing.OutCubic
+                Behavior on foregroundColor {
+                    ColorAnimation {
+                        duration: 300
+                        easing.type: Easing.OutCubic
+                    }
                 }
-            }
 
-            onProgressChanged: {
-                wavesAmplitude = 1;
-                rightCircularScaleTimer.restart();
+                WavyCircularScale {
+                    id: rightCircularScale
 
-                right.unhide = true;
-                rightHideTimer.restart();
-            }
+                    size: parent.width - 2
+                    opacity: right.expanded ? 0 : 1
 
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
+                    emptySpace: 0.15
+                    acceptsInput: false
+                    progress: Volume.outputVolume
+                    thickness: wavesAmplitude >= 1 ? (right.big ? 4 : 3) : (right.big ? 5 : 4)
 
-                onClicked: {
-                    Volume.outputMuted = !Volume.outputMuted;
-                }
-                onWheel: wheel => {
-                    Volume.outputVolume = Math.max(0, Math.min(1, Volume.outputVolume + wheel.angleDelta.y / 4000));
+                    wavesAmplitude: 0
+                    wavesFrequency: 9
+                    wavesPhaseSpeed: 2
+                    wavy: wavesAmplitude > 0
 
-                    wheel.accepted = true;
-                }
-            }
+                    handleMargin: 0
+                    handleThickness: 0
+                    handleLength: right.big ? 12 : 10
+                    // handleThickness: right.big ? 3.5 : 3
+                    troughColor: Config.colors.secondary_container
 
-            Timer {
-                id: rightCircularScaleTimer
+                    anchors.centerIn: parent
 
-                interval: 1600
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 200
+                            easing.type: Easing.OutQuad
+                        }
+                    }
+                    Behavior on wavesAmplitude {
+                        NumberAnimation {
+                            duration: 300
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                    Behavior on thickness {
+                        NumberAnimation {
+                            duration: 300
+                            easing.type: Easing.OutCubic
+                        }
+                    }
 
-                onTriggered: {
-                    rightCircularScale.wavesAmplitude = 0;
-                }
-            }
-        }
+                    onProgressChanged: {
+                        wavesAmplitude = 1.2;
+                        rightCircularScaleTimer.restart();
 
-        Icon {
-            icon: Volume.outputMuted ? "volume-off" : Volume.outputVolume < 0.1 ? "volume-low" : Volume.outputVolume < 0.5 ? "volume-medium" : "volume-high"
-            foregroundColor: Color.changeOpacity(Volume.inputMuted ? Config.colors.secondary : Config.colors.primary, right.big || right.expanded || rightCircularScale.wavesAmplitude > 0 ? 1 : 0.5)
+                        right.unhide = true;
+                        rightHideTimer.restart();
+                    }
 
-            implicitWidth: right.expanded ? 35 : right.big ? 30 : 23
-            implicitHeight: implicitWidth
-            x: (right.size - implicitWidth) / 2
-            y: (right.size - implicitHeight) / 2
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
 
-            Behavior on implicitWidth {
-                NumberAnimation {
-                    duration: 400
-                    easing.type: Easing.OutCubic
-                }
-            }
-            Behavior on foregroundColor {
-                ColorAnimation {
-                    duration: 300
-                    easing.type: Easing.OutCubic
-                }
-            }
-        }
+                        onClicked: {
+                            Volume.outputMuted = !Volume.outputMuted;
+                        }
+                        onWheel: wheel => {
+                            Volume.outputVolume = Math.max(0, Math.min(1, Volume.outputVolume + wheel.angleDelta.y / 4000));
 
-        FatProgress {
-            id: rightVolumeScale
+                            wheel.accepted = true;
+                        }
+                    }
 
-            vertical: true
-            troughThickness: 10
-            size: right.expanded ? 200 : 0
-            progress: Volume.outputVolume || 0
-            highlightThickness: parent.implicitWidth - 16
-            troughColor: Config.colors.secondary_container
+                    Timer {
+                        id: rightCircularScaleTimer
 
-            anchors.topMargin: 2
-            anchors.top: rightCircularScale.bottom
-            anchors.horizontalCenter: parent.horizontalCenter
+                        interval: 1600
 
-            Behavior on implicitHeight {
-                SpringAnimation {
-                    spring: 6
-                    damping: 0.4
-                    mass: 1
+                        onTriggered: {
+                            rightCircularScale.wavesAmplitude = 0;
+                        }
+                    }
                 }
             }
 
-            property real lastVal: 0
-            onValueChanged: value => {
-                const newVal = parseInt(value * 30) / 30;
+            FatProgress {
+                id: rightVolumeScale
 
-                if (Math.abs(lastVal - newVal) >= 0.0001) {
-                    lastVal = newVal;
+                vertical: true
+                troughThickness: 10
+                size: right.expanded ? 200 : 0
+                progress: Volume.outputVolume || 0
+                troughColor: Config.colors.secondary_container
+                highlightThickness: right.implicitWidth - right.margins * 2
 
-                    if (!interacting)
-                        progress.progress = newVal;
+                Layout.alignment: Qt.AlignHCenter
+                Layout.bottomMargin: right.expanded ? right.margins : 0
 
-                    Volume.outputVolume = newVal;
+                Behavior on implicitHeight {
+                    NumberAnimation {
+                       	duration: 600
+                        easing.type: Easing.OutElastic
+                        easing.period: 1.3
+                        easing.amplitude: 0.7
+                    }
                 }
-            }
+                Behavior on Layout.bottomMargin {
+                    NumberAnimation {
+                       	duration: 200
+                       	easing.type: Easing.OutQuad
+                    }
+                }
 
-            Connections {
-                target: Volume
-                function onOutputVolumeChanged() {
-                    if (!rightVolumeScale.interacting)
-                        rightVolumeScale.progress = Volume.outputVolume;
+                property real lastVal: 0
+                onValueChanged: value => {
+                    const newVal = parseInt(value * 30) / 30;
+
+                    if (Math.abs(lastVal - newVal) >= 0.0001) {
+                        lastVal = newVal;
+
+                        if (!interacting)
+                            progress.progress = newVal;
+
+                        Volume.outputVolume = newVal;
+                    }
+                }
+
+                Connections {
+                    target: Volume
+                    function onOutputVolumeChanged() {
+                        if (!rightVolumeScale.interacting)
+                            rightVolumeScale.progress = Volume.outputVolume;
+                    }
                 }
             }
         }
@@ -516,7 +561,8 @@ PanelWindow {
             delegate: Notification {
                 margin: 7
                 parentWindow: root
-                collapse: modelData.urgency !== 2 && (root.hidden || Config.notificationsVerbosity < 2 || modelData.urgency === 0 || Config.appsCollapsedNotification.indexOf(modelData.appName) > -1)
+                collapse: root.hidden || Config.notificationsVerbosity < 2 || modelData.urgency === 0 || Config.appsCollapsedNotification.indexOf(modelData.appName) > -1
+                // collapse: modelData.urgency !== 2 && (root.hidden || Config.notificationsVerbosity < 2 || modelData.urgency === 0 || Config.appsCollapsedNotification.indexOf(modelData.appName) > -1)
 
                 onClosing: {
                     NotificationService.popBackstage(false);

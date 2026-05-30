@@ -1,5 +1,6 @@
+import Quickshell
+
 import QtQuick
-import QtQuick.Layouts
 
 import qs.widgets
 import qs.services
@@ -18,7 +19,9 @@ Revealer {
     property alias applauncher: applauncher
 
     function selectApplet(name) {
-        const index = stackLayout.children.findIndex(x => x.name === name)
+        var index = stackLayout.children.findIndex(x => x.name === name)
+        if (index === selectedIndex)
+            index = stackLayout.children.findIndex(x => x.name === "dashboard")
         if (index > -1)
             stackLayout.selectedIndex = index
     }
@@ -84,36 +87,43 @@ Revealer {
             //     stackLayout.selectedIndex = 1
             // }
 
-            children: [
-                Applauncher {
-                    id: applauncher
+            Applauncher {
+                id: applauncher
 
-                    onClose: {
-                        root.parentWindow.unexpand();
-                    }
-                },
-                Dashboard {
-                    id: dashboard
-
-                    parentWindow: root.parentWindow
-                },
-                Powermenu {
-                    id: powermenu
-
-                    onClose: {
-                        root.parentWindow.unexpand();
-                    }
-                },
-                WallpaperSelector {
-                    id: wallpaperSelector
-
-                    parentWindow: root.parentWindow
-
-                    onClose: {
-                        parentWindow.unexpand();
-                    }
+                onClose: {
+                    root.parentWindow.unexpand();
                 }
-            ]
+            }
+            Dashboard {
+                id: dashboard
+
+                parentWindow: root.parentWindow
+            }
+            Powermenu {
+                id: powermenu
+
+                onClose: {
+                    root.parentWindow.unexpand();
+                }
+            }
+            WallpaperSelector {
+                id: wallpaperSelector
+
+                parentWindow: root.parentWindow
+
+                onClose: {
+                    parentWindow.unexpand();
+                }
+            }
+            EmojiPicker {
+                id: emojiPicker
+
+                parentWindow: root.parentWindow
+
+                onClose: {
+                    parentWindow.unexpand();
+                }
+            }
         }
     }
 }

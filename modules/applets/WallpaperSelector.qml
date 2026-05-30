@@ -98,6 +98,8 @@ Item {
                 root.scroll = Math.ceil(root._scroll / root.avgWallImageWidth) * root.avgWallImageWidth
             else if (root._scroll > root.scroll)
                 root.scroll = Math.floor(root._scroll / root.avgWallImageWidth) * root.avgWallImageWidth
+            else if ((root.scroll / root.avgWallImageWidth) % 1 > 0)
+                root.scroll = Math.ceil(root.scroll / root.avgWallImageWidth) * root.avgWallImageWidth
             else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
                 _selectWallpaper(root.scroll / root.avgWallImageWidth)
         }

@@ -1,3 +1,4 @@
+import Quickshell.Widgets
 import Quickshell.Services.Mpris
 
 import QtQuick
@@ -6,7 +7,7 @@ import QtQuick.Layouts
 import qs.services
 import qs.widgets
 
-Rectangle {
+ClippingRectangle {
     id: root
 
     property bool hasPlayers: stack.numChildren > 0
@@ -16,178 +17,202 @@ Rectangle {
     implicitWidth: parent.width
     implicitHeight: mainContainer.implicitHeight
 
-    ColumnLayout {
+    Item {
         id: mainContainer
-        spacing: 0
 
-        Item {
-            implicitHeight: stack.implicitHeight
-            implicitWidth: root.implicitWidth
-            clip: true
+        clip: true
+        implicitWidth: root.implicitWidth
+        implicitHeight: stack.implicitHeight
 
-            RowLayout {
-                id: stack
-                spacing: 0
+        RowLayout {
+            id: stack
+            spacing: 0
 
-                property string selectedPlayer: ""
-                property double selectedIndex: 0
-                property int numChildren: children.length - 1
-                property double _selectedIndex: selectedIndex
+            property string selectedPlayer: ""
+            property double selectedIndex: -1
+            property int numChildren: children.length - 1
+            property double _selectedIndex: selectedIndex
 
-                x: -_selectedIndex * root.implicitWidth
+            x: -(_selectedIndex % 1) * root.implicitWidth
 
-                onNumChildrenChanged: {
-                    var diff = 0;
-                    for (const [id, child] of stack.children.entries()) {
-                        if (!child.modelData) {
-                            diff++;
-                            continue;
-                        }
+            onNumChildrenChanged: {
+                var diff = 0;
+                for (const [id, child] of stack.children.entries()) {
+                    if (!child.modelData) {
+                        diff++;
+                        continue;
+                    }
 
-                        const name = child.modelData.identity;
-                        if (name in root.players) {
-                            if (root.players[name] !== id - diff) {
-                                // moved
-                                // console.log("moving", name, root.players[name], id - diff)
-                                root.players[name] = id - diff;
-                            }
-                        } else {
-                            // added
-                            // console.log("adding", name, id - diff)
+                    const name = child.modelData.identity;
+                    if (name in root.players) {
+                        if (root.players[name] !== id - diff) {
+                            // moved
+                            // console.log("moving", name, root.players[name], id - diff)
                             root.players[name] = id - diff;
                         }
-                    }
-                    for (const [name, pos] of Object.entries(root.players)) {
-                        if (!stack.children.some(x => x.modelData?.identity === name)) {
-                            // removed
-                            // console.log("removing", name)
-                            if (selectedPlayer == name && Object.keys(root.players).length > 1) {
-                                if (Object.entries(root.players).some(([n, pos]) => n !== name && pos === root.players[name])) {
-                                    // console.log("a")
-                                    const [newName, newId] = Object.entries(root.players).find(([n, pos]) => n !== name && pos === root.players[name]);
-
-                                    animation.enabled = false;
-                                    selectedIndex = newId - 1;
-                                    animation.enabled = true;
-
-                                    selectedPlayer = newName;
-                                } else {
-                                    // console.log("b")
-
-                                    const [newName, newId] = Object.entries(root.players).find(([n, pos]) => n !== name && pos === root.players[name] - 1);
-                                    selectedPlayer = newName;
-                                }
-                                // console.log("replacing", name, "with", selectedPlayer)
-                            }
-                            delete root.players[name];
-                        }
-                    }
-
-                    if (numChildren > 0) {
-                        if (!selectedPlayer) {
-                            selectedPlayer = Object.keys(root.players).find(key => root.players[key] === 0);
-                        }
-
-                        selectedIndex = root.players[selectedPlayer];
                     } else {
-                        selectedPlayer = "";
+                        // added
+                        // console.log("adding", name, id - diff)
+                        root.players[name] = id - diff;
+                    }
+                }
+                for (const [name, pos] of Object.entries(root.players)) {
+                    if (!stack.children.some(x => x.modelData?.identity === name)) {
+                        // removed
+                        // console.log("removing", name)
+                        if (selectedPlayer == name && Object.keys(root.players).length > 1) {
+                            if (Object.entries(root.players).some(([n, pos]) => n !== name && pos === root.players[name])) {
+                                // console.log("a")
+                                const [newName, newId] = Object.entries(root.players).find(([n, pos]) => n !== name && pos === root.players[name]);
 
-                        selectedIndex = 0;
+                                // animation.enabled = false;
+                                selectedIndex = newId - 1;
+                                // animation.enabled = true;
+
+                                selectedPlayer = newName;
+                            } else {
+                                // console.log("b")
+
+                                const [newName, newId] = Object.entries(root.players).find(([n, pos]) => n !== name && pos === root.players[name] - 1);
+                                selectedPlayer = newName;
+                            }
+                            // console.log("replacing", name, "with", selectedPlayer)
+                        }
+                        delete root.players[name];
                     }
                 }
 
-                onSelectedPlayerChanged: {
-                    if (selectedPlayer) {
-                        // console.log("changing selected:", selectedPlayer, root.players[selectedPlayer], "/", numChildren);
-
-                        selectedIndex = root.players[selectedPlayer];
+                if (numChildren > 0) {
+                    if (!selectedPlayer) {
+                        selectedPlayer = Object.keys(root.players).find(key => root.players[key] === 0);
                     }
+
+                    selectedIndex = root.players[selectedPlayer];
+                } else {
+                    selectedPlayer = "";
+
+                    selectedIndex = 0;
                 }
 
-                Behavior on _selectedIndex {
-                    id: animation
+                updateVisible();
+            }
 
-                    SpringAnimation {
-                        spring: 18
-                        damping: 1
-                        mass: 2
-                    }
+            onSelectedPlayerChanged: {
+                if (selectedPlayer) {
+                    // console.log("changing selected:", selectedPlayer, root.players[selectedPlayer], "/", numChildren);
+
+                    selectedIndex = root.players[selectedPlayer];
+                }
+            }
+
+            on_SelectedIndexChanged: {
+                updateVisible();
+            }
+
+            function updateVisible() {
+                for (const child of stack.children) {
+                    child.visible = false;
                 }
 
-                Repeater {
-                    model: Mpris.players
+                stack.children[Math.max(0, Math.floor(_selectedIndex))].visible = true;
+                if (Math.floor(_selectedIndex) !== _selectedIndex)
+                    stack.children[Math.min(controlsRepeater.count - 1, Math.floor(_selectedIndex) + 1)].visible = true;
+            }
 
-                    MediaControls {
-                        implicitWidth: root.implicitWidth
-                    }
+            Behavior on _selectedIndex {
+                SpringAnimation {
+                    spring: 18
+                    damping: 1
+                    mass: 2
+                }
+            }
+
+            Repeater {
+                id: controlsRepeater
+                model: Mpris.players
+
+                MediaControls {
+                    implicitWidth: root.implicitWidth
+                    radius: root.radius
+                    bottomPadding: Math.max(0, tabsContainer.implicitHeight - margins / 2)
                 }
             }
         }
+    }
 
-        Item {
-            implicitHeight: tabBar.implicitHeight
-            implicitWidth: tabBar.implicitWidth
+    Item {
+        id: tabsContainer
 
-            Layout.alignment: Qt.AlignLeft
+        implicitWidth: parent.width
+        implicitHeight: Mpris.players.values.length > 1 ? tabBar.tabSize : 0
 
-            Layout.topMargin: 5
-            Layout.bottomMargin: 5
+        anchors.bottom: mainContainer.bottom
+        anchors.bottomMargin: 5
 
-            RowLayout {
-                id: tabBar
+        clip: true
 
-                spacing: 5
+        Behavior on implicitHeight {
+            NumberAnimation {
+               	duration: 500
+                easing.type: Easing.OutElastic
+                easing.period: 0.8
+                easing.amplitude: 0.7
+            }
+        }
 
-                property real tabSize: 20
+        RowLayout {
+            id: tabBar
 
-                x: -stack._selectedIndex * (tabSize + spacing) + (root.implicitWidth - tabSize) / 2
+            property real tabSize: 22
 
-                Repeater {
-                    model: Mpris.players
+            spacing: 5
+            x: -stack._selectedIndex * (tabSize + spacing) + (root.implicitWidth - tabSize) / 2
 
-                    Rectangle {
-                        id: rect
+            Repeater {
+                model: Mpris.players
 
-                        required property int index
-                        required property MprisPlayer modelData
+                Icon {
+                    id: icon
 
-                        implicitHeight: tabBar.tabSize
-                        implicitWidth: tabBar.tabSize
+                    required property int index
+                    required property MprisPlayer modelData
+                    readonly property bool selected: stack.selectedIndex == index
 
-                        color: stack.selectedIndex == index ? Config.colors.primary_container : Config.colors.surface_container_lowest
-                        radius: 5
+                    radius: 5
+                    scale: 0.8
+                    implicitWidth: selected ? tabBar.tabSize : tabBar.tabSize * 4 / 5
+                    implicitHeight: implicitWidth
+                    backgroundColor: selected ? Config.colors.primary_container : Config.colors.surface_container_lowest
+                    foregroundColor: selected ? Config.colors.on_primary_container : Config.colors.surface_variant
+                    icon: modelData.identity.toLowerCase().includes("spotify") ? "spotify" : modelData.identity.toLowerCase().includes("firefox") ? "firefox" : "play"
 
-                        Behavior on color {
-                            ColorAnimation {
-                                duration: 300
-                                easing.type: Easing.OutCubic
-                            }
+                    Behavior on foregroundColor {
+                        ColorAnimation {
+                            duration: 200
+                            easing.type: Easing.OutCubic
                         }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: {
-                                stack.selectedPlayer = rect.modelData.identity;
-                            }
-                            cursorShape: Qt.PointingHandCursor
+                    }
+                    Behavior on backgroundColor {
+                        ColorAnimation {
+                            duration: 300
+                            easing.type: Easing.OutCubic
                         }
-
-                        Icon {
-                            icon: rect.modelData.identity.toLowerCase().includes("spotify") ? "spotify" : rect.modelData.identity.toLowerCase().includes("firefox") ? "firefox" : "play"
-                            foregroundColor: stack.selectedIndex == rect.index ? Config.colors.on_primary_container : Config.colors.surface_container_highest
-
-                            Behavior on foregroundColor {
-                                ColorAnimation {
-                                    duration: 200
-                                    easing.type: Easing.OutCubic
-                                }
-                            }
-
-                            // anchors.fill: parent
-                            anchors.centerIn: parent
-                            implicitWidth: parent.implicitWidth / 1.1
-                            implicitHeight: parent.implicitHeight / 1.1
+                    }
+                    Behavior on implicitWidth {
+                        NumberAnimation {
+                           	duration: 200
+                            easing.type: Easing.OutElastic
+                            easing.period: 0.8
+                            easing.amplitude: 0.7
                         }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            stack.selectedPlayer = icon.modelData.identity;
+                        }
+                        cursorShape: Qt.PointingHandCursor
                     }
                 }
             }

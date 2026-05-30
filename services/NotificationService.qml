@@ -40,6 +40,7 @@ Singleton {
             console.error("Notification", uid, "not found")
             return;
         }
+
         visibleNotifs.remove(index)
     }
     function popBackstage(allAvailable) {
@@ -151,13 +152,13 @@ Singleton {
         notifObject["spam"] = 1;
         notifObject["notification"] = notification;
         notifObject["actions"] = notification.actions.filter(x => x.text.trim() !== "" || (x.hasActionIcons && x.identifier.trim() !== "")).map(x => {
-            return {
+            return ({
+                "action": x,
                 "icon": notification.hasActionIcons ? x.identifier : "",
                 "text": x.text,
-                "action": x
-            }
+            })
         })
-        notifObject["timeout"] = notification.expireTimeout === -1 ? (notification.urgency === NotificationUrgency.Low ? 1.5 : notification.urgency === NotificationUrgency.Normal ? 3 : 0) : notification.expireTimeout
+        notifObject["timeout"] = notification.expireTimeout === -1 ? (notification.urgency === NotificationUrgency.Low ? 1.5 : notification.urgency === NotificationUrgency.Normal ? 3 : 0) : notification.expireTimeout > 1000 ? notification.expireTimeout / 1000 : notification.expireTimeout
     }
 
     onVerbosityChanged: {
@@ -315,7 +316,7 @@ Singleton {
 
     FileView {
         id: notificationHistoryFileView
-        path: Qt.resolvedUrl("../data/notification-history")
+        path: Qt.resolvedUrl("../data/history/notification")
 
         printErrors: false
         onLoaded: {

@@ -5,37 +5,32 @@ import Quickshell.Services.Mpris
 import QtQuick
 import QtQuick.Layouts
 
-import qs.services
 import qs.widgets
+import qs.services
 import qs.widgets.progress
 
-Item {
+RoundedImage {
     id: root
 
     required property MprisPlayer modelData
+    property real margins: 15
     property string artworkUrl
     property string artworkPath
-    property real margins: 15
+    property real bottomPadding: 0
 
-    implicitHeight: columnLay.implicitHeight + margins
-
-    Component.onCompleted: {
-        loadArtwork();
-    }
-
-    Connections {
-        target: root.modelData
-
-        function onTrackArtUrlChanged() {
-            root.loadArtwork();
-        }
-    }
+    blur: 70
+    contrast: 0.3
+    vertical: true
+    brightness: -0.1
+    colorization: 0.4
+    source: artwork.source
+    sourceWidth: implicitWidth
+    colorizationColor: Config.colors.on_primary
+    implicitHeight: columnLay.implicitHeight + 2 * margins + bottomPadding
 
     function loadArtwork() {
         artworkUrl = modelData.trackArtUrl;
-        if (artworkUrl === "") {
-            return;
-        }
+        if (artworkUrl === "") return;
 
         if (artworkUrl.startsWith("file://")) {
             artworkPath = artworkUrl
@@ -49,15 +44,27 @@ Item {
     function downloadArtwork() {
         if (artworkUrl !== "") {
             console.log("downloading ", artworkUrl);
+
             artworkDownloader.running = true;
-        } else {
+        } else
             artwork.source = "";
+    }
+
+    Component.onCompleted: loadArtwork()
+
+    Connections {
+        target: root.modelData
+
+        function onTrackArtUrlChanged() {
+            root.loadArtwork();
         }
     }
 
     Process {
         id: artworkDownloader
         workingDirectory: ".cache/artworks"
+
+        command: ["curl", "-s", root.artworkUrl, "-o", root.artworkPath]
 
         onExited: status => {
             if (status === 0) {
@@ -66,42 +73,38 @@ Item {
                 artwork.source = "";
                 artwork.source = root.artworkPath;
             } else {
-                artwork.source = "";
                 console.error("error downloading", root.artworkUrl, root.artworkPath);
+
+                artwork.source = "";
             }
         }
-
-        command: ["curl", "-s", root.artworkUrl, "-o", root.artworkPath]
     }
 
     ColumnLayout {
         id: columnLay
+
         spacing: 10
-
-        anchors.top: parent.top
-        anchors.topMargin: root.margins
-        anchors.left: parent.left
-        anchors.leftMargin: root.margins
-
+        x: root.margins
+        y: root.margins
         implicitWidth: root.implicitWidth - root.margins * 2
 
         RowLayout {
             spacing: 10
-            Layout.preferredWidth: parent.implicitWidth
+            Layout.fillWidth: true
 
             Icon {
-                implicitHeight: 125
-                implicitWidth: 125
+                scale: 0.5
                 radius: 20
                 icon: "music"
-                scale: 0.5
-                backgroundColor: artwork.source === "" ? Config.colors.surface_bright : "transparent"
+                implicitWidth: 125
+                implicitHeight: 125
+                backgroundColor: Config.colors.surface_bright
                 foregroundColor: artwork.source === "" ? Config.colors.tertiary : "transparent"
 
                 RoundedImage {
                     id: artwork
 
-                    stretch: true
+                    sourceHeight: height
                     anchors.fill: parent
                     radius: parent.radius
 
@@ -119,15 +122,13 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
 
                     Text {
-                        width: parent.parent.width
-
-                        text: root.modelData.trackTitle
-                        color: Config.colors.primary
-                        font.family: "lexend"
                         font.weight: 800
                         font.pixelSize: 18
-
                         elide: Qt.ElideRight
+                        font.family: "lexend"
+                        width: parent.parent.width
+                        color: Config.colors.primary
+                        text: root.modelData.trackTitle
                     }
                     Text {
                         width: parent.parent.width
@@ -146,38 +147,39 @@ Item {
             //     Layout.alignment: Qt.AlignCenter
             //     spacing: 10
 
-            // Rectangle {
-            //     color: "green"
-            //     implicitHeight: 23
-            //     implicitWidth: 23
+            //     Rectangle {
+            //         color: "green"
+            //         implicitHeight: 23
+            //         implicitWidth: 23
 
-            //     radius: 3
-            //     topRightRadius: 20
-            //     Layout.alignment: Qt.AlignRight | Qt.AlignTop
+            //         radius: 3
+            //         topRightRadius: 20
+            //         Layout.alignment: Qt.AlignRight | Qt.AlignTop
 
-            //     MouseArea {
-            //         anchors.fill: parent
+            //         MouseArea {
+            //             anchors.fill: parent
 
-            //         hoverEnabled: root.modelData.canQuit
-            //         cursorShape: root.modelData.canQuit ? Qt.PointingHandCursor : Qt.ArrowCursor
+            //             hoverEnabled: root.modelData.canQuit
+            //             cursorShape: root.modelData.canQuit ? Qt.PointingHandCursor : Qt.ArrowCursor
 
-            //         onPressed: {
-            //             if (root.modelData.canQuit)
-            //                 root.modelData.quit();
+            //             onPressed: {
+            //                 if (root.modelData.canQuit)
+            //                     root.modelData.quit();
+            //             }
             //         }
             //     }
             // }
 
-            // }
-
-            Rectangle {
-                color: root.modelData.isPlaying ? Config.colors.primary : Config.colors.primary_container
-
+            Icon {
                 enabled: root.modelData.canTogglePlaying
 
-                implicitHeight: 65
+                scale: 0.6
                 implicitWidth: 65
+                implicitHeight: 65
+                icon: root.modelData.isPlaying ? "pause" : "play"
+                backgroundColor: root.modelData.isPlaying ? Config.colors.primary : Config.colors.primary_container
                 radius: root.modelData.isPlaying ? (playPauseMouseArea.containsMouse ? 23 : 20) : (playPauseMouseArea.containsMouse ? implicitHeight / 2 - 3 : implicitHeight / 2)
+                foregroundColor: root.modelData.isPlaying ? Config.colors.on_primary : (playPauseMouseArea.containsMouse ? Config.colors.primary : Config.colors.secondary)
 
                 Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
 
@@ -187,7 +189,13 @@ Item {
                         easing.type: Easing.OutCubic
                     }
                 }
-                Behavior on color {
+                Behavior on foregroundColor {
+                    ColorAnimation {
+                        duration: 200
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on backgroundColor {
                     ColorAnimation {
                         duration: 200
                         easing.type: Easing.OutCubic
@@ -206,15 +214,81 @@ Item {
                             root.modelData.togglePlaying();
                     }
                 }
+            }
+        }
 
-                Icon {
-                    icon: root.modelData.isPlaying ? "pause" : "play"
-                    foregroundColor: root.modelData.isPlaying ? Config.colors.on_primary : (playPauseMouseArea.containsMouse ? Config.colors.primary : Config.colors.secondary)
+        RowLayout {
+            Layout.preferredWidth: parent.implicitWidth
+            Layout.bottomMargin: -10
+            Layout.topMargin: -5
 
-                    anchors.centerIn: parent
-                    implicitWidth: parent.width / 1.7
-                    implicitHeight: parent.width / 1.7
+            function secsToDuration(seconds) {
+              const hours = Math.floor(seconds / 3600);
+              const mins = Math.floor(seconds / 60 - hours * 60);
+              const secs = Math.floor(seconds - mins * 60 - hours * 3600);
+
+              return [hours, mins, secs];
+            }
+
+            Text {
+                text: {
+                    const length = root.modelData.length
+                    const prog = progressBar._prog * length
+
+                    if (!root.modelData.lengthSupported && root.modelData.length === 0)
+                        return ""
+
+                    const [lengthHours, lengthMins, lengthSecs] = parent.secsToDuration(length);
+                    const [hours, mins, secs] = parent.secsToDuration(prog);
+
+                    const padZeros = x => {
+                        return x < 10? "0" + x : x
+                    }
+
+                    if (lengthHours > 0)
+                        return hours + ":" + padZeros(mins) + ":" + padZeros(secs)
+                    else if (lengthMins > 0)
+                        return padZeros(mins) + ":" + padZeros(secs)
+                    else
+                        return padZeros(secs)
                 }
+
+                font.weight: 300
+                font.family: "Lexend"
+                font.pixelSize: 10
+                color: Config.colors.secondary
+
+                Layout.alignment: Qt.AlignLeft
+            }
+            Text {
+                text: {
+                    const length = root.modelData.length
+
+                    if (!root.modelData.lengthSupported && root.modelData.length === 0)
+                        return ""
+
+                    const lengthHours = Math.floor(length / 3600)
+                    const lengthMins = Math.floor(length / 60 - lengthHours * 60)
+                    const lengthSecs = Math.floor(length - lengthMins * 60 - lengthHours * 3600)
+
+                    const padZeros = x => {
+                        return x < 10 ? "0" + x : x
+                    }
+
+                    if (lengthHours > 0)
+                        return lengthHours + ":" + padZeros(lengthMins) + ":" + padZeros(lengthSecs)
+                    else if (lengthMins > 0)
+                        return padZeros(lengthMins) + ":" + padZeros(lengthSecs)
+                    else
+                        return padZeros(lengthSecs)
+                }
+
+                font.weight: 300
+                font.family: "lexend"
+                font.pixelSize: 10
+                color: Config.colors.secondary
+
+                Layout.alignment: Qt.AlignRight
             }
         }
 
@@ -222,11 +296,13 @@ Item {
             Layout.preferredWidth: parent.implicitWidth
             spacing: 10
 
-            Rectangle {
-                color: "transparent"
-                implicitHeight: 25
-                implicitWidth: 25
+            Icon {
                 radius: 8
+                implicitWidth: 25
+                implicitHeight: 25
+                icon: "previous"
+                foregroundColor: root.modelData.canGoPrevious ? Config.colors.secondary : Config.colors.surface_variant
+                backgroundColor: "transparent"
 
                 MouseArea {
                     anchors.fill: parent
@@ -239,23 +315,23 @@ Item {
                             root.modelData.previous();
                     }
                 }
-
-                Icon {
-                    icon: "previous"
-                    foregroundColor: root.modelData.canGoPrevious ? Config.colors.secondary : Config.colors.surface_variant
-
-                    anchors.fill: parent
-                }
             }
-
-            Rectangle {
-                implicitHeight: 25
-                implicitWidth: 25
+            Icon {
                 radius: 8
+                scale: 0.8
+                implicitWidth: 25
+                implicitHeight: 25
+                icon: root.modelData.shuffle ? "shuffle-on" : "shuffle-off"
+                backgroundColor: root.modelData.shuffleSupported ? (root.modelData.shuffle ? Config.colors.primary : Config.colors.surface_container_lowest) : "transparent"
+                foregroundColor: root.modelData.shuffleSupported ? (root.modelData.shuffle ? Config.colors.on_primary : Config.colors.surface_variant) : Config.colors.surface_variant
 
-                color: root.modelData.shuffleSupported ? (root.modelData.shuffle ? Config.colors.primary : Config.colors.surface_container) : Config.colors.surface_container_lowest
-
-                Behavior on color {
+                Behavior on foregroundColor {
+                    ColorAnimation {
+                        duration: 200
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on backgroundColor {
                     ColorAnimation {
                         duration: 200
                         easing.type: Easing.OutCubic
@@ -273,20 +349,11 @@ Item {
                             root.modelData.shuffle = !root.modelData.shuffle;
                     }
                 }
-
-                Icon {
-                    icon: root.modelData.shuffle ? "shuffle-on" : "shuffle-off"
-                    foregroundColor: root.modelData.shuffleSupported ? (root.modelData.shuffle ? Config.colors.on_primary : Config.colors.surface_variant) : Config.colors.surface_container_highest
-
-                    y: (parent.implicitHeight - implicitHeight) / 2
-                    x: (parent.implicitWidth - implicitWidth) / 2
-                    implicitWidth: parent.width / 1.2
-                    implicitHeight: parent.width / 1.2
-                }
             }
             WavyScale {
                 id: progressBar
 
+                visible: root.visible
                 Layout.fillWidth: true
 
                 size: 0
@@ -317,8 +384,6 @@ Item {
                     onTriggered: {
                         if (!progressBar.interacting)
                             progressBar.progress = root.modelData.position / (root.modelData.lengthSupported ? root.modelData.length : 1);
-
-                        // console.log(root.modelData.position, root.modelData.length, root.modelData.lengthSupported, root.modelData.canSeek, root.modelData.positionSupported);
                     }
                 }
 
@@ -328,14 +393,22 @@ Item {
                     }
                 }
             }
-            Rectangle {
-                implicitHeight: 25
-                implicitWidth: 25
+            Icon {
                 radius: 8
+                scale: 0.8
+                implicitWidth: 25
+                implicitHeight: 25
+                icon: root.modelData.loopState === MprisLoopState.Track ? "repeat-one" : "repeat"
+                backgroundColor: root.modelData.loopSupported ? (root.modelData.loopState !== MprisLoopState.None ? Config.colors.primary : Config.colors.surface_container_lowest) : "transparent"
+                foregroundColor: root.modelData.loopSupported ? (root.modelData.loopState !== MprisLoopState.None ? Config.colors.on_primary : Config.colors.surface_variant) : Config.colors.surface_variant
 
-                color: root.modelData.loopSupported ? (root.modelData.loopState !== MprisLoopState.None ? Config.colors.primary : Config.colors.surface_container) : Config.colors.surface_container_lowest
-
-                Behavior on color {
+                Behavior on foregroundColor {
+                    ColorAnimation {
+                        duration: 200
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on backgroundColor {
                     ColorAnimation {
                         duration: 200
                         easing.type: Easing.OutCubic
@@ -367,22 +440,13 @@ Item {
                             nextLoopState();
                     }
                 }
-
-                Icon {
-                    icon: root.modelData.loopState === MprisLoopState.Track ? "repeat-one" : "repeat"
-                    foregroundColor: root.modelData.loopSupported ? (root.modelData.loopState !== MprisLoopState.None ? Config.colors.on_primary : Config.colors.surface_variant) : Config.colors.surface_container_highest
-
-                    y: (parent.implicitHeight - implicitHeight) / 2
-                    x: (parent.implicitWidth - implicitWidth) / 2
-                    implicitWidth: parent.width / 1.2
-                    implicitHeight: parent.width / 1.2
-                }
             }
-            Rectangle {
-                color: "transparent"
-                implicitHeight: 25
-                implicitWidth: 25
+            Icon {
                 radius: 8
+                icon: "next"
+                implicitWidth: 25
+                implicitHeight: 25
+                foregroundColor: root.modelData.canGoPrevious ? Config.colors.secondary : Config.colors.surface_variant
 
                 MouseArea {
                     anchors.fill: parent
@@ -394,13 +458,6 @@ Item {
                         if (root.modelData.canGoNext)
                             root.modelData.next();
                     }
-                }
-
-                Icon {
-                    icon: "next"
-                    foregroundColor: root.modelData.canGoPrevious ? Config.colors.secondary : Config.colors.surface_variant
-
-                    anchors.fill: parent
                 }
             }
         }

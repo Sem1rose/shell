@@ -16,10 +16,10 @@ Singleton {
     property var currentPrayerDeltaTime
     property var times: ({})
     property var prayerReminderDelta: ({
-        "Fajr": 7,
+        "Fajr": 5,
         "Dhuhr": 10,
         "Asr": 10,
-        "Maghrib": 11,
+        "Maghrib": 7,
         "Isha": 10
     })
 
@@ -160,7 +160,7 @@ Singleton {
     FileView {
         id: cachedTimes
 
-        path: Qt.resolvedUrl("../data/prayer-times-cache")
+        path: Qt.resolvedUrl("../data/cache/prayer-times-cache")
         preload: true
         printErrors: false
         onFileChanged: reload()

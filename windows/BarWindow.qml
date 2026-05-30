@@ -32,6 +32,7 @@ PanelWindow {
             item: rightSection
         }
     }
+    exclusionMode: ExclusionMode.Ignore
 
     RowLayout {
         anchors.fill: parent

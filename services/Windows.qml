@@ -7,27 +7,49 @@ import QtQuick
 Singleton {
     id: root
 
-    property var barWindows: ({})
-    property var pillWindows: ({})
-    property var popupsWindows: ({})
+    property var screens: ({})
+
+    function addAndRegister(screenName, window, type) {
+        if (!(screenName in screens))
+            screens[screenName] = {
+                "bar": null,
+                "pill": null,
+                "popups": null
+            }
+
+        screens[screenName][type] = window;
+    }
 
     function registerBarWindow(screen, window) {
-        barWindows[screen.name] = window;
+        // for (var key of Object.keys(screens))
+        //     if (!key || key === "")
+        //         delete screens[key]
+        addAndRegister(screen.name, window, "bar")
     }
     function registerPillWindow(screen, window) {
-        pillWindows[screen.name] = window;
+        addAndRegister(screen.name, window, "pill")
     }
     function registerPopupsWindow(screen, window) {
-        popupsWindows[screen.name] = window
+        addAndRegister(screen.name, window, "popups")
     }
 
     function tryGetBarWindow(screen) {
-        return barWindows[screen.name] || null
+        return screens[screen.name]?.bar || null
     }
     function tryGetPillWindow(screen) {
-        return pillWindows[screen.name] || null
+        return screens[screen.name]?.pill || null
     }
     function tryGetPopupsWindow(screen) {
-        return popupsWindows[screen.name] || null
+        return screens[screen.name]?.popups || null
+    }
+
+    function getAllBarWindows() {
+        return Object.values(screens).map(x => x.bar)
+    }
+    function getAllPillWindows() {
+        return Object.values(screens).map(x => x.pill)
+    }
+    function getAllPopupsWindows() {
+        return Object.values(screens).map(x => x.popups)
     }
 }

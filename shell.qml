@@ -11,19 +11,22 @@ ShellRoot {
         target: "pill"
 
         function dashboard(): void {
-            Object.values(Windows.pillWindows).forEach(x => x.changeApplet("dashboard"))
+            Windows.getAllPillWindows().forEach(x => x.changeApplet("dashboard"))
         }
         function powermenu(): void {
-            Object.values(Windows.pillWindows).forEach(x => x.changeApplet("powermenu"))
+            Windows.getAllPillWindows().forEach(x => x.changeApplet("powermenu"))
         }
         function applauncher(): void {
-            Object.values(Windows.pillWindows).forEach(x => x.changeApplet("applauncher"))
+            Windows.getAllPillWindows().forEach(x => x.changeApplet("applauncher"))
         }
         function wallpaperselector(): void {
-            Object.values(Windows.pillWindows).forEach(x => x.changeApplet("wallpaperselector"))
+            Windows.getAllPillWindows().forEach(x => x.changeApplet("wallpaperselector"))
+        }
+        function emojipicker(): void {
+            Windows.getAllPillWindows().forEach(x => x.changeApplet("emojipicker"))
         }
         function toggleHide() {
-            Object.values(Windows.pillWindows).forEach(x => x.toggleHide());
+            Windows.getAllPillWindows().forEach(x => x.toggleHide());
         }
     }
 
@@ -42,7 +45,9 @@ ShellRoot {
     }
 
     Variants {
-        model: Quickshell.screens
+        model: {
+            return Quickshell.screens.filter(x => x.name !== null && x.name.trim() !== "")
+        }
 
         Scope {
             id: scope
@@ -62,6 +67,12 @@ ShellRoot {
                 Component.onCompleted: {
                     Windows.registerPillWindow(screen, pillWindow);
                 }
+            }
+
+            SpaceWindow {
+                id: spaceWindow
+
+                screen: scope.modelData
             }
 
             BarWindow {

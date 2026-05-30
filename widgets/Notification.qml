@@ -18,7 +18,8 @@ Revealer {
     property bool collapse: false
     property bool overrideCollapse: collapse
     property bool hasActions: modelData.actions.count > 0
-    property var actions: ({ "visible": [], "hidden": [] })
+    property var visibleActions: ListModel {}
+    property var hiddenActions: []
     property bool hasNotif: modelData.notification !== undefined
     property bool hasProgress: modelData.hints?.value !== undefined
     property bool showActionsDropdown: root.modelData.actions.count > 4
@@ -55,19 +56,17 @@ Revealer {
 
     onModelDataChanged: {
         if (hasActions) {
-            actions["visible"] = []
-            for (var i = 0; i < Math.min(root.modelData.actions.count, root.modelData.actions.count > 4 ? 3 : 4); i++)
-                actions["visible"].push(root.modelData.actions.get(i))
+            for (var i = 0; i < Math.min(modelData.actions.count, modelData.actions.count > 4 ? 3 : 4); i++)
+                visibleActions.set(i, modelData.actions.get(i))
+            for (var i = Math.min(modelData.actions.count, modelData.actions.count > 4 ? 3 : 4); i < visibleActions.count; i++)
+                visibleActions.remove(i)
 
-            actionsRepeater.model = root.actions["visible"]
-
-            actions["hidden"] = []
-            if (root.modelData.actions.count > 4) {
+            hiddenActions = []
+            if (root.modelData.actions.count > 4)
                 for (var i = 3; i < root.modelData.actions.count; i++)
-                    actions["hidden"].push(root.modelData.actions.get(i))
-            }
+                    hiddenActions.push(root.modelData.actions.get(i))
 
-            overflowActionsDropdown.model = actions["hidden"]
+            overflowActionsDropdown.model = hiddenActions
         }
 
         if (!root.pinned && dismissTimer.timeout !== undefined) {// && modelData.timeout !== dismissTimer.timeout) {
@@ -86,6 +85,16 @@ Revealer {
 
     Rectangle {
         id: mainContainer
+
+        // Timer {
+        //     interval: 1000
+        //     running: true
+        //     repeat: true
+
+        //     onTriggered: {
+        //         console.log(JSON.stringify(actionsRepeater.model.get(0)))
+        //     }
+        // }
 
         property real margins: 12
         property real scaleFactor: 1
@@ -664,13 +673,15 @@ Revealer {
                     margin: 7
                     slideDirection: "top"
                     Layout.alignment: Qt.AlignRight
-                    childVisible: mainContainer.state !== "collapsed" && actionsRepeater.model?.length > 0
+                    childVisible: mainContainer.state !== "collapsed" && root.visibleActions.count > 0
 
                     RowLayout {
                         spacing: 5
 
                         Repeater {
                             id: actionsRepeater
+
+                            model: root.visibleActions
 
                             delegate: Rectangle {
                                 id: actionDel
@@ -707,7 +718,7 @@ Revealer {
 
                                 IconImage {
                                     id: actionIcon
-                                    visible: icon in actionDel.modelData && actionDel.modelData.icon !== ""
+                                    visible: actionDel.modelData.icon !== ""
 
                                     implicitSize: visible ? 28 : 0
                                     source: Quickshell.iconPath(actionDel.modelData.icon, "error")
@@ -719,7 +730,7 @@ Revealer {
 
                                 Text {
                                     id: actionText
-                                    visible: text in actionDel.modelData && actionDel.modelData.text !== ""
+                                    visible: actionDel.modelData.text !== ""
 
                                     font.weight: 600
                                     font.pixelSize: 13
@@ -731,9 +742,9 @@ Revealer {
 
                                     anchors.right: parent.right
                                     anchors.left: actionIcon.right
-                                    anchors.rightMargin: actionDel.radius
                                     anchors.verticalCenter: parent.verticalCenter
                                     anchors.leftMargin: actionIcon.visible ? 4 : 0
+                                    anchors.rightMargin: actionIcon.visible ? actionDel.radius / 2 : actionDel.radius
 
                                     // Rectangle {
                                     //     anchors.fill: parent

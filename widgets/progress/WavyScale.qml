@@ -22,7 +22,7 @@ Item {
     property real wavesAmplitude: 3
     property int wavesFrequency: 12
     property real wavesPhaseSpeed: 1
-    property real wavesPhase: wavy ? (reversed ? -1 : 1) * (vertical ? -1 : 1) * Time.monotonic * wavesPhaseSpeed / 20.0 : 0
+    property real wavesPhase: wavy ? (reversed ? -1 : 1) * (vertical ? -1 : 1) * Time.monotonic * wavesPhaseSpeed / -60.0 / 6 : 0
 
     property color handleColor: Config.colors.on_primary_container
     property color highlightColor: Config.colors.primary
@@ -34,6 +34,7 @@ Item {
 
     property real _prog: progress
     Behavior on _prog {
+        enabled: !root.interacting
         SpringAnimation {
             spring: 25
             damping: 1
@@ -135,6 +136,8 @@ Item {
         }
 
         onPaint: {
+            if (!visible) return;
+
             var ctx = getContext("2d");
             ctx.clearRect(0, 0, width, height);
             ctx.lineCap = "round";
@@ -250,13 +253,13 @@ Item {
                 return;
             }
 
-            const phase = (true ? root.wavesPhase : Math.max(0, Math.min(1, root.progress)) * sliderLength / 5);
+            const phase = (true ? root.wavesPhase : (highlight.end - highlight.start) / sliderLength * Math.PI * 2);
             if (highlightVisible) {
-                const resolution = 200;
+                const resolution = Math.round(100 * root._prog);
                 const delta = (highlight.end - highlight.start) / resolution;
-                for (let i = 0; i < resolution; i++) {
+                for (let i = 0; i <= resolution; i++) {
                     const theta = i * delta / sliderLength * Math.PI * 2;
-                    const offset = Math.sin(theta * root.wavesFrequency - phase) * root.wavesAmplitude;
+                    var offset = Math.sin((theta - phase) * root.wavesFrequency) * root.wavesAmplitude;
                     if (i == 0) {
                         if (root.vertical) {
                             ctx.moveTo(width / 2 + offset, highlight.start + i * delta);
@@ -274,9 +277,9 @@ Item {
                 ctx.stroke();
             } else if (highlightBallVisible) {
                 if (root.vertical) {
-                    ctx.arc(width / 2 + Math.sin(-phase) * root.wavesAmplitude, highlightBallOffset, highlightBallDiameter / 2, 0, Math.PI * 2);
+                    ctx.arc(width / 2 + Math.sin(-phase * root.wavesFrequency) * root.wavesAmplitude, highlightBallOffset, highlightBallDiameter / 2, 0, Math.PI * 2);
                 } else {
-                    ctx.arc(highlightBallOffset, height / 2 + Math.sin(-phase) * root.wavesAmplitude, highlightBallDiameter / 2, 0, Math.PI * 2);
+                    ctx.arc(highlightBallOffset, height / 2 + Math.sin(-phase * root.wavesFrequency) * root.wavesAmplitude, highlightBallDiameter / 2, 0, Math.PI * 2);
                 }
                 ctx.fillStyle = root.highlightColor;
                 ctx.fill();

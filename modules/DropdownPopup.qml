@@ -177,7 +177,7 @@ PopupWindow {
                         anchors.left: icon.right
                         anchors.leftMargin: icon.visible ? 4 : 0
                         anchors.right: parent.right
-                        anchors.rightMargin: del.radius
+                        anchors.rightMargin: icon.visible ? del.radius / 2 : del.radius
 
                         Behavior on color {
                             ColorAnimation {

@@ -1,25 +1,33 @@
 import Quickshell.Io
 import Quickshell.Widgets
 
+import QtQuick.Effects
 import QtQuick
 
 ClippingRectangle {
     id: root
 
+    clip: false
+    property var alignment
     property string source
     property bool cache: true
+    property real sourceWidth
+    property real sourceHeight
+    property Item image: image
+    property bool stretch: false
     property bool vertical: false
     property bool asynchronous: true
     property alias status: image.status
-    property bool stretch: false
-    property var alignment
-    property bool retainWhileLoading: true
     property bool watchSourceChange: false
-    property alias rotation: image.rotation
+    property bool retainWhileLoading: true
     property bool alignmentAnimations: true
-    property real sourceWidth
-    property real sourceHeight
-    clip: false
+    property alias rotation: imageEffect.rotation
+    property alias blur: imageEffect.blurMax
+    property alias saturation : imageEffect.saturation
+    property alias brightness: imageEffect.brightness
+    property alias contrast: imageEffect.contrast
+    property alias colorization: imageEffect.colorization
+    property alias colorizationColor: imageEffect.colorizationColor
 
     signal imageLoaded
 
@@ -66,11 +74,12 @@ ClippingRectangle {
 
     Image {
         id: image
+        visible: false
 
         x: root._x * (root.width - width)
         y: root._y * (root.height - height)
-        width: root.stretch? root.width : root.vertical ? root.width : Math.max(image.implicitWidth, root.width)
-        height: root.stretch? root.height : root.vertical ? Math.max(image.implicitHeight, root.height) : root.height
+        width: root.stretch? root.width : root.vertical ? root.width : Math.max(implicitWidth, root.width)
+        height: root.stretch? root.height : root.vertical ? Math.max(implicitHeight, root.height) : root.height
 
         cache: root.cache
         source: root.source
@@ -84,6 +93,19 @@ ClippingRectangle {
             if (status !== Image.Loading && status !== Image.Null)
                 root.imageLoaded()
         }
+    }
+
+    MultiEffect {
+        id: imageEffect
+        source: image
+        width: image.width
+        height: image.height
+        x: image.x
+        y: image.y
+        autoPaddingEnabled: false
+        blur: 1.0
+        blurMax: 0
+        blurEnabled: blurMax > 0
     }
 
     FileView {

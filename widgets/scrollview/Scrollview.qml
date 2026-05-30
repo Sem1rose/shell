@@ -14,6 +14,9 @@ ClippingRectangle {
     property alias atYBeginning: flickable.atYBeginning
     property alias atYEnd: flickable.atYEnd
     property alias contentHeight: flickable.contentHeight
+
+    clip: true
+
     function returnToBounds() {
         flickable.returnToBounds();
     }

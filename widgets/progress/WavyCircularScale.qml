@@ -22,7 +22,7 @@ Item {
     property real wavesAmplitude: 3
     property int wavesFrequency: 10
     property real wavesPhaseSpeed: 1
-    property real wavesPhase: wavy ? Time.monotonic * wavesPhaseSpeed / 20.0 : 0
+    property real wavesPhase: wavy ? Time.monotonic * wavesPhaseSpeed / -60.0 / 4 : 0
 
     property color handleColor: Config.colors.tertiary
     property color highlightColor: Config.colors.primary
@@ -114,13 +114,13 @@ Item {
         const x = mouse.x, y = mouse.y;
         const angle = Math.atan2(-y + canvas.center.y, -x + canvas.center.x) + Math.PI;
 
-        var progress = angle - canvas.startAngle - canvas.handleWidthAngle / 2 - canvas.handleMarginAngle;
+        var progress = angle - canvas.startAngle - canvas.handleThicknessAngle / 2 - canvas.handleMarginAngle;
         if (progress < 0) {
             progress += 2 * Math.PI;
         }
-        progress = Math.min(progress, canvas.sliderLength);
+        progress = Math.min(progress, canvas.sliderLengthRad);
 
-        root.progress = progress / canvas.sliderLength;
+        root.progress = progress / canvas.sliderLengthRad;
     }
 
     MouseArea {
@@ -166,16 +166,18 @@ Item {
             "x": origin.x + radius,
             "y": origin.y + radius
         }
-        readonly property var troughWidthAngle: root.thickness / radius
-        readonly property var handleWidthAngle: root.handleThickness / radius
+        readonly property var troughThicknessAngle: root.thickness / radius
+        readonly property var handleThicknessAngle: root.handleThickness / radius
         readonly property var handleMarginAngle: root.handleMargin / radius
-        readonly property var emptyAngle: troughWidthAngle + handleMarginAngle + root.emptySpace * 2 * Math.PI
-        readonly property var sliderLength: 2 * Math.PI - emptyAngle - handleWidthAngle - 2 * handleMarginAngle
+        readonly property var emptyAngle: troughThicknessAngle + handleMarginAngle + root.emptySpace * 2 * Math.PI
+        readonly property var sliderLengthRad: 2 * Math.PI - emptyAngle - handleThicknessAngle - 2 * handleMarginAngle
         property var handleAngle
         property var startAngle
         property var endAngle
 
         onPaint: {
+            if (!visible) return;
+
             // if (root.wavy) {
             //     radius -= root.wavesAmplitude;
             //     origin.x += root.wavesAmplitude;
@@ -220,7 +222,7 @@ Item {
             ctx.lineCap = "round";
             ctx.lineJoin = "round";
 
-            handleAngle = startAngle + sliderLength * Math.max(0, Math.min(1, root._prog)) + handleWidthAngle / 2 + handleMarginAngle;
+            handleAngle = startAngle + sliderLengthRad * Math.max(0, Math.min(1, root._prog)) + handleThicknessAngle / 2 + handleMarginAngle;
             var lineStart = rotate({
                 x: origin.x + 2 * radius - root.handleLength / 4 - 0.0001,
                 y: origin.y + radius// - root.handleMargins - root.troughWidth / 2
@@ -242,13 +244,13 @@ Item {
             ctx.beginPath();
             ctx.lineWidth = root.thickness;
             ctx.strokeStyle = root.troughColor;
-            const troughStartAngle = handleAngle + troughWidthAngle / 2 + handleWidthAngle / 2 + handleMarginAngle;
-            const troughEndAngle = startAngle + sliderLength + handleWidthAngle + 2 * handleMarginAngle;
+            const troughStartAngle = handleAngle + troughThicknessAngle / 2 + handleThicknessAngle / 2 + handleMarginAngle;
+            const troughEndAngle = startAngle + sliderLengthRad + handleThicknessAngle + 2 * handleMarginAngle;
             if (troughEndAngle > troughStartAngle) {
                 ctx.arc(center.x, center.y, radius, troughStartAngle, troughEndAngle);
                 ctx.stroke();
-            } else if (handleAngle + handleWidthAngle / 2 + handleMarginAngle < troughEndAngle) {
-                const r = (troughEndAngle - handleAngle - handleWidthAngle / 2 - handleMarginAngle) * radius;
+            } else if (handleAngle + handleThicknessAngle / 2 + handleMarginAngle < troughEndAngle) {
+                const r = (troughEndAngle - handleAngle - handleThicknessAngle / 2 - handleMarginAngle) * radius;
 
                 const c = rotate({
                     x: center.x + radius,
@@ -259,15 +261,15 @@ Item {
                 ctx.fill();
             }
 
-            const highlightEndAngle = handleAngle - troughWidthAngle / 2 - handleWidthAngle / 2 - handleMarginAngle;
+            const highlightEndAngle = handleAngle - troughThicknessAngle / 2 - handleThicknessAngle / 2 - handleMarginAngle;
             ctx.beginPath();
             ctx.strokeStyle = root.highlightColor;
             if (!root.wavy) {
                 if (highlightEndAngle > startAngle) {
                     ctx.arc(center.x, center.y, radius, startAngle, highlightEndAngle);
                     ctx.stroke();
-                } else if (handleAngle - handleWidthAngle / 2 - handleMarginAngle > startAngle) {
-                    const r = (handleAngle - handleWidthAngle / 2 - handleMarginAngle - startAngle) * radius;
+                } else if (handleAngle - handleThicknessAngle / 2 - handleMarginAngle > startAngle) {
+                    const r = (handleAngle - handleThicknessAngle / 2 - handleMarginAngle - startAngle) * radius;
 
                     const c = rotate({
                         x: center.x + radius,
@@ -281,13 +283,15 @@ Item {
                 return;
             }
 
-            const phase = (true ? root.wavesPhase : Math.max(0, Math.min(1, root.progress)) * 10 * sliderLength);
+            const phase = (true ? root.wavesPhase : Math.max(0, Math.min(1, root._prog)) * sliderLengthRad);
             if (highlightEndAngle > startAngle) {
-                const resolution = 100;
+                const resolution = Math.round(100 * root._prog);
                 const delta = (highlightEndAngle - startAngle) / resolution;
-                for (let i = 0; i < resolution; i++) {
+                for (let i = 0; i <= resolution; i++) {
                     const theta = startAngle + i * delta;
-                    const r = radius + Math.sin(theta * root.wavesFrequency - phase) * root.wavesAmplitude;
+                    const r = radius + Math.sin((theta - phase) * root.wavesFrequency) * root.wavesAmplitude;
+                    // if (i === resolution)
+                    //     console.log(theta * root.wavesFrequency - phase, phase)
                     if (i == 0) {
                         ctx.moveTo(center.x + r * Math.cos(theta), center.y + r * Math.sin(theta));
                     } else {
@@ -295,8 +299,8 @@ Item {
                     }
                 }
                 ctx.stroke();
-            } else if (handleAngle - handleWidthAngle / 2 - handleMarginAngle > startAngle) {
-                const r = (handleAngle - handleWidthAngle / 2 - handleMarginAngle - startAngle) * radius;
+            } else if (handleAngle - handleThicknessAngle / 2 - handleMarginAngle > startAngle) {
+                const r = (handleAngle - handleThicknessAngle / 2 - handleMarginAngle - startAngle) * radius;
 
                 const c = rotate({
                     x: center.x + radius + Math.sin(startAngle * root.wavesFrequency - phase) * root.wavesAmplitude,

@@ -4,8 +4,8 @@ import qs.services
 
 Item {
     id: root
-    implicitWidth: vertical ? canvas.width : Math.max(1, size)
-    implicitHeight: vertical ? Math.max(1, size) : canvas.height
+    implicitWidth: vertical ? canvas.width : Math.max(0, size)
+    implicitHeight: vertical ? Math.max(0, size) : canvas.height
 
     required property real size
     property real progress: 0.5
@@ -28,6 +28,7 @@ Item {
     // TEMPORARY
     property real _prog: progress
     Behavior on _prog {
+        enabled: !root.interacting
         SpringAnimation {
             spring: 25
             damping: 1
@@ -132,6 +133,8 @@ Item {
         // }
 
         onPaint: {
+            if (!visible) return;
+
             if (root.icon)
                 root.icon.x = highlightPos - root.highlightThickness / 2;
 

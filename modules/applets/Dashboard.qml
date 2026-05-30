@@ -251,6 +251,10 @@ WrapperMouseArea {
             Layout.bottomMargin: 0
             Layout.margins: root.margins
 
+            // Item {
+            //    	id: payload
+            //    	property bool hasPlayers: false
+            // }
             MediaPlayer {
                 id: payload
 

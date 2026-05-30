@@ -30,11 +30,12 @@ Item {
     signal close();
 
     function show() {
-        textInput.focus = true;
-        textInput.text = "";
-        selectedIndex = 0;
-        itemHeight = 110
         itemWidth = 95
+        itemHeight = 110
+        selectedIndex = 0;
+        textInput.text = "";
+        textInput.focus = true;
+        scrollview.contentY = 0;
         flow.filterEntries();
     }
     function hide() {
@@ -118,7 +119,7 @@ Item {
     FileView {
         id: historyFileView
 
-        path: Qt.resolvedUrl("../../data/app-launcher-history")
+        path: Qt.resolvedUrl("../../data/history/app-launcher")
 
         printErrors: false
 
@@ -276,8 +277,8 @@ Item {
                 width: scrollview.width
                 add: Transition {
                     enabled: true
-                    NumberAnimation { property: "x"; from: 0; duration: 200; easing.type: Easing.OutQuint }
-                    NumberAnimation { property: "y"; from: 0; duration: 200; easing.type: Easing.OutQuint }
+                    NumberAnimation { property: "x"; from: scrollview.width / 2; duration: 200; easing.type: Easing.OutQuint }
+                    NumberAnimation { property: "y"; from: scrollview.height / 2; duration: 200; easing.type: Easing.OutQuint }
                 }
                 move: Transition {
                     enabled: true
@@ -383,8 +384,10 @@ Item {
                             Image {
                                 x: 5
                                 y: 5
-                                width: parent.implicitWidth - 10
-                                height: parent.implicitHeight - 10
+                                width: parent.implicitWidth - 2 * x
+                                height: parent.implicitHeight - 2 * y
+                                sourceSize.width: width
+                                sourceSize.height: height
 
                                 source: Quickshell.iconPath(del.modelData.icon, "unknown")
                             }

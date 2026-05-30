@@ -12,7 +12,7 @@ Singleton {
     property var superSecretStuff: ({})
     property list<string> pinnedTrayItems: []
     property list<string> appsCollapsedNotification: []
-    property int notificationsVerbosity: 2
+    property int notificationsVerbosity: 1
     readonly property list<string> icons: [
         "arrow-down",
         "triangle-down",
@@ -53,7 +53,7 @@ Singleton {
         "unpin",
         "pin",
         "globe-off",
-        "sleep",
+        "suspend",
         "lock",
         "restart",
         "music-alt",

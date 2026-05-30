@@ -96,8 +96,8 @@ WrapperMouseArea {
         onExited: (code, status) => {
             if (root.selectedAction === 0)
                 Quickshell.execDetached(["loginctl", "lock-session"])
-            // else if (root.selectedAction === 1)
-            //     Quickshell.execDetached(["systemctl", "suspend"])
+            else if (root.selectedAction === 1)
+                Quickshell.execDetached(["systemctl", "suspend"])
             else if (root.selectedAction === 2)
                 Quickshell.execDetached(["systemctl", "reboot"])
             else if (root.selectedAction === 3)
@@ -127,7 +127,7 @@ WrapperMouseArea {
                     radius: selected ? root.buttonsSize / 3 : root.buttonsSize / 2
                     backgroundColor: selected ? root.buttonSelectedColor : root.buttonColor
                     foregroundColor: selected ? root.iconSelectedColor : root.iconColor
-                    icon: index === 0 ? "lock" : index === 1 ? "sleep" : index === 2 ? "restart" : "poweroff"
+                    icon: index === 0 ? "lock" : index === 1 ? "suspend" : index === 2 ? "restart" : "poweroff"
 
                     // for some reason this doesn't work with Repeater
                     // KeyNavigation.right: index === 3 ? parent.children[index] : parent.children[index + 1]
@@ -220,8 +220,10 @@ WrapperMouseArea {
 
                             if (parent.index === 0)
                                 root.executeAction();
-                            else
+                            else {
                                 root.showConfirmation = true;
+                                confirmationContainer.children[0].forceActiveFocus();
+                            }
                         }
                     }
                 }
@@ -360,7 +362,7 @@ WrapperMouseArea {
                 }
 
                 Text {
-                    text: root.selectedAction === 1? "Sleep" : root.selectedAction === 2? "Reboot" : "Shutdown"
+                    text: root.selectedAction === 1? "Suspend" : root.selectedAction === 2? "Reboot" : "Shutdown"
 
                     anchors.margins: 30
                     anchors.top: parent.top

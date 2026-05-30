@@ -102,6 +102,8 @@ Item {
         readonly property real handlePos: (root.vertical ? height : 0) - (root.reversed ? (root.vertical ? height : -width) : 0) + (root.vertical ? -1 : 1) * (root.reversed ? -1 : 1) * (root.handleThickness / 2 + root.handleMargin + sliderLength * Math.max(0, Math.min(1, root._prog)))
 
         onPaint: {
+            if (!visible) return;
+
             var ctx = getContext("2d");
             ctx.clearRect(0, 0, width, height);
             ctx.lineCap = "round";
