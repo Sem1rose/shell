@@ -255,7 +255,7 @@ Item {
 
             const phase = (true ? root.wavesPhase : (highlight.end - highlight.start) / sliderLength * Math.PI * 2);
             if (highlightVisible) {
-                const resolution = Math.round(100 * root._prog);
+                const resolution = Math.min(200, Math.round(100 * Math.min(1, root._prog)));
                 const delta = (highlight.end - highlight.start) / resolution;
                 for (let i = 0; i <= resolution; i++) {
                     const theta = i * delta / sliderLength * Math.PI * 2;

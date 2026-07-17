@@ -18,30 +18,34 @@ Item {
     readonly property real bottomRightRadius: 50
 
     readonly property real margins: 12
-    property real avgWallImageWidth: 90
+    readonly property var avgWallImageWidth: {
+        "shown": 180,
+        "hidden": 120
+    }
+    property real m_avgWallImageWidth: avgWallImageWidth.hidden
+    readonly property real largeWallImageWidth: a_avgWallImageWidth * 5 / 3
     readonly property real wallImageHeight: largeWallImageWidth * 9 / 16
-    readonly property real largeWallImageWidth: _avgWallImageWidth * 5 / 3
-    readonly property real smallWallImageWidth: _avgWallImageWidth * 2 / 3
+    readonly property real smallWallImageWidth: a_avgWallImageWidth * 2 / 3
 
     property real scroll: 0
     property list<var> files: []
 
     signal close();
-    signal update();
+    // signal update();
 
     function show() {
-        avgWallImageWidth = 180
+        m_avgWallImageWidth = avgWallImageWidth.shown
         scrollBehavior.enabled = false
         scroll = 0
         scrollBehavior.enabled = true
-        update();
+        // update();
         forceActiveFocus();
         // listWallsProcess.exec(["ls", Config.superSecretStuff["wallpapersDir"]])
         listWallsProcess.exec(["sh", "-c", `ls ${Config.superSecretStuff["wallpapersDir"]} | shuf`])
     }
     function hide() {
         root.scroll = root._scroll
-        avgWallImageWidth = 90
+        m_avgWallImageWidth = avgWallImageWidth.hidden
     }
     function _selectWallpaper(index) {
         const path = `${Config.superSecretStuff["wallpapersDir"]}/${root.files[index]}`
@@ -59,11 +63,11 @@ Item {
         close()
     }
 
-    implicitWidth: (_avgWallImageWidth + margins) * 3
+    implicitWidth: (a_avgWallImageWidth + margins) * 3
     implicitHeight: mainLay.implicitHeight + 2 * margins
 
-    property real _avgWallImageWidth: avgWallImageWidth
-    Behavior on _avgWallImageWidth {
+    property real a_avgWallImageWidth: m_avgWallImageWidth
+    Behavior on a_avgWallImageWidth {
         NumberAnimation {
            	duration: 500
 
@@ -76,8 +80,8 @@ Item {
         id: scrollBehavior
 
         SmoothedAnimation {
-            maximumEasingTime: 200
-            velocity: root.avgWallImageWidth * 5
+            maximumEasingTime: 500
+            velocity: root.m_avgWallImageWidth * 2
         }
     }
 
@@ -86,22 +90,22 @@ Item {
             close();
             event.accepted = true;
         } else if (event.key === Qt.Key_Left) {
-            root.scroll = Math.max(0, Math.min(Math.floor(root._scroll / root.avgWallImageWidth) * root.avgWallImageWidth - root.avgWallImageWidth, root.avgWallImageWidth * (root.files.length - 1)))
+            root.scroll = Math.max(0, Math.min(Math.floor(root._scroll / root.m_avgWallImageWidth) * root.m_avgWallImageWidth - root.m_avgWallImageWidth, root.m_avgWallImageWidth * (root.files.length - 1)))
         } else if (event.key === Qt.Key_Right) {
-            root.scroll = Math.max(0, Math.min(Math.ceil(root._scroll / root.avgWallImageWidth) * root.avgWallImageWidth + root.avgWallImageWidth, root.avgWallImageWidth * (root.files.length - 1)))
+            root.scroll = Math.max(0, Math.min(Math.ceil(root._scroll / root.m_avgWallImageWidth) * root.m_avgWallImageWidth + root.m_avgWallImageWidth, root.m_avgWallImageWidth * (root.files.length - 1)))
         } else if (event.key === Qt.Key_Up) {
             root.scroll = 0
         } else if (event.key === Qt.Key_Down) {
-            root.scroll = root.avgWallImageWidth * (root.files.length - 1)
+            root.scroll = root.m_avgWallImageWidth * (root.files.length - 1)
         } else if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             if (root._scroll < root.scroll)
-                root.scroll = Math.ceil(root._scroll / root.avgWallImageWidth) * root.avgWallImageWidth
+                root.scroll = Math.ceil(root._scroll / root.m_avgWallImageWidth) * root.m_avgWallImageWidth
             else if (root._scroll > root.scroll)
-                root.scroll = Math.floor(root._scroll / root.avgWallImageWidth) * root.avgWallImageWidth
-            else if ((root.scroll / root.avgWallImageWidth) % 1 > 0)
-                root.scroll = Math.ceil(root.scroll / root.avgWallImageWidth) * root.avgWallImageWidth
+                root.scroll = Math.floor(root._scroll / root.m_avgWallImageWidth) * root.m_avgWallImageWidth
+            else if ((root.scroll / root.m_avgWallImageWidth) % 1 > 0)
+                root.scroll = Math.ceil(root.scroll / root.m_avgWallImageWidth) * root.m_avgWallImageWidth
             else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-                _selectWallpaper(root.scroll / root.avgWallImageWidth)
+                _selectWallpaper(root.scroll / root.m_avgWallImageWidth)
         }
     }
 
@@ -115,7 +119,7 @@ Item {
         }
         stdout: SplitParser {
             onRead: file => {
-                if (file.endsWith("png"))
+                if (file.endsWith("jpg"))
                     listWallsProcess.files.push(file)
             }
         }
@@ -158,14 +162,14 @@ Item {
 
                 parentWindow: root.parentWindow
                 margins: radius
-                implicitWidth: 125
+                implicitWidth: 135
                 popupOpenOnSelected: false
                 implicitHeight: radius * 2
                 radius: root.topLeftRadius - root.margins
                 model: [
                     {
                         "id": "scheme-tonal-spot",
-                        "text": "Tonal Spot",
+                        "text": "Tonal Spot"
                     },
                     {
                         "id": "scheme-fruit-salad",
@@ -221,16 +225,16 @@ Item {
             implicitHeight: root.wallImageHeight + 2 * root.margins
 
             onWheel: wheel => {
-                const delta = (wheel.angleDelta.y === 0 ? 0 : wheel.angleDelta.y < 0 ? -1 : 1) * root.avgWallImageWidth / 2
+                const delta = (wheel.angleDelta.y === 0 ? 0 : wheel.angleDelta.y < 0 ? -1 : 1) * root.m_avgWallImageWidth / 2
                 var _s;
                 if (root._scroll < root.scroll)
-                    _s = Math.ceil(root._scroll / root.avgWallImageWidth) * root.avgWallImageWidth
+                    _s = Math.ceil(root._scroll / root.m_avgWallImageWidth) * root.m_avgWallImageWidth
                 else if (root._scroll > root.scroll)
-                    _s = Math.floor(root._scroll / root.avgWallImageWidth) * root.avgWallImageWidth
+                    _s = Math.floor(root._scroll / root.m_avgWallImageWidth) * root.m_avgWallImageWidth
                 else
                     _s = root.scroll
 
-                root.scroll = Math.max(0, Math.min(_s - delta, root.avgWallImageWidth * (root.files.length - 1)))
+                root.scroll = Math.max(0, Math.min(_s - delta, root.m_avgWallImageWidth * (root.files.length - 1)))
             }
 
             Rectangle {
@@ -250,9 +254,9 @@ Item {
                         required property int modelData
                         required property int index
 
-                        property int phase: modelData * root.avgWallImageWidth
-                        property real progress: -(((root._scroll - phase) / root.avgWallImageWidth + 2) % 5) + 2 // 🥀
-                        property int period: Math.ceil(((root._scroll - phase) / root.avgWallImageWidth - 2) / 5) // math
+                        property int phase: modelData * root.m_avgWallImageWidth
+                        property real progress: -(((root._scroll - phase) / root.m_avgWallImageWidth + 2) % 5) + 2 // 🥀
+                        property int period: Math.ceil(((root._scroll - phase) / root.m_avgWallImageWidth - 2) / 5) // math
                         property int imageIndex: modelData + period * 5
 
                         y: root.margins
@@ -307,10 +311,10 @@ Item {
                         Connections {
                             target: root
 
-                            function onUpdate() {
-                                del.update();
-                            }
-                            function on_AvgWallImageWidthChanged() {
+                            // function onUpdate() {
+                            //     del.update();
+                            // }
+                            function onA_avgWallImageWidthChanged() {
                                 del.update();
                             }
                             function on_ScrollChanged() {
@@ -326,7 +330,7 @@ Item {
                             alignmentAnimations: false
                             radius: root.bottomLeftRadius - root.margins * 2
                             source: del.enabled? `${Config.superSecretStuff["wallpapersDir"]}/${root.files[del.imageIndex]}` : ""
-                            sourceHeight: root.avgWallImageWidth * 15 / 16
+                            sourceHeight: root.avgWallImageWidth.shown * 15 / 16
 
                             anchors.fill: parent
                             anchors.leftMargin: root.margins / 2
@@ -342,7 +346,7 @@ Item {
                                     if (del.progress === 0)
                                         root._selectWallpaper(del.imageIndex)
                                     else
-                                        root.scroll = Math.max(0, del.imageIndex) * root.avgWallImageWidth
+                                        root.scroll = Math.max(0, del.imageIndex) * root.m_avgWallImageWidth
                                 }
                             }
                         }

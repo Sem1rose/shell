@@ -52,7 +52,7 @@ Item {
                 implicitWidth: enabled ? root.iconSize + root.trayPadding : 0
                 foregroundColor: !enabled? Color.modifyValue(Config.colors.surface_bright, 0.3) : root.trayPopupOpened? Config.colors.on_primary : Config.colors.primary
                 backgroundColor: root.trayPopupOpened? Config.colors.primary : Color.changeOpacity(Config.colors.background, 0.8)
-                rotation: root.trayPopupOpened ? 180 : 0
+                rotation: _rotation
 
                 Layout.rightMargin: root.trayPadding
                 Layout.leftMargin: trayLay.children.length > 1 ? root.trayPadding / 2 : root.trayPadding
@@ -87,7 +87,8 @@ Item {
                        	easing.type: Easing.OutCubic
                     }
                 }
-                Behavior on rotation {
+                property real _rotation: root.trayPopupOpened ? 180 : 0
+                Behavior on _rotation {
                     NumberAnimation {
                        	duration: 300
                        	easing.type: Easing.OutBack
@@ -148,7 +149,7 @@ Item {
                         id: itemsRepeater
 
                         model: ScriptModel {
-                            values: SystemTray.items.values.filter(x => Config.pinnedTrayItems.includes(x.id))
+                            values: SystemTray.items.values.filter(x => Config.pinnedTrayItems.includes(x.title))
                         }
 
                         TrayItem {

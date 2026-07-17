@@ -248,7 +248,7 @@ PopupWindow {
                                     id: itemsRepeater
 
                                     model: ScriptModel {
-                                        values: SystemTray.items.values.filter(x => !Config.pinnedTrayItems.includes(x.id))
+                                        values: SystemTray.items.values.filter(x => !Config.pinnedTrayItems.includes(x.title))
                                     }
 
                                     TrayItem {

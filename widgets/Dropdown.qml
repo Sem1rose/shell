@@ -153,7 +153,7 @@ Rectangle {
     Text {
         id: text
 
-        font.weight: 600
+        font.weight: 900
         font.pixelSize: 13
         font.family: "Lexend"
         elide: Text.ElideRight

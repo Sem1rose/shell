@@ -87,6 +87,7 @@ Item {
     RoundedImage {
         id: artwork
 
+        effects: true
         radius: implicitHeight / 2
         sourceWidth: implicitWidth
         implicitWidth: parent.implicitHeight - 2 * root.padding

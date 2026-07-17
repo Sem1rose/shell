@@ -12,19 +12,19 @@ ClippingRectangle {
 
     property bool hasPlayers: stack.numChildren > 0
     property var players: ({})
+    required property var maxWidth
 
     color: Config.colors.surface_container_high
-    implicitWidth: parent.width
     implicitHeight: mainContainer.implicitHeight
 
     Item {
         id: mainContainer
 
         clip: true
-        implicitWidth: root.implicitWidth
+        implicitWidth: root.width
         implicitHeight: stack.implicitHeight
 
-        RowLayout {
+        Row {
             id: stack
             spacing: 0
 
@@ -33,7 +33,7 @@ ClippingRectangle {
             property int numChildren: children.length - 1
             property double _selectedIndex: selectedIndex
 
-            x: -(_selectedIndex % 1) * root.implicitWidth
+            x: -(_selectedIndex % 1) * root.width
 
             onNumChildrenChanged: {
                 var diff = 0;
@@ -132,8 +132,9 @@ ClippingRectangle {
                 model: Mpris.players
 
                 MediaControls {
-                    implicitWidth: root.implicitWidth
                     radius: root.radius
+                    maxWidth: root.maxWidth
+                    implicitWidth: root.implicitWidth
                     bottomPadding: Math.max(0, tabsContainer.implicitHeight - margins / 2)
                 }
             }
@@ -143,7 +144,7 @@ ClippingRectangle {
     Item {
         id: tabsContainer
 
-        implicitWidth: parent.width
+        implicitWidth: root.width
         implicitHeight: Mpris.players.values.length > 1 ? tabBar.tabSize : 0
 
         anchors.bottom: mainContainer.bottom

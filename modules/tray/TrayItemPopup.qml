@@ -271,6 +271,7 @@ PopupWindow {
                                 backgroundColor: del.selected? Config.colors.primary_container : modelData.enabled? Config.colors.surface_bright : Config.colors.surface_container_highest
                                 radius: implicitHeight / 2
                                 scale: 1.5
+                                rotation: _rotation
 
                                 icon: "triangle-left"
                                 implicitWidth: del.radius
@@ -282,7 +283,8 @@ PopupWindow {
                                         easing.type: Easing.OutCubic
                                     }
                                 }
-                                Behavior on rotation {
+                                property real _rotation: 0
+                                Behavior on _rotation {
                                     NumberAnimation {
                                        	duration: 400
                                         easing.type: Easing.OutBack
@@ -294,9 +296,9 @@ PopupWindow {
 
                                     function onSubmenuPopupChanged() {
                                         if (del.selected)
-                                            chevronIcon.rotation += root.submenuPopup !== null ? 180 : -180;
+                                            chevronIcon._rotation = root.submenuPopup !== null ? 180 : 0;
                                         else
-                                            chevronIcon.rotation = 0;
+                                            chevronIcon._rotation = 0;
                                     }
                                 }
                             }
@@ -428,21 +430,31 @@ PopupWindow {
                     }
                 }
 
-                Rectangle {
+                Icon {
                     id: pinUnpin
                     enabled: !root.isSubmenu
                     visible: enabled
+
+                    radius: 6
+                    scale: 0.8
+                    implicitHeight: 20
+                    implicitWidth: implicitHeight
+                    icon: root.pinned? "unpin" : "pin"
+                    foregroundColor: pinUnpinMouseArea.containsMouse? Config.colors.on_primary : Config.colors.primary
+                    backgroundColor: pinUnpinMouseArea.containsMouse? Config.colors.primary : Config.colors.surface_container_highest
 
                     property bool selected: root.selectedEntry === pinUnpin
 
                     Layout.alignment: Qt.AlignHCenter
 
-                    radius: 6
-                    implicitHeight: 20
-                    implicitWidth: implicitHeight
-                    color: pinUnpinMouseArea.containsMouse? Config.colors.inverse_primary : (root.pinned ? Config.colors.primary : Config.colors.surface_container_highest)
 
-                    Behavior on color {
+                    Behavior on backgroundColor {
+                        ColorAnimation {
+                           	duration: 300
+                            easing.type: Easing.OutExpo
+                        }
+                    }
+                    Behavior on foregroundColor {
                         ColorAnimation {
                            	duration: 300
                             easing.type: Easing.OutExpo
@@ -470,22 +482,6 @@ PopupWindow {
 
                             root.triggered();
                             root.hide();
-                        }
-                    }
-
-                    Icon {
-                        scale: 0.8
-                        icon: root.pinned? "unpin" : "pin"
-                        foregroundColor: pinUnpinMouseArea.containsMouse? Config.colors.primary : (root.pinned ? Config.colors.on_primary : Config.colors.primary)
-
-                        implicitHeight: parent.implicitHeight
-                        implicitWidth: implicitHeight
-
-                        Behavior on backgroundColor {
-                            ColorAnimation {
-                               	duration: 300
-                                easing.type: Easing.OutExpo
-                            }
                         }
                     }
                 }

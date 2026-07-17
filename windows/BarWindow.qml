@@ -192,20 +192,22 @@ PanelWindow {
 
                                     icon: Network.connected? "arrow-down" : "globe-off"
                                     foregroundColor: Config.colors.secondary
+                                    rotation: _rotation
 
                                     Behavior on rotation {
-                                        SpringAnimation {
-                                            spring: 8
-                                            damping: 0.3
-                                            mass: 1
+                                        NumberAnimation {
+                                            duration: 500
+                                            easing.type: Easing.OutElastic
+                                            easing.period: 0.5
                                         }
                                     }
 
+                                    property real _rotation: 0
                                     Connections {
                                         target: Network
 
                                         function onDownloadChanged() {
-                                            downloadIcon.rotation += Network.download ? 180 : -180;
+                                            downloadIcon._rotation = Network.download ? 0 : 180;
                                         }
                                     }
                                 }

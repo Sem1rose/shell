@@ -96,8 +96,8 @@ WrapperMouseArea {
         onExited: (code, status) => {
             if (root.selectedAction === 0)
                 Quickshell.execDetached(["loginctl", "lock-session"])
-            else if (root.selectedAction === 1)
-                Quickshell.execDetached(["systemctl", "suspend"])
+            // else if (root.selectedAction === 1)
+            //     Quickshell.execDetached(["systemctl", "suspend"])
             else if (root.selectedAction === 2)
                 Quickshell.execDetached(["systemctl", "reboot"])
             else if (root.selectedAction === 3)

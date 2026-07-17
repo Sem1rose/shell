@@ -16,26 +16,38 @@ WrapperMouseArea {
     readonly property string name: "dashboard"
     readonly property real pillExpandedWidth: 400
     readonly property real pillExpandedRadius: 50
-    readonly property real margins: root.hovered ? 15 : 10
-    readonly property real pillItemWidth: root.hovered ? 70 : 60
-    readonly property real pillItemHeight: root.hovered ? 26 : 20
+    readonly property var margins: {
+        "expanded": 15,
+        "unexpanded": 10
+    }
+    readonly property var pillItemWidth: {
+        "expanded": 70,
+        "unexpanded": 60
+    }
+    readonly property var pillItemHeight: {
+        "expanded": 26,
+        "unexpanded": 20
+    }
+    readonly property real m_margins: hovered || expanded ? margins.expanded : margins.unexpanded
+    readonly property real m_pillItemWidth: hovered || expanded ? pillItemWidth.expanded : pillItemWidth.unexpanded
+    readonly property real m_pillItemHeight: hovered || expanded ? pillItemHeight.expanded : pillItemHeight.unexpanded
 
-    property real _margins: margins
-    property real _pillItemWidth: pillItemWidth
-    property real _pillItemHeight: pillItemHeight
+    property real a_margins: m_margins
+    property real a_pillItemWidth: m_pillItemWidth
+    property real a_pillItemHeight: m_pillItemHeight
 
     property bool hovered: false
     property bool expanded: false
 
     property real topLeftRadius: {
         if (quickGlance.selectedIndex === 0)
-            return root.pillItemHeight / 2 + root.margins;
+            return root.m_pillItemHeight / 2 + root.m_margins;
         else
             return root.height / 2;
     }
     property real topRightRadius: {
         if (quickGlance.selectedIndex === 0)
-            return root.pillItemHeight / 2 + root.margins;
+            return root.m_pillItemHeight / 2 + root.m_margins;
         else
             return root.height / 2;
     }
@@ -43,19 +55,19 @@ WrapperMouseArea {
         for (var i = contentContainer.children.length - 1; i > 0; i--) {
             const revealer = contentContainer.children[i];
             if (revealer.childVisible)
-                return revealer.child.bottomLeftRadius + root.margins;
+                return revealer.child.bottomLeftRadius + root.m_margins;
         }
 
-        return root.height + root.margins;
+        return root.height + root.m_margins;
     }
     property real bottomRightRadius: {
         for (var i = contentContainer.children.length - 1; i > 0; i--) {
             const revealer = contentContainer.children[i];
             if (revealer.childVisible)
-                return revealer.child.bottomRightRadius + root.margins;
+                return revealer.child.bottomRightRadius + root.m_margins;
         }
 
-        return root.height + root.margins;
+        return root.height + root.m_margins;
     }
 
     hoverEnabled: true
@@ -63,27 +75,29 @@ WrapperMouseArea {
     implicitHeight: contentContainer.implicitHeight
 
     onClicked: mouse => {
-        if (mouse.y <= quickGlance.height) {
-            root.toggleExpanded(true);
-        }
+        if (mouse.y <= quickGlance.height)
+            toggleExpanded();
     }
     onEntered: {
-        if (!root.expanded && !root.hovered) {
-            root.peek();
-        }
+        if (!expanded && !hovered)
+            peek();
+        else if (expanded)
+            hovered = true;
     }
     onPositionChanged: {
-        if (!root.expanded && !root.hovered) {
-            root.peek();
-        }
+        if (!expanded && !hovered)
+            peek();
+        else if (expanded)
+            hovered = true;
     }
     onExited: {
-        if (!root.expanded) {
-            root.unexpand();
-        }
+        if (!expanded)
+            unexpand();
+        else
+            hovered = false;
     }
 
-    Behavior on _margins {
+    Behavior on a_margins {
         NumberAnimation {
             duration: 300
 
@@ -91,13 +105,13 @@ WrapperMouseArea {
             easing.overshoot: 1.5
         }
     }
-    Behavior on _pillItemHeight {
+    Behavior on a_pillItemHeight {
         NumberAnimation {
             duration: 300
             easing.type: Easing.OutQuad
         }
     }
-    Behavior on _pillItemWidth {
+    Behavior on a_pillItemWidth {
         NumberAnimation {
             duration: 300
 
@@ -108,7 +122,7 @@ WrapperMouseArea {
 
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Escape) {
-            unexpand();
+            toggleExpanded();
 
             event.accepted = true;
         }
@@ -124,17 +138,16 @@ WrapperMouseArea {
         quickGlance.hold = true;
     }
     function expand() {
-        hovered = true;
         expanded = true;
 
         quickGlance.hold = true;
         forceActiveFocus();
     }
-    function toggleExpanded(_peek: bool) {
+    function toggleExpanded() {
         Windows.tryGetPopupsWindow(root.parentWindow.screen)?._closePopups();
 
         if (expanded) {
-            if (_peek)
+            if (hovered)
                 peek();
             else
                 unexpand();
@@ -166,10 +179,10 @@ WrapperMouseArea {
             id: quickGlance
 
             hold: root.hovered || root.expanded
-            fontSize: root.hovered ? 14 : 12
-            pillItemWidth: root._pillItemWidth
-            margins: root._margins
-            pillItemHeight: root._pillItemHeight
+            fontSize: root.hovered || root.expanded ? 14 : 12
+            pillItemWidth: root.a_pillItemWidth
+            margins: root.a_margins
+            pillItemHeight: root.a_pillItemHeight
 
             Layout.fillWidth: true
         }
@@ -177,19 +190,19 @@ WrapperMouseArea {
         Revealer {
             id: quickSettingsContainer
 
-            margin: root.margins
+            margin: root.m_margins
             slideDirection: "bottom"
             childVisible: root.expanded
-            implicitWidth: (root.hovered && payload.hasPlayers) || childVisible ? root.pillExpandedWidth : root.pillItemWidth * 3
+            implicitWidth: ((root.hovered || root.expanded) && payload.hasPlayers) || childVisible ? root.pillExpandedWidth : root.m_pillItemWidth * 3
 
             Layout.topMargin: 0
             Layout.bottomMargin: 0
-            Layout.margins: root.margins
+            Layout.margins: root.m_margins
 
             QuickSettings {
                 id: quickSettings
 
-                rowHeight: (root.pillExpandedRadius - 15) * 2
+                rowHeight: (root.pillExpandedRadius - root.margins.expanded) * 2
             }
 
             revealAnimation: NumberAnimation {
@@ -209,20 +222,20 @@ WrapperMouseArea {
         Revealer {
             id: prayerTimesContainer
 
-            margin: root.margins
+            margin: root.m_margins
             slideDirection: "bottom"
             childVisible: root.expanded && prayers.canShow
-            implicitWidth: (root.hovered && payload.hasPlayers) || childVisible ? root.pillExpandedWidth : root.pillItemWidth * 3
+            implicitWidth: ((root.hovered || root.expanded) && payload.hasPlayers) || childVisible ? root.pillExpandedWidth : root.m_pillItemWidth * 3
 
             Layout.topMargin: 0
             Layout.bottomMargin: 0
-            Layout.margins: root.margins
+            Layout.margins: root.m_margins
 
             Prayers {
                 id: prayers
 
                 // canShow: true
-                radius: root.pillExpandedRadius - root.margins
+                radius: root.pillExpandedRadius - root.m_margins
             }
 
             revealAnimation: NumberAnimation {
@@ -242,14 +255,14 @@ WrapperMouseArea {
         Revealer {
             id: payloadContainer
 
-            margin: root.margins
+            margin: root.m_margins
             slideDirection: "bottom"
-            childVisible: root.hovered && payload.hasPlayers
-            implicitWidth: root.expanded || childVisible ? root.pillExpandedWidth : root.pillItemWidth * 3
+            childVisible: (root.hovered || root.expanded) && payload.hasPlayers
+            implicitWidth: root.expanded || childVisible ? root.pillExpandedWidth : root.m_pillItemWidth * 3
 
             Layout.topMargin: 0
             Layout.bottomMargin: 0
-            Layout.margins: root.margins
+            Layout.margins: root.m_margins
 
             // Item {
             //    	id: payload
@@ -259,7 +272,9 @@ WrapperMouseArea {
                 id: payload
 
                 // hasPlayers: false
-                radius: root.pillExpandedRadius - root.margins
+                maxWidth: root.pillExpandedWidth
+                implicitWidth: payloadContainer.width
+                radius: root.pillExpandedRadius - root.m_margins
             }
 
             revealAnimation: NumberAnimation {

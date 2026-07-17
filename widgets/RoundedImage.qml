@@ -8,6 +8,7 @@ ClippingRectangle {
     id: root
 
     clip: false
+    property bool effects: false
     property var alignment
     property string source
     property bool cache: true
@@ -74,12 +75,12 @@ ClippingRectangle {
 
     Image {
         id: image
-        visible: false
+        visible: !root.effects
 
         x: root._x * (root.width - width)
         y: root._y * (root.height - height)
-        width: root.stretch? root.width : root.vertical ? root.width : Math.max(implicitWidth, root.width)
-        height: root.stretch? root.height : root.vertical ? Math.max(implicitHeight, root.height) : root.height
+        width: root.stretch || root.vertical ? root.width : Math.max(implicitWidth, root.width)
+        height: root.stretch || !root.vertical ? root.height : Math.max(implicitHeight, root.height)
 
         cache: root.cache
         source: root.source
@@ -97,6 +98,9 @@ ClippingRectangle {
 
     MultiEffect {
         id: imageEffect
+
+        visible: root.effects
+
         source: image
         width: image.width
         height: image.height

@@ -152,7 +152,7 @@ PopupWindow {
 
                     IconImage {
                         id: icon
-                        visible: icon in del.modelData && del.modelData.icon !== ""
+                        visible: "icon" in del.modelData && del.modelData.icon !== ""
 
                         source: Quickshell.iconPath(del.modelData.icon, "error")
                         implicitSize: visible ? 30 : 0
@@ -168,7 +168,7 @@ PopupWindow {
                         text: del.modelData.text
                         color: del.hovered ? Config.colors.on_primary : del.selected ? Config.colors.primary : Color.modifyValue(Config.colors.surface_container_highest, 0.5)
 
-                        font.weight: 600
+                        font.weight: selected? 900 : 600
                         font.pixelSize: 13
                         font.family: "Lexend"
                         elide: Text.ElideRight

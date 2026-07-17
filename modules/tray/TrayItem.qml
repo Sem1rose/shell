@@ -1,68 +1,55 @@
-import Quickshell
-import Quickshell.Widgets
-import Quickshell.Services.SystemTray
-
 import QtQuick
 
-import qs.widgets
+import Quickshell.Services.SystemTray
+
 import qs.services
 
-WrapperMouseArea {
+Image {
     id: root
 
-    required property var parentWindow
-    required property SystemTrayItem modelData
-    required property bool pinned
-    required property var anchorContainer
     property real iconSize
+    required property bool pinned
+    required property var parentWindow
+    required property var anchorContainer
+    required property SystemTrayItem modelData
+    property var icon: root.modelData.icon.includes("path=") ? root.modelData.icon.split("path=")[1] + root.modelData.icon.split("icon")[1].split("?")[0] : root.modelData.icon
+
+    source: icon
+    width: iconSize
+    height: iconSize
+    sourceSize: Qt.size(root.iconSize, root.iconSize)
 
     signal activated();
 
-    implicitHeight: iconSize
-    implicitWidth: iconSize
+    MouseArea {
+        anchors.fill: parent
 
-    Component.onCompleted: {
-        // console.log(modelData.id, "-", modelData.title, "-", modelData.tooltipDescription, "-", modelData.tooltipTitle)
-    }
+        cursorShape: Qt.PointingHandCursor
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
 
-    Image {
-        id: trayItem
-
-        property var icon: root.modelData.icon.includes("path=") ? root.modelData.icon.split("path=")[1] + root.modelData.icon.split("icon")[1].split("?")[0] : root.modelData.icon
-
-        source: icon
-
-        MouseArea {
-            anchors.fill: parent
-
-            cursorShape: !root.modelData.onlyMenu? Qt.PointingHandCursor: Qt.ArrowCursor
-            hoverEnabled: true
-            acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
-
-            onClicked: mouse => {
-                if (!root.modelData.onlyMenu){
-                    if (mouse.button === Qt.LeftButton) {
-                        root.modelData.activate();
-                        root.activated();
-                    }
-                    else if (mouse.button === Qt.MiddleButton && root.modelData.secondaryActivate) {
-                        root.modelData.secondaryActivate();
-                        root.activated();
-                    }
-                    else if (root.modelData.hasMenu)
-                        Windows.tryGetPopupsWindow(root.parentWindow.screen).openTrayItemPopupAt(root.anchorContainer, root.modelData.id, root.modelData.menu, root.pinned)
+        onClicked: mouse => {
+            if (!root.modelData.onlyMenu){
+                if (mouse.button === Qt.LeftButton) {
+                    root.modelData.activate();
+                    root.activated();
+                } else if (mouse.button === Qt.MiddleButton && root.modelData.secondaryActivate) {
+                    root.modelData.secondaryActivate();
+                    root.activated();
                 } else if (root.modelData.hasMenu)
-                    Windows.tryGetPopupsWindow(root.parentWindow.screen).openTrayItemPopupAt(root.anchorContainer, root.modelData.id, root.modelData.menu, root.pinned)
-            }
-            onWheel: wheel => {
-                if (wheel.angleDelta.y > wheel.angleDelta.x){
+                    Windows.tryGetPopupsWindow(root.parentWindow.screen).openTrayItemPopupAt(root.anchorContainer, root.modelData.title, root.modelData.menu, root.pinned)
+            } else if (root.modelData.hasMenu)
+                Windows.tryGetPopupsWindow(root.parentWindow.screen).openTrayItemPopupAt(root.anchorContainer, root.modelData.title, root.modelData.menu, root.pinned)
+        }
 
-                } else {
+        onWheel: wheel => {
+            if (wheel.angleDelta.y > wheel.angleDelta.x){
 
-                }
-                console.log(wheel.angleDelta.y / 4000)
-                wheel.accepted = true;
+            } else {
+
             }
+            console.log(wheel.angleDelta.y / 4000)
+            wheel.accepted = true;
         }
     }
 }

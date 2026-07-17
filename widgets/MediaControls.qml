@@ -13,18 +13,20 @@ RoundedImage {
     id: root
 
     required property MprisPlayer modelData
+    required property var maxWidth
     property real margins: 15
     property string artworkUrl
     property string artworkPath
     property real bottomPadding: 0
 
+    effects: true
     blur: 70
     contrast: 0.3
     vertical: true
     brightness: -0.1
     colorization: 0.4
+    sourceWidth: maxWidth
     source: artwork.source
-    sourceWidth: implicitWidth
     colorizationColor: Config.colors.on_primary
     implicitHeight: columnLay.implicitHeight + 2 * margins + bottomPadding
 

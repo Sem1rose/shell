@@ -12,7 +12,20 @@ Singleton {
     property var superSecretStuff: ({})
     property list<string> pinnedTrayItems: []
     property list<string> appsCollapsedNotification: []
-    property int notificationsVerbosity: 1
+    property alias notificationsVerbosity: persist.notificationsVerbosity
+    property alias pillHidden: persist.pillHidden
+
+    PersistentProperties {
+        id: persist
+        reloadableId: "persistedConfigs"
+
+        property int notificationsVerbosity: 1
+        property bool pillHidden: false
+        // Component.onCompleted: {
+        //     process.exec(['notify-send', 'ass', JSON.stringify(persist)]);
+        // }
+    }
+
     readonly property list<string> icons: [
         "arrow-down",
         "triangle-down",
@@ -68,25 +81,6 @@ Singleton {
         "collapse",
         "notification-paused",
     ]
-
-    function trayPinItem(item: var) {
-        if (!root.pinnedTrayItems.includes(item)) {
-            console.log("pinning", item)
-
-            root.pinnedTrayItems.push(item);
-        }
-    }
-    function trayUnpinItem(item: var) {
-        console.log("unpinning", item)
-
-        var newPinnedTrayItems = []
-        for (var i = 0; i < root.pinnedTrayItems.length; i++)
-            if (root.pinnedTrayItems[i] !== item)
-                newPinnedTrayItems.push(root.pinnedTrayItems[i])
-
-        root.pinnedTrayItems = newPinnedTrayItems;
-    }
-
     function tryGetIcon(name): var {
         const iconsBaseAddress = 33
         const index = icons.indexOf(name)
@@ -94,6 +88,39 @@ Singleton {
             return String.fromCodePoint(index + iconsBaseAddress)
 
         return name
+    }
+
+    function trayPinItem(item: var) {
+        if (!pinnedTrayItems.includes(item)) {
+            console.log("pinning", item)
+
+            pinnedTrayItems.push(item);
+
+            console.log(JSON.stringify(pinnedTrayItems))
+            trayPinnedItemsFileView.setText(JSON.stringify(pinnedTrayItems))
+        }
+    }
+    function trayUnpinItem(item: var) {
+        console.log("unpinning", item)
+
+        var newPinnedTrayItems = []
+        for (var i = 0; i < pinnedTrayItems.length; i++)
+            if (pinnedTrayItems[i] !== item)
+                newPinnedTrayItems.push(pinnedTrayItems[i])
+
+        pinnedTrayItems = newPinnedTrayItems;
+
+        console.log(JSON.stringify(pinnedTrayItems))
+        trayPinnedItemsFileView.setText(JSON.stringify(pinnedTrayItems))
+    }
+    FileView {
+        id: trayPinnedItemsFileView
+        path: Qt.resolvedUrl("../data/tray-pinned-items")
+
+        watchChanges: true
+        onLoaded: {
+            root.pinnedTrayItems = JSON.parse(data())
+        }
     }
 
     FontLoader {
@@ -112,7 +139,6 @@ Singleton {
             iconFontLoader.source = "../data/fonts/iconFont.ttf"
         }
     }
-
     Timer {
         id: iconFontErrorReloadTimer
 
