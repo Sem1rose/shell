@@ -1,5 +1,7 @@
 .qmlls.ini
 data/super-secret-stuff
-data/prayer-times-cache
-data/app-launcher-history
-data/notification-history
+data/tray-pinned-items
+data/cache/prayer-times-cache
+data/history/app-launcher
+data/history/notification
+data/history/emoji-picker

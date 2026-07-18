@@ -21,9 +21,6 @@ Singleton {
 
         property int notificationsVerbosity: 1
         property bool pillHidden: false
-        // Component.onCompleted: {
-        //     process.exec(['notify-send', 'ass', JSON.stringify(persist)]);
-        // }
     }
 
     readonly property list<string> icons: [

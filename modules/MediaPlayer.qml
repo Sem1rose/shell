@@ -17,6 +17,17 @@ ClippingRectangle {
     color: Config.colors.surface_container_high
     implicitHeight: mainContainer.implicitHeight
 
+    Component {
+        id: controlsDelegate
+
+        MediaControls {
+            radius: root.radius
+            maxWidth: root.maxWidth
+            implicitWidth: root.implicitWidth
+            bottomPadding: Math.max(0, tabsContainer.implicitHeight - margins / 2)
+        }
+    }
+
     Item {
         id: mainContainer
 
@@ -30,64 +41,56 @@ ClippingRectangle {
 
             property string selectedPlayer: ""
             property double selectedIndex: -1
-            property int numChildren: children.length - 1
+            property int numChildren: Mpris.players.values.length
             property double _selectedIndex: selectedIndex
 
             x: -(_selectedIndex % 1) * root.width
 
             onNumChildrenChanged: {
-                var diff = 0;
-                for (const [id, child] of stack.children.entries()) {
-                    if (!child.modelData) {
-                        diff++;
-                        continue;
-                    }
-
-                    const name = child.modelData.identity;
+                for (const [id, modelData] of Mpris.players.values.entries()) {
+                    const name = modelData.identity;
                     if (name in root.players) {
-                        if (root.players[name] !== id - diff) {
-                            // moved
-                            // console.log("moving", name, root.players[name], id - diff)
-                            root.players[name] = id - diff;
+                        if (root.players[name][0] !== id) {
+                            // console.log("moving", name, root.players[name][0], id)
+                            root.players[name] = [id, root.players[name][1]];
                         }
                     } else {
-                        // added
-                        // console.log("adding", name, id - diff)
-                        root.players[name] = id - diff;
+                        // console.log("adding", name, id)
+                        const controlsObject = controlsDelegate.createObject(stack, {
+                            modelData: modelData
+                        })
+                        root.players[name] = [id, controlsObject];
                     }
                 }
-                for (const [name, pos] of Object.entries(root.players)) {
-                    if (!stack.children.some(x => x.modelData?.identity === name)) {
-                        // removed
+                for (const [name, [pos, controlsObject]] of Object.entries(root.players)) {
+                    if (!Mpris.players.values.some(x => x.identity === name)) {
                         // console.log("removing", name)
                         if (selectedPlayer == name && Object.keys(root.players).length > 1) {
-                            if (Object.entries(root.players).some(([n, pos]) => n !== name && pos === root.players[name])) {
+                            if (Object.entries(root.players).some(([n, [pos, _]]) => n !== name && pos === root.players[name][0])) {
                                 // console.log("a")
-                                const [newName, newId] = Object.entries(root.players).find(([n, pos]) => n !== name && pos === root.players[name]);
+                                const [newName, [newId, _]] = Object.entries(root.players).find(([n, [pos, _]]) => n !== name && pos === root.players[name][0]);
 
-                                // animation.enabled = false;
                                 selectedIndex = newId - 1;
-                                // animation.enabled = true;
-
                                 selectedPlayer = newName;
                             } else {
                                 // console.log("b")
 
-                                const [newName, newId] = Object.entries(root.players).find(([n, pos]) => n !== name && pos === root.players[name] - 1);
+                                const [newName, newId] = Object.entries(root.players).find(([n, [pos, _]]) => n !== name && pos === root.players[name][0] - 1);
                                 selectedPlayer = newName;
                             }
                             // console.log("replacing", name, "with", selectedPlayer)
                         }
+                        root.players[name][1].destroy()
                         delete root.players[name];
                     }
                 }
 
                 if (numChildren > 0) {
                     if (!selectedPlayer) {
-                        selectedPlayer = Object.keys(root.players).find(key => root.players[key] === 0);
+                        selectedPlayer = Object.keys(root.players).find(key => root.players[key][0] === 0);
                     }
 
-                    selectedIndex = root.players[selectedPlayer];
+                    selectedIndex = root.players[selectedPlayer][0];
                 } else {
                     selectedPlayer = "";
 
@@ -96,15 +99,13 @@ ClippingRectangle {
 
                 updateVisible();
             }
-
             onSelectedPlayerChanged: {
                 if (selectedPlayer) {
-                    // console.log("changing selected:", selectedPlayer, root.players[selectedPlayer], "/", numChildren);
+                    // console.log("changing selected:", selectedPlayer, root.players[selectedPlayer][0], "/", numChildren);
 
-                    selectedIndex = root.players[selectedPlayer];
+                    selectedIndex = root.players[selectedPlayer][0];
                 }
             }
-
             on_SelectedIndexChanged: {
                 updateVisible();
             }
@@ -114,9 +115,9 @@ ClippingRectangle {
                     child.visible = false;
                 }
 
-                stack.children[Math.max(0, Math.floor(_selectedIndex))].visible = true;
+                Object.entries(root.players).find(([__, [pos, _]]) => pos === Math.max(0, Math.floor(_selectedIndex)))[1][1].visible = true;
                 if (Math.floor(_selectedIndex) !== _selectedIndex)
-                    stack.children[Math.min(controlsRepeater.count - 1, Math.floor(_selectedIndex) + 1)].visible = true;
+                    Object.entries(root.players).find(([__, [pos, _]]) => pos === Math.min(numChildren - 1, Math.floor(_selectedIndex)))[1][1].visible = true;
             }
 
             Behavior on _selectedIndex {
@@ -124,18 +125,6 @@ ClippingRectangle {
                     spring: 18
                     damping: 1
                     mass: 2
-                }
-            }
-
-            Repeater {
-                id: controlsRepeater
-                model: Mpris.players
-
-                MediaControls {
-                    radius: root.radius
-                    maxWidth: root.maxWidth
-                    implicitWidth: root.implicitWidth
-                    bottomPadding: Math.max(0, tabsContainer.implicitHeight - margins / 2)
                 }
             }
         }
