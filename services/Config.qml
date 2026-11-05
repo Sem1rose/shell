@@ -77,6 +77,7 @@ Singleton {
         "expand",
         "collapse",
         "notification-paused",
+        "astra"
     ]
     function tryGetIcon(name): var {
         const iconsBaseAddress = 33

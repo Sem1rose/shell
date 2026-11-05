@@ -59,8 +59,8 @@ Rectangle {
         }
     }
 
-    onExpandedChanged: {
-        if (expanded)
+    onBigChanged: {
+        if (big)
             hideTimer.stop();
         else
             hideTimer.restart();

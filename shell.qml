@@ -22,9 +22,6 @@ ShellRoot {
         function wallpaperselector(): void {
             Windows.getAllPillWindows().forEach(x => x.changeApplet("wallpaperselector"))
         }
-        function emojipicker(): void {
-            Windows.getAllPillWindows().forEach(x => x.changeApplet("emojipicker"))
-        }
         function toggleHide() {
             Windows.getAllPillWindows().forEach(x => x.toggleHide());
         }

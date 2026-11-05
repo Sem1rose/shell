@@ -29,12 +29,12 @@ Item {
             WavyCircularScale {
                 size: root.scaleSize
 
-                progress: ResourceUsage.cpuUsage / 100 + thickness / 3 / root.scaleSize
+                progress: ResourceUsage.cpuUsage / 100 + 0.05
                 acceptsInput: false
                 thickness: 5
                 handleLength: 0
-                handleThickness: 0.001
-                handleMargin: -2
+                handleThickness: 0
+                handleMargin: 0
                 wavy: false
                 highlightColor: progress >= 0.95 ? "red" : Config.colors.primary
 
@@ -70,12 +70,12 @@ Item {
             WavyCircularScale {
                 size: root.scaleSize
 
-                progress: ResourceUsage.memoryUsage / 100 + thickness / 3 / root.scaleSize
+                progress: ResourceUsage.memoryUsage / 100 + 0.05
                 acceptsInput: false
                 thickness: 5
                 handleLength: 0
-                handleThickness: 0.001
-                handleMargin: -2
+                handleThickness: 0
+                handleMargin: 0
                 wavy: false
                 highlightColor: progress >= 0.95 ? "red" : Config.colors.primary
 
@@ -111,12 +111,12 @@ Item {
             WavyCircularScale {
                 size: root.scaleSize
 
-                progress: ResourceUsage.diskUsage / 98 + thickness / 3 / root.scaleSize
+                progress: ResourceUsage.diskUsage / 100 + 0.05
                 acceptsInput: false
                 thickness: 5
                 handleLength: 0
-                handleThickness: 0.001
-                handleMargin: -2
+                handleThickness: 0
+                handleMargin: 0
                 wavy: false
                 highlightColor: progress >= 0.95 ? "red" : Config.colors.primary
 

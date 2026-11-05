@@ -20,7 +20,7 @@ PanelWindow {
         right: true
     }
 
-    property double cornerSize: 18
+    property double cornerSize: 25
 
     Item {
         anchors.fill: parent

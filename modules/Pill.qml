@@ -115,15 +115,15 @@ Revealer {
                     parentWindow.unexpand();
                 }
             }
-            EmojiPicker {
-                id: emojiPicker
+            // EmojiPicker {
+            //     id: emojiPicker
 
-                parentWindow: root.parentWindow
+            //     parentWindow: root.parentWindow
 
-                onClose: {
-                    parentWindow.unexpand();
-                }
-            }
+            //     onClose: {
+            //         parentWindow.unexpand();
+            //     }
+            // }
         }
     }
 }

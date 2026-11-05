@@ -32,9 +32,7 @@ RoundedImage {
 
     function loadArtwork() {
         artworkUrl = modelData.trackArtUrl;
-        if (artworkUrl === "") return;
-
-        if (artworkUrl.startsWith("file://")) {
+        if (artworkUrl === "" || artworkUrl.startsWith("file://") || artworkUrl.startsWith("data:image/")) {
             artworkPath = artworkUrl
             artworkUrl = "";
         } else

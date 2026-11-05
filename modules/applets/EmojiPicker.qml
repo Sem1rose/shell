@@ -10,7 +10,6 @@ import qs.services
 Item {
     id: root
 
-    property list<var> emojis: []
     required property var parentWindow
     readonly property string name: "emojipicker"
 
@@ -71,16 +70,13 @@ Item {
     // }
 
     FileView {
+        id: emojisFile
+
         printErrors: false
         watchChanges: true
-        path: Qt.resolvedUrl("../../data/emojis-list.json")
+        // path: Qt.resolvedUrl("../../data/emojis-list.json")
 
-        onLoaded: {
-            root.emojis = JSON.parse(data()).splice(0, 100);
-        }
-        onFileChanged: {
-            root.emojis = JSON.parse(data());
-        }
+        // readonly property list<var> emojis: JSON.parse(text())
     }
 
     FileView {
@@ -251,9 +247,7 @@ Item {
                 Repeater {
                     id: entriesRepeater
 
-                    model: {
-                        return root.emojis
-                    }
+                    model: emojisFile.emojis
 
                     delegate: Rectangle {
                         id: del

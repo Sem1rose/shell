@@ -11,11 +11,12 @@ Singleton {
     property bool download: true
     property string usage: "0 KB"
     property string connectionName: ""
-    property string ipAddress: ""
+    // property string ipAddress: ""
+    property string netInterface: ""
+    property bool hasInterface: netInterface != ""
 
     Process {
-        command: ["vnstat", "-i", "enp6s0", "-l", "--json"]
-        running: true
+        id: networkUsageProcess
 
         stdout: SplitParser {
             onRead: line => {
@@ -69,18 +70,29 @@ Singleton {
     Process {
         id: connectionStatusProcess
 
-        command: ["nmcli", "-c", "no", "-t", "d", "show", "enp6s0"]
+        command: ["nmcli", "-c", "no", "-t", "d"]
         running: true
 
         stdout: SplitParser {
             onRead: line => {
-                if (line.startsWith("GENERAL.STATE")) {
-                    const state = line.split(":")[1]
-                    root.connected = state.split(" ")[1] == "(connected)"
-                } else if (line.startsWith("GENERAL.CONNECTION")) {
-                    root.connectionName = line.split(":")[1]
-                } else if (line.startsWith("IP4.ADDRESS")) {
-                    root.ipAddress = line.split(":")[1].split("/")[0]
+                var items = line.split(':');
+                if (items[0] == root.netInterface) {
+                    if (items[2] != "connected") {
+                        root.connected = false;
+                        root.netInterface = "";
+                        console.log("disconnected from", items[0], items[3]);
+
+                        networkUsageProcess.running = false;
+                    }
+                } else if (items[2] == "connected") {
+                    if (!root.hasInterface || root.hasInterface && items[1] == "ethernet") {
+                        root.connected = true;
+                        root.netInterface = items[0];
+                        root.connectionName = items[3];
+                        console.log("connected to", items[0], items[3]);
+
+                        networkUsageProcess.exec(["vnstat", "-i", root.netInterface, "-l", "--json"]);
+                    }
                 }
             }
         }

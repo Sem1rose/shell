@@ -16,19 +16,19 @@ Item {
     required property bool selected
 
     function update(data: MprisPlayer, show: bool) {
+        if (!(data.trackArtist && data.trackTitle)) {
+            return
+        }
         text.text = (data.trackArtist || "Unknown") + " - " + (data.trackTitle || "Unknown")
 
         const artworkUrl = data.trackArtUrl;
         var artworkPath;
-        if (artworkUrl !== "") {
-            if (artworkUrl.startsWith("file://")) {
-                artworkPath = artworkUrl.replace("file://", "");
-                artworkUrl = "";
-            } else
-                artworkPath = "/home/semirose/.cache/artworks/" + artworkUrl.split("/")[artworkUrl.split("/").length - 1];
+        if (artworkUrl === "" || artworkUrl.startsWith("file://") || artworkUrl.startsWith("data:image/")) {
+            artworkPath = artworkUrl
+        } else
+            artworkPath = "/home/semirose/.cache/artworks/" + artworkUrl.split("/")[artworkUrl.split("/").length - 1];
 
-            artwork.source = artworkPath;
-        }
+        artwork.source = artworkPath;
 
         if (show)
             triggerShow();
@@ -63,14 +63,20 @@ Item {
 
     Variants {
         model: {
-            return Mpris.players.values.filter(player => player.identity.toLowerCase().includes("spotify"));
+            return Mpris.players.values.filter(player => player.identity.toLowerCase().includes("spotify") || player.identity.toLowerCase().includes("astra"));
         }
 
         Connections {
             required property var modelData
             target: modelData
 
-            function onTrackTitleChanged() {
+            // function onTrackTitleChanged() {
+            //     root.update(modelData, true)
+            // }
+            // function onTrackArtistChanged() {
+            //     root.update(modelData, true)
+            // }
+            function onTrackArtUrlChanged() {
                 root.update(modelData, true)
             }
             function onIsPlayingChanged() {
